@@ -1,0 +1,46 @@
+# The card firmware
+
+PS1 Link needs the memory card to carry bytes between the console and its USB port. That is one
+addition to [sd2psXtd](https://github.com/sd2psXtd/firmware) 1.5.2, kept here as a patch:
+
+- `0001-feat-ps1-link-relay-…patch`: MMCE command `2Ah` (the console hands the card up to 64 bytes
+  and takes up to 64 back, once per frame), `!L <hex>` lines on the USB serial console for what
+  came up, a `link <hex>` command for what goes down, and a `status` command (card folder and
+  channel in use, relay counters). Nothing else in the firmware changes; a console that never
+  sends `2Ah` sees a stock sd2psXtd.
+
+## Ready-made files
+
+`docs/card/` (and the [project page](https://99retro.github.io/ps1-link/#card)) has one UF2 per board:
+
+| File | Boards | Status |
+|---|---|---|
+| `sd2psx-link.uf2` | sd2psx, PSXMemCard Gen2 | its code ran on a PSXMemCard Gen2 (see below) |
+| `pmcplus-link.uf2` | PMC+ | builds, never run |
+| `psxmemcard-link.uf2` | PSXMemCard (first generation) | builds, never run |
+| `sd2psxlite-link.uf2` | sd2psxlite | builds, never run |
+| `pmczero-link.uf2` | PMCZero | builds, never run |
+
+The card reports version `1.5.2-link1`. The build that was used on the console came from the same
+commit of the same sources but was made in the development tree, where it called itself `nightly`.
+
+## Flashing
+
+1. Take the card out of the console and plug it into a computer by USB.
+2. Put it in update mode. Your card maker's instructions say how; a card that already runs
+   sd2psXtd 1.5 or newer also takes the command `reset bl` on its USB serial console (the button on
+   the project page sends it).
+3. A drive named `RPI-RP2` appears. Copy the UF2 to it. The card restarts by itself.
+
+The microSD is not written. To go back, flash an official
+[sd2psXtd release](https://github.com/sd2psXtd/firmware/releases) the same way.
+
+**Keep the card in PS1 mode.** A card in PS2 mode in a PlayStation can damage the console.
+
+## Building
+
+```sh
+card/build.sh        # needs git and Docker; clones sd2psXtd, applies the patch, builds all five
+```
+
+The sources stay in `card/src`. sd2psXtd is under the GPL-3.0, and so is this patch.

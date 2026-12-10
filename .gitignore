@@ -1,0 +1,7 @@
+.pio/
+build/
+__pycache__/
+.DS_Store
+firmware/lib/rcheevos/
+firmware/src/ui.h
+card/src/

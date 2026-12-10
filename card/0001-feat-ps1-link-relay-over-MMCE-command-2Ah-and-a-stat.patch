@@ -1,0 +1,518 @@
+From 878a0c27b4ba7423eac1794ea63dc4f6c0bd9cbd Mon Sep 17 00:00:00 2001
+From: Hudson Brendon <contato.hudsonbrendon@gmail.com>
+Date: Sat, 5 Dec 2026 15:21:51 -0300
+Subject: [PATCH] feat(ps1): link relay over MMCE command 2Ah and a status
+ serial command
+
+A program on the PlayStation can exchange bytes with whatever is on the USB
+serial console: what it sends comes out as "!L <hex>" lines, what is queued
+with "link <hex>" goes down, at most the count the console asks for.
+"status" reports folder, card, channel, game id and the link counters.
+---
+ src/main.c                 |  19 ++++++
+ src/ps1/CMakeLists.txt     |   1 +
+ src/ps1/ps1_link.c         |  63 ++++++++++++++++++
+ src/ps1/ps1_link.h         |  33 ++++++++++
+ src/ps1/ps1_memory_card.c  |  28 ++++++++
+ src/ps1/ps1_mmce.h         |   1 +
+ src/serial_input.c         |  61 +++++++++++++++++
+ tests/ps1/run_tests.sh     |   2 +
+ tests/ps1/test_lifecycle.c |   1 +
+ tests/ps1/test_link.c      | 132 +++++++++++++++++++++++++++++++++++++
+ 10 files changed, 341 insertions(+)
+ create mode 100644 src/ps1/ps1_link.c
+ create mode 100644 src/ps1/ps1_link.h
+ create mode 100644 tests/ps1/test_link.c
+
+diff --git a/src/main.c b/src/main.c
+index cb90b77..73477a2 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -1,4 +1,5 @@
+ #include <serial_input.h>
++#include "ps1/ps1_link.h"
+ 
+ #if WITH_LED
+ #include "led.h"
+@@ -69,6 +70,24 @@ static void debug_task(void) {
+         }
+     }
+ 
++    /* What the program on the PS1 sent through the link relay: one "!L <hex>" line per frame. */
++    static uint8_t link_frame[PS1_LINK_FRAME_MAX];
++    static char link_line[4 + 2 * PS1_LINK_FRAME_MAX + 1];
++    uint8_t link_length;
++    while (ps1_link_up_pop(link_frame, &link_length)) {
++        static const char digits[] = "0123456789abcdef";
++        char* out = link_line;
++        *out++ = '!'; *out++ = 'L'; *out++ = ' ';
++        for (uint8_t i = 0; i < link_length; i++) {
++            *out++ = digits[link_frame[i] >> 4];
++            *out++ = digits[link_frame[i] & 0x0F];
++        }
++        *out = '\0';
++        /* Whole lines, and no prompt redraw: a bridge reads these sixty times a second and filters
++         * them out of the console's own text by the "!L" prefix. */
++        puts(link_line);
++    }
++
+     if (wrote_debug_output) {
+         serial_input_notify_output();
+     }
+diff --git a/src/ps1/CMakeLists.txt b/src/ps1/CMakeLists.txt
+index 52c2da7..8a3ef3d 100644
+--- a/src/ps1/CMakeLists.txt
++++ b/src/ps1/CMakeLists.txt
+@@ -6,6 +6,7 @@ add_library(ps1_card STATIC
+             ${CMAKE_CURRENT_SOURCE_DIR}/ps1_empty_card.c
+             ${CMAKE_CURRENT_SOURCE_DIR}/ps1_mc_data_interface.c
+             ${CMAKE_CURRENT_SOURCE_DIR}/ps1_mmce.c
++            ${CMAKE_CURRENT_SOURCE_DIR}/ps1_link.c
+             ${CMAKE_CURRENT_SOURCE_DIR}/ps1_card_backend_pio.c
+             ${CMAKE_CURRENT_SOURCE_DIR}/ps1_card_backend_mca.c
+ )
+diff --git a/src/ps1/ps1_link.c b/src/ps1/ps1_link.c
+new file mode 100644
+index 0000000..541f334
+--- /dev/null
++++ b/src/ps1/ps1_link.c
+@@ -0,0 +1,63 @@
++#include "ps1_link.h"
++
++static uint8_t up_ring[PS1_LINK_UP_SIZE];
++static volatile uint32_t up_head, up_tail;      /* head: written by core 1, tail: by core 0 */
++static uint8_t down_ring[PS1_LINK_DOWN_SIZE];
++static volatile uint32_t down_head, down_tail;  /* head: written by core 0, tail: by core 1 */
++static volatile uint32_t frames, dropped;
++
++void ps1_link_reset(void) {
++    up_head = up_tail = down_head = down_tail = 0;
++    frames = dropped = 0;
++}
++
++uint8_t ps1_link_down_available(void) {
++    uint32_t n = down_head - down_tail;
++    return (n > PS1_LINK_FRAME_MAX) ? PS1_LINK_FRAME_MAX : (uint8_t)n;
++}
++
++uint8_t ps1_link_down_peek(uint8_t offset) {
++    return down_ring[(down_tail + offset) & (PS1_LINK_DOWN_SIZE - 1u)];
++}
++
++void ps1_link_down_consume(uint8_t count) {
++    down_tail = down_tail + count;
++}
++
++bool ps1_link_up_push(const uint8_t* data, uint8_t length) {
++    uint32_t head = up_head;
++    if ((PS1_LINK_UP_SIZE - (head - up_tail)) < ((uint32_t)length + 1u)) {
++        dropped = dropped + 1;
++        return false;
++    }
++    up_ring[head++ & (PS1_LINK_UP_SIZE - 1u)] = length;
++    for (uint8_t i = 0; i < length; i++)
++        up_ring[head++ & (PS1_LINK_UP_SIZE - 1u)] = data[i];
++    up_head = head;   /* the reader only ever sees whole frames */
++    frames = frames + 1;
++    return true;
++}
++
++bool ps1_link_up_pop(uint8_t* data, uint8_t* length) {
++    uint32_t tail = up_tail;
++    if (tail == up_head)
++        return false;
++    *length = up_ring[tail++ & (PS1_LINK_UP_SIZE - 1u)];
++    for (uint8_t i = 0; i < *length; i++)
++        data[i] = up_ring[tail++ & (PS1_LINK_UP_SIZE - 1u)];
++    up_tail = tail;
++    return true;
++}
++
++uint16_t ps1_link_down_push(const uint8_t* data, uint16_t length) {
++    uint32_t head = down_head;
++    if ((PS1_LINK_DOWN_SIZE - (head - down_tail)) < length)
++        return 0;
++    for (uint16_t i = 0; i < length; i++)
++        down_ring[head++ & (PS1_LINK_DOWN_SIZE - 1u)] = data[i];
++    down_head = head;
++    return length;
++}
++
++uint32_t ps1_link_frames(void) { return frames; }
++uint32_t ps1_link_dropped(void) { return dropped; }
+diff --git a/src/ps1/ps1_link.h b/src/ps1/ps1_link.h
+new file mode 100644
+index 0000000..2a81a04
+--- /dev/null
++++ b/src/ps1/ps1_link.h
+@@ -0,0 +1,33 @@
++#pragma once
++#include <stdbool.h>
++#include <stdint.h>
++
++/* PS1 Link relay: carries bytes between a program running on the PlayStation and whatever
++ * talks to the USB serial console (an ESP32 bridge), through MMCE command 0x2A:
++ *
++ *   console  81h 2Ah DMAX ULEN 00h   up[0..n-1]    00h
++ *   card     --  FLAG 00h  00h  DLEN  down[0..n-1]  47h      n = max(ULEN, DLEN), DLEN <= DMAX
++ *
++ * ULEN bytes go up (console to USB, printed as one "!L <hex>" line per exchange), DLEN bytes
++ * come down (queued with the serial command "link <hex>"). Neither side is interpreted here.
++ *
++ * Each direction is a single-producer single-consumer ring: the bus side runs on core 1 inside
++ * the time-critical card loop, the USB side on core 0. */
++
++#define PS1_LINK_UP_SIZE    4096u   /* power of two; frames are stored as length + bytes */
++#define PS1_LINK_DOWN_SIZE  1024u   /* power of two */
++#define PS1_LINK_FRAME_MAX  255u
++
++void ps1_link_reset(void);
++
++/* bus side (core 1) */
++uint8_t ps1_link_down_available(void);                 /* bytes waiting for the console, at most 255 */
++uint8_t ps1_link_down_peek(uint8_t offset);            /* offset < ps1_link_down_available() */
++void ps1_link_down_consume(uint8_t count);
++bool ps1_link_up_push(const uint8_t* data, uint8_t length);   /* false: no room, frame dropped */
++
++/* USB side (core 0) */
++bool ps1_link_up_pop(uint8_t* data, uint8_t* length);  /* data holds PS1_LINK_FRAME_MAX bytes */
++uint16_t ps1_link_down_push(const uint8_t* data, uint16_t length);   /* all or nothing: bytes queued */
++uint32_t ps1_link_frames(void);
++uint32_t ps1_link_dropped(void);
+diff --git a/src/ps1/ps1_memory_card.c b/src/ps1/ps1_memory_card.c
+index 7b03d4e..86a9b1b 100644
+--- a/src/ps1/ps1_memory_card.c
++++ b/src/ps1/ps1_memory_card.c
+@@ -4,6 +4,7 @@
+ #include "ps1_mc_data_interface.h"
+ #include "ps1_mc_internal.h"
+ #include "ps1_mmce.h"
++#include "ps1_link.h"
+ #include "string.h"
+ #include <settings.h>
+ #include <stdbool.h>
+@@ -260,6 +261,32 @@ static void __time_critical_func(mc_mmce_reset)(void) {
+     ps1_mmce_reset(false);
+ }
+ 
++/* PS1 Link relay (see ps1_link.h): the console sends up to 255 bytes and collects up to 255
++ * queued for it, in one exchange. Nothing is taken from either queue unless the console clocks
++ * the exchange to its end. */
++static void __time_critical_func(mc_mmce_link)(void) {
++    uint8_t up[PS1_LINK_FRAME_MAX];
++    uint8_t up_length = 0, down_length, length, in = 0;
++    uint8_t _;
++    uint8_t down_max = 0;
++    respondOrNextCmd(0x00);          receiveOrNextCmd(&down_max);   // most the console takes this time
++    respondOrNextCmd(0x00);          receiveOrNextCmd(&up_length);
++    down_length = ps1_link_down_available();
++    if (down_length > down_max) down_length = down_max;
++    respondOrNextCmd(down_length);   receiveOrNextCmd(&_);
++    length = (up_length > down_length) ? up_length : down_length;
++    for (uint8_t i = 0; i < length; i++) {
++        respondOrNextCmd((i < down_length) ? ps1_link_down_peek(i) : 0x00);
++        receiveOrNextCmd(&in);
++        if (i < up_length)
++            up[i] = in;
++    }
++    respondOrNextCmd(0x47);          receiveOrNextCmd(&_);
++    ps1_link_down_consume(down_length);
++    if (up_length)
++        (void)ps1_link_up_push(up, up_length);
++}
++
+ /**
+   01h  Hi-Z  Controller address
+   42h  idlo  Receive ID bit0..7 (variable) and Send Read Command (ASCII "B")
+@@ -392,6 +419,7 @@ static void __time_critical_func(mc_main_loop)(void) {
+                 case 0x24: mc_mmce_prev_index(); break;
+                 case 0x25: mc_mmce_next_index(); break;
+                 case 0x27: mc_mmce_reset(); break;
++                case 0x2A: mc_mmce_link(); break;
+                 case 'B': mc_cmd_read(true); break;
+                 case 'R': mc_cmd_read(false); break;
+                 case 'S': mc_cmd_get_card_id(); break;
+diff --git a/src/ps1/ps1_mmce.h b/src/ps1/ps1_mmce.h
+index bba6828..2fed81a 100644
+--- a/src/ps1/ps1_mmce.h
++++ b/src/ps1/ps1_mmce.h
+@@ -11,6 +11,7 @@ void ps1_mmce_next_idx(bool delay);
+ void ps1_mmce_prev_idx(bool delay);
+ void ps1_mmce_switch_bootcard(bool delay);
+ bool ps1_mmce_set_gameid(const uint8_t* const game_id);
++const char* ps1_mmce_get_gameid(void);
+ void ps1_mmce_reset(bool delay);
+ 
+ void ps1_mmce_set_card(uint16_t cnum, bool delay);
+diff --git a/src/serial_input.c b/src/serial_input.c
+index 0c2f4e0..446b00f 100644
+--- a/src/serial_input.c
++++ b/src/serial_input.c
+@@ -12,6 +12,8 @@
+ #if WITH_GUI
+ #include "gui.h"
+ #endif
++#include "ps1/ps1_cardman.h"
++#include "ps1/ps1_link.h"
+ #include "ps1/ps1_mmce.h"
+ #include "ps2/mmceman/ps2_mmceman.h"
+ #include "ps2/ps2_cardman.h"
+@@ -53,6 +55,8 @@ typedef enum {
+     SERIAL_INPUT_CMD_VERSION,
+     SERIAL_INPUT_CMD_LS,
+     SERIAL_INPUT_CMD_STAT,
++    SERIAL_INPUT_CMD_STATUS,
++    SERIAL_INPUT_CMD_LINK,
+     SERIAL_INPUT_CMD_HELP
+ } serial_input_cmd_t;
+ 
+@@ -73,6 +77,8 @@ static const char help_text[] =
+     "  version                             - Show firmware version and settings\n"
+     "  ls [path]                           - List a directory on the SD card\n"
+     "  stat <path>                         - Show whether a path exists, its type and size\n"
++    "  status                              - Show the PS1 card in use and the link counters\n"
++    "  link <hex>                          - Queue bytes for the program on the PS1 (MMCE command 2Ah)\n"
+     "  reset bl                            - Reset to bootloader\n"
+     "  reset dev                           - Reset device\n"
+     "  channel up                          - Channel up\n"
+@@ -278,6 +284,48 @@ static void cmd_ls(const char* path) {
+     printf("Total: %d%s\n", count, (count >= SERIAL_INPUT_LS_MAX) ? " (truncated)" : "");
+ }
+ 
++/* What the PS1 side is doing right now, for a bridge that cannot see the display. */
++static void cmd_status(void) {
++    if (settings_get_mode(true) == MODE_PS2) {
++        printf("Mode: PS2\n");
++        return;
++    }
++    printf("Mode: PS1\n");
++    printf("Folder: %s\n", ps1_cardman_get_folder_name());
++    printf("Card: %d\n", ps1_cardman_get_idx());
++    printf("Channel: %d\n", ps1_cardman_get_channel());
++    printf("Game ID: %s\n", ps1_mmce_get_gameid());
++    printf("Link: %u frames, %u dropped\n", (unsigned)ps1_link_frames(), (unsigned)ps1_link_dropped());
++}
++
++static int hex_digit(char c) {
++    if ((c >= '0') && (c <= '9')) return c - '0';
++    if ((c >= 'a') && (c <= 'f')) return c - 'a' + 10;
++    if ((c >= 'A') && (c <= 'F')) return c - 'A' + 10;
++    return -1;
++}
++
++static void cmd_link(const char* hex) {
++    uint8_t bytes[SERIAL_INPUT_PATH_SIZE / 2];
++    size_t length = strlen(hex);
++    if ((length == 0) || (length % 2) != 0) {
++        printf("Link: expected an even number of hex digits\n");
++        return;
++    }
++    for (size_t i = 0; i < length; i += 2) {
++        int high = hex_digit(hex[i]), low = hex_digit(hex[i + 1]);
++        if ((high < 0) || (low < 0)) {
++            printf("Link: not hex\n");
++            return;
++        }
++        bytes[i / 2] = (uint8_t)((high << 4) | low);
++    }
++    if (ps1_link_down_push(bytes, (uint16_t)(length / 2)) == 0)
++        printf("Link: full\n");
++    else
++        printf("Link: queued %u\n", (unsigned)(length / 2));
++}
++
+ static void parse_command(char* input, serial_input_cmd_data_t* cmd_data) {
+     char* argv[SERIAL_INPUT_MAX_ARGS];
+     int argc;
+@@ -304,6 +352,13 @@ static void parse_command(char* input, serial_input_cmd_data_t* cmd_data) {
+         if (!copy_path_arg((argc == 2) ? argv[1] : "/", cmd_data)) {
+             cmd_data->cmd = SERIAL_INPUT_CMD_INVALID;
+         }
++    } else if ((argc == 1) && (strcmp(argv[0], "status") == 0)) {
++        cmd_data->cmd = SERIAL_INPUT_CMD_STATUS;
++    } else if ((argc == 2) && (strcmp(argv[0], "link") == 0)) {
++        cmd_data->cmd = SERIAL_INPUT_CMD_LINK;
++        if (!copy_path_arg(argv[1], cmd_data)) {
++            cmd_data->cmd = SERIAL_INPUT_CMD_INVALID;
++        }
+     } else if ((argc == 2) && (strcmp(argv[0], "stat") == 0)) {
+         cmd_data->cmd = SERIAL_INPUT_CMD_STAT;
+         if (!copy_path_arg(argv[1], cmd_data)) {
+@@ -548,6 +603,12 @@ static void execute_command(const serial_input_cmd_data_t* cmd_data) {
+         case SERIAL_INPUT_CMD_STAT:
+             cmd_stat(cmd_data->path);
+             break;
++        case SERIAL_INPUT_CMD_STATUS:
++            cmd_status();
++            break;
++        case SERIAL_INPUT_CMD_LINK:
++            cmd_link(cmd_data->path);
++            break;
+         case SERIAL_INPUT_CMD_HELP:
+             printf("%s", help_text);
+             break;
+diff --git a/tests/ps1/run_tests.sh b/tests/ps1/run_tests.sh
+index 0c35d7b..c69b26f 100755
+--- a/tests/ps1/run_tests.sh
++++ b/tests/ps1/run_tests.sh
+@@ -8,5 +8,7 @@ flags="-std=c11 -Wall -Wextra -Werror -Wno-unused-function -Wno-unused-variable
+ includes="-Itests/ps1/stubs -Itests/mca/command_stubs -Itests/mca/stubs -Isrc -Isrc/ps1"
+ ${CC:-cc} $flags $includes tests/ps1/test_lifecycle.c -o "$out/lifecycle"
+ ${CC:-cc} $flags $includes tests/ps1/test_pio.c -o "$out/pio"
++${CC:-cc} $flags $includes tests/ps1/test_link.c -o "$out/link"
+ "$out/lifecycle"
+ "$out/pio"
++"$out/link"
+diff --git a/tests/ps1/test_lifecycle.c b/tests/ps1/test_lifecycle.c
+index 2ce2e15..3d2cd7c 100644
+--- a/tests/ps1/test_lifecycle.c
++++ b/tests/ps1/test_lifecycle.c
+@@ -6,6 +6,7 @@
+ #include <stdio.h>
+ #include <unistd.h>
+ #include "ps1/ps1_memory_card.c"
++#include "ps1/ps1_link.c"
+ 
+ static atomic_uint initialized, started, stopped, deinitialized;
+ static unsigned writes, responses;
+diff --git a/tests/ps1/test_link.c b/tests/ps1/test_link.c
+new file mode 100644
+index 0000000..62d3d06
+--- /dev/null
++++ b/tests/ps1/test_link.c
+@@ -0,0 +1,132 @@
++/* PS1 Link relay: the queues between the two cores, and MMCE command 2Ah driven through the
++ * production command loop with a scripted console. */
++#include <assert.h>
++#include <stdio.h>
++#include <string.h>
++#include "ps1/ps1_memory_card.c"
++#include "ps1/ps1_link.c"
++
++uint64_t time_us_64(void) { return 0; }
++void multicore_lockout_victim_init(void) {}
++int settings_get_mode(bool temporary) { (void)temporary; return MODE_PS1; }
++void settings_set_mode(int new_mode) { (void)new_mode; }
++int settings_get_usb_mode(bool current) { (void)current; return USB_MODE_UART; }
++bool settings_get_mca_enabled(void) { return false; }
++bool settings_get_ps1_controllercombo(void) { return false; }
++bool ps1_mmce_set_gameid(const uint8_t* id) { (void)id; return false; }
++void ps1_mmce_prev_ch(bool delay) { (void)delay; }
++void ps1_mmce_next_ch(bool delay) { (void)delay; }
++void ps1_mmce_prev_idx(bool delay) { (void)delay; }
++void ps1_mmce_next_idx(bool delay) { (void)delay; }
++void ps1_mmce_switch_bootcard(bool delay) { (void)delay; }
++void ps1_mmce_reset(bool delay) { (void)delay; }
++void ps1_mc_data_interface_setup_read_page(uint32_t page) { (void)page; }
++uint8_t* ps1_mc_data_interface_get_page(uint32_t page) { static uint8_t data[PS1_PAGE_SIZE]; (void)page; return data; }
++void ps1_mc_data_interface_wait_for_byte(uint32_t offset) { (void)offset; }
++void ps1_mc_data_interface_write_byte(uint32_t address, uint8_t byte) { (void)address; (void)byte; }
++void ps1_mc_data_interface_write_mc(uint32_t page) { (void)page; }
++
++/* The scripted console: bytes it sends, and what the card answered while each one was clocked. */
++static const uint8_t* script;
++static size_t script_length, script_at;
++static uint8_t answers[600];
++static size_t answer_count;
++static uint8_t pending = 0xFF;   /* what the card will put on the wire with the next byte */
++
++static void nothing(void) {}
++static uint8_t next(uint8_t* byte) {
++    if (script_at >= script_length)
++        return PS1_RECEIVE_EXIT;
++    answers[answer_count++] = pending;
++    pending = 0xFF;
++    *byte = script[script_at++];
++    return PS1_RECEIVE_OK;
++}
++static void respond(uint8_t byte) { pending = byte; }
++static ps1_memory_card_backend_t backend = {
++    .init = nothing, .reset = nothing, .startup = nothing, .shutdown = nothing, .deinit = nothing,
++    .receive_first = next, .recv_mc = next, .recv_cntrl = next, .respond = respond,
++};
++ps1_memory_card_backend_t* ps1_card_backend_get(void) { return &backend; }
++
++static void run(const uint8_t* bytes, size_t length) {
++    script = bytes; script_length = length; script_at = 0; answer_count = 0; pending = 0xFF;
++    ps1_card_backend = &backend;
++    ps1_card_active = true;
++    mc_main_loop();
++}
++
++int main(void) {
++    uint8_t frame[PS1_LINK_FRAME_MAX], length;
++
++    /* queues */
++    ps1_link_reset();
++    assert(!ps1_link_up_pop(frame, &length) && ps1_link_down_available() == 0);
++    assert(ps1_link_up_push((const uint8_t*)"abc", 3) && ps1_link_up_push((const uint8_t*)"", 0));
++    assert(ps1_link_up_pop(frame, &length) && length == 3 && !memcmp(frame, "abc", 3));
++    assert(ps1_link_up_pop(frame, &length) && length == 0 && !ps1_link_up_pop(frame, &length));
++    uint8_t big[PS1_LINK_FRAME_MAX];
++    memset(big, 0x5A, sizeof(big));
++    unsigned taken = 0;
++    while (ps1_link_up_push(big, sizeof(big))) ++taken;          /* fills, then drops whole frames */
++    assert(taken == PS1_LINK_UP_SIZE / 256 - 0 || taken == PS1_LINK_UP_SIZE / 256 - 1);
++    assert(ps1_link_dropped() == 1 && ps1_link_frames() == taken + 2);
++    for (unsigned i = 0; i < taken; i++) assert(ps1_link_up_pop(frame, &length) && length == 255 && frame[254] == 0x5A);
++    assert(!ps1_link_up_pop(frame, &length));
++    uint8_t much[PS1_LINK_DOWN_SIZE];
++    for (size_t i = 0; i < sizeof(much); i++) much[i] = (uint8_t)i;
++    assert(ps1_link_down_push(much, 600) == 600 && ps1_link_down_push(much, 600) == 0);   /* all or nothing */
++    assert(ps1_link_down_available() == 255 && ps1_link_down_peek(254) == 254);
++    ps1_link_down_consume(255);
++    assert(ps1_link_down_available() == 255 && ps1_link_down_peek(0) == 255);
++    ps1_link_down_consume(255); ps1_link_down_consume(ps1_link_down_available());
++    assert(ps1_link_down_available() == 0);
++    for (int round = 0; round < 20; round++) {                    /* wraps around the ring */
++        assert(ps1_link_down_push(much, 300) == 300);
++        assert(ps1_link_down_available() == 255); ps1_link_down_consume(255);
++        assert(ps1_link_down_available() == 45 && ps1_link_down_peek(44) == (uint8_t)299); ps1_link_down_consume(45);
++    }
++
++    /* console sends 3 bytes up and takes up to 255, card has 5 for it: 81 2A DMAX ULEN 00 [5 bytes] 00 */
++    ps1_link_reset();
++    assert(ps1_link_down_push((const uint8_t*)"HELLO", 5) == 5);
++    const uint8_t both[] = {0x81, 0x2A, 0xFF, 3, 0x00, 'a', 'b', 'c', 0, 0, 0x00};
++    run(both, sizeof(both));
++    const uint8_t expect[] = {0xFF, 0x08, 0x00, 0x00, 5, 'H', 'E', 'L', 'L', 'O', 0x47};
++    assert(answer_count == sizeof(expect) && !memcmp(answers, expect, sizeof(expect)));
++    assert(ps1_link_up_pop(frame, &length) && length == 3 && !memcmp(frame, "abc", 3));
++    assert(ps1_link_down_available() == 0);
++
++    /* the console only takes 2 of 5 this time; the other 3 wait for the next exchange */
++    assert(ps1_link_down_push((const uint8_t*)"HELLO", 5) == 5);
++    const uint8_t capped[] = {0x81, 0x2A, 2, 0, 0x00, 0, 0, 0x00};
++    run(capped, sizeof(capped));
++    assert(answers[4] == 2 && answers[5] == 'H' && answers[6] == 'E' && answers[7] == 0x47);
++    assert(ps1_link_down_available() == 3 && ps1_link_down_peek(0) == 'L');
++    ps1_link_down_consume(3);
++
++    /* nothing queued for the console, 2 bytes up */
++    const uint8_t up_only[] = {0x81, 0x2A, 0x00, 2, 0x00, 0x12, 0x34, 0x00};
++    run(up_only, sizeof(up_only));
++    assert(answers[4] == 0 && answers[7] == 0x47);
++    assert(ps1_link_up_pop(frame, &length) && length == 2 && frame[0] == 0x12 && frame[1] == 0x34);
++
++    /* a poll with nothing either way leaves no frame behind */
++    const uint8_t poll[] = {0x81, 0x2A, 0x00, 0, 0x00, 0x00};
++    run(poll, sizeof(poll));
++    assert(answers[5] == 0x47 && !ps1_link_up_pop(frame, &length));
++
++    /* the console gives up half way: nothing is consumed and no frame appears */
++    assert(ps1_link_down_push((const uint8_t*)"KEEP", 4) == 4);
++    const uint8_t cut[] = {0x81, 0x2A, 0xFF, 4, 0x00, 'x', 'y'};
++    run(cut, sizeof(cut));
++    assert(ps1_link_down_available() == 4 && ps1_link_down_peek(0) == 'K' && !ps1_link_up_pop(frame, &length));
++
++    /* and a normal card read still works next to it: 81 'S' ... card id */
++    const uint8_t card_id[] = {0x81, 'S', 0, 0, 0, 0, 0, 0, 0, 0};
++    run(card_id, sizeof(card_id));
++    assert(answers[2] == 0x5A && answers[3] == 0x5D && answers[9] == 0x80);
++
++    puts("PS1 link relay tests passed");
++    return 0;
++}
+-- 
+2.46.0
+

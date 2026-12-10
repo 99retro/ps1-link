@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a3c">
+<title>PS1 Link</title>
+<style>
+:root{--line:#9a9aff;--deep:#101050;--pink:#ff6ad5}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#020214;color:#fff;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+/* the console's boot menu: navy glow with glossy spheres */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(115% 90% at 56% 50%,#7676f4 0%,#4c4cd0 13%,#2a2a98 32%,#14145e 54%,#08082c 76%,#020212 100%)}
+.bg:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,20,.10) 0 1px,transparent 1px 3px);pointer-events:none}
+.orb{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 30%,#b4b4ff 0%,#7474f2 20%,#3c3cc4 48%,#1c1c82 74%,#0c0c50 100%);box-shadow:inset -.8vmax -1.1vmax 2.4vmax rgba(0,0,40,.6),0 0 3vmax rgba(70,70,220,.25)}
+.o1{left:17%;top:3%;width:13vmax;opacity:.75}
+.o2{left:28%;top:13%;width:11vmax}
+.o3{left:37%;top:64%;width:17vmax}
+main{position:relative;z-index:1;min-height:100vh;padding:5vh 5vw 4vh}
+.view{min-height:91vh}
+[hidden]{display:none!important}
+/* embossed silver lettering */
+.chrome{display:inline-block;text-transform:uppercase;letter-spacing:.03em;background:linear-gradient(180deg,#fff 0%,#f2f2fa 30%,#a6a6c0 52%,#e2e2f0 70%,#b6b6d0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(.07em .07em 0 rgba(16,16,50,.95)) drop-shadow(-.03em -.03em 0 rgba(255,255,255,.3))}
+/* boxed title, like MAIN MENU on the console */
+.tag{display:inline-block;padding:.34em 1.1em;background:linear-gradient(#3838ac,#22227a);border:2px solid var(--line);box-shadow:0 0 0 2px #14145c,3px 3px 0 2px rgba(0,0,30,.5);color:#fff;font-size:clamp(15px,2.3vw,26px);letter-spacing:.07em;text-shadow:2px 2px 0 var(--deep);text-transform:uppercase;white-space:nowrap}
+/* paint-splash buttons */
+.item{position:relative;display:flex;align-items:center;justify-content:center;width:min(80vw,440px);height:clamp(62px,10.5vw,98px);margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.item canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.item .chrome{position:relative;font-size:clamp(22px,4.3vw,40px);white-space:nowrap}
+.item.sm{width:min(44vw,230px);height:clamp(44px,6.4vw,62px)}
+.item.sm .chrome{font-size:clamp(15px,2.5vw,24px)}
+.item:after{content:"";position:absolute;right:12%;bottom:-2%;width:1.9em;height:1.5em;font-size:clamp(14px,2.2vw,20px);background:linear-gradient(135deg,#ff9be6 0%,#ff4ccd 35%,#b3169a 70%,#6a0a66 100%);clip-path:polygon(0 0,100% 42%,56% 58%,40% 100%);filter:drop-shadow(2px 2px 0 #2a002a);opacity:0;transform:translate(8px,8px);transition:opacity .12s,transform .12s;z-index:2}
+.item:hover:after,.item:focus-visible:after,.item.on:after{opacity:1;transform:none}
+.item:focus{outline:0}
+.item:active{transform:translate(1px,2px)}
+.item[disabled]{opacity:.45;cursor:default}
+.item.lbl{cursor:default}.item.lbl:after{display:none}
+/* main menu */
+#v-main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:2vh 4vw}
+#v-main .tag{grid-column:2;justify-self:end;align-self:start}
+.menu{grid-column:1;display:flex;flex-direction:column;gap:4.5vh;justify-content:center;align-items:flex-start;padding-left:3vw}
+.side{grid-column:2;grid-row:2;align-self:center;justify-self:center;text-align:left}
+.side .big{font-size:clamp(34px,6.4vw,76px);font-family:"Helvetica Neue",Arial,sans-serif;font-weight:500;letter-spacing:0;text-transform:none;line-height:1.05}
+.side .chrome{display:block}
+.side p{margin:.6em 0 0;font-size:clamp(13px,1.7vw,19px)}
+/* memory card screen */
+/* inner screens: the way back on the left, the screen's name on the right */
+.top{display:flex;justify-content:space-between;align-items:center;gap:3vw;margin-bottom:3vh}
+.mc{display:grid;grid-template-columns:1fr auto 1fr;gap:2.5vh 3vw;align-items:start;margin-bottom:3vh}
+.mc .hd{display:flex;justify-content:center}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,2vw,22px);justify-self:center;width:min(100%,300px)}
+.slot{position:relative;aspect-ratio:1;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.slot:before{content:"";position:absolute;left:-9%;top:-9%;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c0c0ff,#5c5ce0 55%,#1c1c80)}
+.slot i{position:absolute;inset:14%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;border-radius:12%;line-height:1.05}
+.slot.full i{background:linear-gradient(160deg,#6a6ae0,#2c2c94 70%);border:2px solid var(--line);box-shadow:2px 2px 0 rgba(0,0,30,.6)}
+.slot.ghost i{border:2px dashed rgba(154,154,255,.35)}
+.slot small{font-size:clamp(7px,1vw,10px);letter-spacing:.04em;color:#cfd0ff}
+.slot b{font-size:clamp(13px,2vw,22px);color:#fff;text-shadow:1px 1px 0 var(--deep)}
+.slot b.long{font-size:clamp(9px,1.25vw,13px);letter-spacing:0}
+.slot.sel i{outline:3px solid var(--pink);outline-offset:2px;box-shadow:0 0 14px rgba(255,106,213,.8)}
+.slot.live:after{content:"";position:absolute;right:6%;top:6%;width:18%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8ffd0,#38e038 55%,#0c7a0c);box-shadow:0 0 8px #38e038}
+.acts{display:flex;flex-direction:column;gap:2.2vh;align-items:center}
+.bar{position:relative;margin:0 2vw;padding:.9em 2.2em;min-height:3.2em;border-radius:1.6em;background:rgba(44,44,160,.55);border:2px solid #7a7af0;box-shadow:inset 0 0 18px rgba(0,0,60,.6);font:700 clamp(13px,1.7vw,17px)/1.35 Arial,Helvetica,sans-serif;color:#eef;text-align:center}
+.bar:before,.bar:after{content:"";position:absolute;top:50%;width:1.1em;aspect-ratio:1;margin-top:-.55em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c0c0ff,#5c5ce0 55%,#1c1c80)}
+.bar:before{left:.5em}.bar:after{right:.5em}
+/* system screen */
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2.4vh 2.4vw}
+.panel{padding:1.1em 1.3em 1.3em;border-radius:14px;background:rgba(36,36,140,.6);border:2px solid #7a7af0;box-shadow:inset 0 0 22px rgba(0,0,60,.6),3px 3px 0 rgba(0,0,30,.4)}
+.panel h2{margin:0 0 .7em;font-size:clamp(15px,2vw,20px)}
+.panel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.35em 1em;font:700 15px/1.3 Arial,Helvetica,sans-serif}
+.panel dt{color:#b9baff}.panel dd{margin:0;color:#fff;text-align:right;overflow-wrap:anywhere}
+.panel label{display:block;margin:.55em 0 .2em;font:700 13px Arial,Helvetica,sans-serif;color:#b9baff}
+.panel input{width:100%;padding:.6em .7em;border-radius:6px;border:2px solid #7a7af0;background:#0b0b40;color:#fff;font:700 16px Arial,Helvetica,sans-serif}
+.panel input:focus{outline:2px solid var(--pink)}
+.panel .row{display:flex;justify-content:flex-end;margin-top:1em}
+/* achievements screen */
+.q{width:100%;margin:2.4vh 0 0;padding:.75em .9em;border-radius:8px;border:2px solid #7a7af0;background:#0b0b40;color:#fff;font:700 17px Arial,Helvetica,sans-serif}
+.q:focus{outline:2px solid var(--pink)}
+.rows{display:grid;gap:.6em;margin:2.4vh 0}
+.rowi{display:flex;gap:.9em;align-items:center;width:100%;padding:.6em .9em;border-radius:10px;background:rgba(36,36,140,.62);border:2px solid #7a7af0;box-shadow:2px 2px 0 rgba(0,0,30,.4);color:#fff;font:700 15px/1.3 Arial,Helvetica,sans-serif;text-align:left}
+button.rowi{cursor:pointer}button.rowi:hover,button.rowi:focus-visible{outline:2px solid var(--pink);background:rgba(60,60,190,.7)}
+.rowi img{flex:none;width:48px;height:48px;border:2px solid var(--line);background:#0b0b40}
+.rowi span{min-width:0}
+.rowi small{display:block;color:#c5c6ff;font-weight:700}
+.rowi .pts{margin-left:auto;white-space:nowrap;color:#ffe45c}
+.rowi.off{opacity:.6}.rowi.off .pts{color:#b9baff}
+#ra-title{margin:2.4vh 0 0;font-size:clamp(18px,2.8vw,30px)}
+.acct{display:flex;flex-wrap:wrap;gap:.6em 1.4em;align-items:center;justify-content:space-between;font:700 15px/1.3 Arial,Helvetica,sans-serif}
+@media (max-width:720px){
+ main{padding:3vh 5vw}
+ #v-main{grid-template-columns:1fr;grid-template-rows:auto auto auto;align-content:start}
+ #v-main .tag{grid-column:1}
+ .menu{grid-column:1;align-items:center;padding:0;gap:4vh;margin:5vh 0}
+ .side{grid-column:1;grid-row:3;text-align:center}
+ .mc{grid-template-columns:1fr 1fr}
+ .mc .gap{display:none}
+ .mc .hd{grid-row:1}
+ #cards,#chans{grid-row:2}
+ .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:1.4vh 3vw;grid-row:3}
+ .top{flex-wrap:wrap}
+ .o1{left:4%;width:22vmax}.o2{left:30%;top:16%;width:16vmax}.o3{left:30%;top:70%;width:26vmax}
+}
+</style>
+</head>
+<body>
+<div class="bg"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+<main>
+ <section id="v-main" class="view">
+  <div class="tag">Main Menu</div>
+  <nav class="menu">
+   <button class="item" data-go="memory-card" data-pal="0"><canvas></canvas><span class="chrome">Memory Card</span></button>
+   <button class="item" data-go="conquistas" data-pal="3"><canvas></canvas><span class="chrome">Conquistas</span></button>
+   <button class="item" data-go="sistema" data-pal="1"><canvas></canvas><span class="chrome">Sistema</span></button>
+  </nav>
+  <div class="side">
+   <div class="chrome big">PS1 Link</div>
+   <p class="chrome" id="m-console">...</p>
+   <p class="chrome" id="m-card"></p>
+  </div>
+ </section>
+
+ <section id="v-cards" class="view" hidden>
+  <header class="top"><button class="item sm" data-back data-pal="4"><canvas></canvas><span class="chrome">&#9664; Voltar</span></button><div class="tag">Memory Card</div></header>
+  <div class="mc">
+   <div class="hd"><div class="item sm lbl" data-pal="2"><canvas></canvas><span class="chrome">Cartões</span></div></div>
+   <div class="gap"></div>
+   <div class="hd"><div class="item sm lbl" data-pal="3"><canvas></canvas><span class="chrome">Canais</span></div></div>
+   <div class="slots" id="cards"></div>
+   <div class="acts">
+    <button class="item sm" id="use" data-pal="5"><canvas></canvas><span class="chrome">Usar</span></button>
+    <button class="item sm" data-step="up" data-pal="6"><canvas></canvas><span class="chrome">Próximo</span></button>
+    <button class="item sm" data-step="down" data-pal="7"><canvas></canvas><span class="chrome">Anterior</span></button>
+    <button class="item sm" id="reread" data-pal="0"><canvas></canvas><span class="chrome">Atualizar</span></button>
+   </div>
+   <div class="slots" id="chans"></div>
+  </div>
+  <div class="bar" id="info">...</div>
+ </section>
+
+ <section id="v-ra" class="view" hidden>
+  <header class="top"><button class="item sm" data-back data-pal="4"><canvas></canvas><span class="chrome">&#9664; Voltar</span></button><div class="tag">Conquistas</div></header>
+  <div class="panel"><div class="acct" id="ra-acct">RetroAchievements</div>
+   <form id="ra-login" hidden>
+    <label for="ra-user">Usuário do RetroAchievements</label><input id="ra-user" name="user" maxlength="32" required autocomplete="username">
+    <label for="ra-pass">Senha (vai só até o Link, que guarda apenas o token)</label><input id="ra-pass" name="pass" type="password" maxlength="64" required autocomplete="current-password">
+    <div class="row"><button class="item sm" data-pal="5"><canvas></canvas><span class="chrome">Entrar</span></button></div></form></div>
+  <div class="panel" id="ra-live" hidden><h2 class="chrome">Jogando agora</h2><div class="rows"><div class="rowi" id="ra-now"></div><div class="rowi" id="ra-last" hidden></div></div><div class="acct" id="ra-link"></div></div>
+  <div class="panel" id="ra-hist" hidden><h2 class="chrome">Histórico</h2><div class="rows" id="ra-played"></div></div>
+  <div id="ra-list"><input class="q" id="ra-q" type="search" placeholder="Buscar jogo de PlayStation..." autocomplete="off"><div class="rows" id="ra-games"></div></div>
+  <div id="ra-game" hidden><h2 class="chrome" id="ra-title"></h2><div class="rows" id="ra-achs"></div></div>
+  <div class="bar" id="ra-info">...</div>
+ </section>
+
+ <section id="v-system" class="view" hidden>
+  <header class="top"><button class="item sm" data-back data-pal="4"><canvas></canvas><span class="chrome">&#9664; Voltar</span></button><div class="tag">Sistema</div></header>
+  <div class="panels">
+   <div class="panel"><h2 class="chrome">Estado</h2><dl id="facts"></dl>
+    <div id="other" hidden><label>Outro firmware nesta placa</label><dl><dt id="o-what"></dt><dd></dd></dl>
+     <div class="row"><button class="item sm" id="swap" data-pal="7" type="button"><canvas></canvas><span class="chrome">Trocar</span></button></div></div></div>
+   <form class="panel" id="f-wifi"><h2 class="chrome">Wi-Fi</h2>
+    <label for="ssid">Rede (2,4 GHz)</label><input id="ssid" name="ssid" maxlength="32" required autocomplete="off">
+    <label for="wpass">Senha</label><input id="wpass" name="pass" type="password" maxlength="64">
+    <div class="row"><button class="item sm" data-pal="5"><canvas></canvas><span class="chrome">Salvar</span></button></div></form>
+   <form class="panel" id="f-mqtt"><h2 class="chrome">MQTT</h2>
+    <label for="mhost">Broker (vazio desliga)</label><input id="mhost" name="host" maxlength="64" autocomplete="off">
+    <label for="mport">Porta</label><input id="mport" name="port" type="number" min="1" max="65535" value="1883">
+    <label for="muser">Usuário</label><input id="muser" name="user" maxlength="64" autocomplete="off">
+    <label for="mpass">Senha (vazio mantém)</label><input id="mpass" name="pass" type="password" maxlength="64">
+    <div class="row"><button class="item sm" data-pal="6"><canvas></canvas><span class="chrome">Salvar</span></button></div></form>
+  </div>
+  <div class="bar" id="sysinfo" style="margin-top:3vh">As mudanças de Wi-Fi e MQTT reiniciam o Link.</div>
+ </section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// paint splashes: low-resolution blotches in the console's rainbow, different for every button
+const INKS=[['#ff2a2a','#ff7a00','#ffd800','#b8ff00','#3cff3c','#ff3ad0'],['#ff3ad0','#ff00a0','#ff7a00','#ffd800','#ffe800','#ff4a2a'],
+ ['#3cff3c','#00e0ff','#3a6aff','#ff3ad0','#ffd800'],['#ffd800','#ff7a00','#ff2a2a','#ff3ad0','#8a5cff'],
+ ['#3cff3c','#ffd800','#ff3ad0','#3a6aff','#ff2a2a'],['#ff2a2a','#ff7a00','#ff3ad0','#8a5cff','#3a6aff'],
+ ['#00e0ff','#3cff3c','#b8ff00','#ff3ad0','#3a6aff'],['#ff7a00','#ff2a2a','#3cff3c','#3a6aff','#ff3ad0']];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function splash(c,pal){
+ const W=c.width=72,H=c.height=20,r=rng(1234+pal*977),g=c.getContext('2d'),ink=INKS[pal%INKS.length];
+ const gw=10,gh=5,grid=Array.from({length:(gw+1)*(gh+1)},()=>r());
+ const low=(x,y)=>{const fx=x/W*gw,fy=y/H*gh,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,p=(i,j)=>grid[j*(gw+1)+i];
+  return p(ix,iy)*(1-tx)*(1-ty)+p(ix+1,iy)*tx*(1-ty)+p(ix,iy+1)*(1-tx)*ty+p(ix+1,iy+1)*tx*ty};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const nx=(x+.5)/W*2-1,ny=(y+.5)/H*2-1,n=low(x,y);
+  if(1-(nx*nx*.9+ny*ny*1.15)+n*.75+r()*.5-.62<=.18)continue;
+  g.fillStyle=ink[Math.floor((x/W*2.2+n*3.4+low(W-x,y)*1.3))%ink.length];g.fillRect(x,y,1,1)}
+}
+$$('.item').forEach(b=>splash(b.querySelector('canvas'),+b.dataset.pal||0));
+
+let state=null,cards=[],sel=null,selCh=1;
+// every screen has an address (#/memory-card, #/conquistas/11240...), so the browser's back and forward work too
+const ROUTES={'':'main','memory-card':'cards','conquistas':'ra','sistema':'system'};
+const path=()=>location.hash.replace(/^#\/?/,'');
+function route(){const[a,b]=path().split('/'),v=ROUTES[a]||'main';$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ if(v==='cards')loadCards();if(v==='ra')raShow(b);scrollTo(0,0)}
+const go=p=>{if(path()===p)route();else location.hash='#/'+p};
+const back=()=>{const p=path();go(p.includes('/')?p.split('/')[0]:'')};
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&path()&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))back()});
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$$('[data-back]').forEach(b=>b.onclick=back);
+const api=(p,o)=>fetch(p,o).then(r=>r.json());
+const post=(p,d)=>api(p,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(d)});
+const say=t=>$('#info').textContent=t;
+const label=n=>{let m;return(m=/^Card(\d+)$/.exec(n))?['CARD',m[1]]:n==='BOOT'?['BOOT','B']:(m=/^([A-Z]{4})[-_](\d+)$/.exec(n))?[m[1],m[2]]:[n.slice(0,6),n.slice(6,11)||'*']};
+const tile=(cls,a,b)=>{const e=document.createElement('button');e.className='slot '+cls;e.innerHTML='<i><small></small><b></b></i>';e.querySelector('small').textContent=a;const t=e.querySelector('b');t.textContent=b;if((''+b).length>3)t.className='long';return e};
+
+function draw(){
+ const live=state&&state.selected,C=$('#cards'),H=$('#chans');C.textContent='';H.textContent='';
+ for(let i=0;i<Math.max(15,cards.length);i++){
+  const c=cards[i];if(!c){C.append(tile('ghost','',''));continue}
+  const[a,b]=label(c.name),e=tile('full'+(sel===c.name?' sel':'')+(live&&live.name===c.name?' live':''),a,b);
+  e.title=c.name;e.onclick=()=>{sel=c.name;selCh=c.channels[0]||1;draw();describe()};C.append(e)}
+ const c=cards.find(x=>x.name===sel);
+ for(let n=1;n<=8;n++){
+  const has=c&&c.channels.includes(n),e=tile((has?'full':'ghost')+(c&&selCh===n?' sel':'')+(live&&c&&live.name===c.name&&live.channel===n?' live':''),has?'CH':'',c?n:'');
+  if(c)e.onclick=()=>{selCh=n;draw();describe()};H.append(e)}
+ for(let n=8;n<15;n++)H.append(tile('ghost','',''));
+ $('#use').disabled=!c||!/^(Card\d+|[A-Z]{4}[-_]\d{3,5}(\.\d\d)?)$/.test(c.name);
+}
+function describe(){
+ const c=cards.find(x=>x.name===sel);if(!c)return say(cards.length?'Escolha um cartão.':'Nenhum cartão encontrado.');
+ say(c.name+' · canal '+selCh+(c.channels.includes(selCh)?'':' (será criado)')+($('#use').disabled?' · este só troca pelo botão do cartão':''));
+}
+let loading=0;
+async function loadCards(tries=0){
+ const mine=++loading;if(!tries&&!cards.length)say('Lendo o cartão...');
+ try{const r=await api('/api/cards');if(mine!==loading)return;
+  if(r.ok){cards=r.cards;if(!cards.find(c=>c.name===sel)){sel=(state&&state.selected&&state.selected.name)||(cards[0]&&cards[0].name)||null;selCh=1}draw();describe()}
+  else if(!r.pending){cards=[];draw();return say(r.error||'Cartão não respondeu.')}
+  // the Link reads the card in the background: ask again until the list is fresh
+  if((r.pending||!r.fresh)&&tries<12)setTimeout(()=>{if(mine===loading&&!$('#v-cards').hidden)loadCards(tries+1)},1200);
+  else if(r.pending)say('O cartão está ocupado. Tente de novo em instantes.')
+ }catch(e){say('Sem resposta do Link.')}
+}
+$('#use').onclick=async()=>{const c=cards.find(x=>x.name===sel);if(!c)return;say('Trocando...');
+ try{const r=await post('/api/card',{name:c.name,channel:selCh});say(r.ok?'Em uso: '+c.name+' · canal '+selCh:(r.error||'O cartão recusou.'));await tick();draw();if(r.ok)setTimeout(()=>loadCards(1),1500)}catch(e){say('Sem resposta do Link.')}};
+$('#reread').onclick=()=>{say('Lendo o cartão...');loadCards()};
+$$('[data-step]').forEach(b=>b.onclick=async()=>{say('Trocando...');
+ try{const r=await post('/api/step',{dir:b.dataset.step});say(r.ok?(b.dataset.step==='up'?'Próximo cartão.':'Cartão anterior.')+' Confira na tela do cartão.':(r.error||'O cartão recusou.'));await tick();draw()}catch(e){say('Sem resposta do Link.')}});
+
+async function tick(){
+ try{state=await api('/api/status')}catch(e){$('#m-console').textContent='Link sem resposta';return}
+ const s=state,on=s.console==='on';
+ $('#m-console').textContent=on?'Console ligado':'Console desligado';
+ $('#m-card').textContent=s.card.present?'Cartão '+s.card.version+' · '+s.card.mode:'';
+ const f={'Console':on?'ligado':'desligado','Cartão':s.card.present?s.card.variant+' '+s.card.version:'não conectado','Modo do cartão':s.card.mode||'-',
+  'Em uso':s.selected?s.selected.name+' · canal '+s.selected.channel:'não informado pelo cartão','Conquistas no cartão':s.card.present?(s.card.link?'firmware com Link':'firmware sem Link (não destrava jogando)'):'-','Rede':s.wifi.ssid||'-','Endereço':s.wifi.ip||'-','Sinal':s.wifi.rssi?s.wifi.rssi+' dBm':'-','MQTT':s.mqtt,'Link':s.link,'Ligado há':Math.floor(s.uptime/3600)+' h '+Math.floor(s.uptime/60%60)+' min','Última partida':s.reset,'Memória livre':s.heap+' KB (mínimo '+s.heap_min+')'};
+ const dl=$('#facts');dl.textContent='';for(const k in f){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=f[k];dl.append(a,b)}
+ try{live(await api('/api/live'))}catch(e){}
+ if(!$('#v-ra').hidden&&$('#ra-game').hidden)try{hist(await api('/api/history'))}catch(e){}
+}
+// What was played on the console lately: did the agent start, did RetroAchievements know the disc, what was unlocked
+function histText(h){
+ if(!h.agent)return'O console anunciou o jogo, mas o agente não respondeu: o jogo não abriu ou travou no começo.';
+ if(h.status===1)return'Abriu. O RetroAchievements não conhece este disco.';
+ if(h.status===2)return'Abriu. Não deu para carregar as conquistas.';
+ if(h.status===0)return'Abriu. As conquistas não chegaram a carregar.';
+ return h.after+' de '+h.total+' conquistas'+(h.unlocks?' · destravou '+h.unlocks:'')+(h.popups?' · '+h.popups+(h.popups>1?' balões':' balão')+' na tela':'')+
+  (h.full?' · algumas conquistas não couberam na memória do agente':'')+(h.no_popup?' · sem espaço para o balão neste jogo':'')}
+function hist(list){const L=$('#ra-played');$('#ra-hist').hidden=!list.length;L.textContent='';
+ for(const h of list){const r=document.createElement(h.id?'button':'div');r.className='rowi';if(h.id)r.onclick=()=>go('conquistas/'+h.id);
+  const when=h.started?new Date(h.started*1000).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'data não registrada';
+  r.append(cell('',h.title||h.file,when+' · '+(h.open?'jogando agora':h.minutes+' min')+' · '+histText(h),h.unlocks?'+'+h.unlocks:''));L.append(r)}}
+// What the Link is following on the console right now (the agent the PS1 Link disc leaves with the game)
+const PHASE={starting:'O Link acabou de ligar.',no_account:'Entre com a conta do RetroAchievements para destravar conquistas.',login_failed:'O RetroAchievements não aceitou o login salvo. Entre de novo.',idle:'Nenhum jogo com o PS1 Link aberto no console.',loading:'Carregando as conquistas do jogo...',unknown_disc:'O RetroAchievements não conhece este disco.',load_failed:'Não deu para carregar as conquistas deste jogo. O Link tenta de novo.',following:''};
+function cell(img,title,sub,pts){const f=document.createDocumentFragment(),tx=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small');
+ if(img){const im=document.createElement('img');im.alt='';im.src=img;f.append(im)}b.textContent=title;sm.textContent=sub;tx.append(b,sm);f.append(tx);
+ if(pts){const p=document.createElement('b');p.className='pts';p.textContent=pts;f.append(p)}return f}
+function live(l){const g=l.game,k=l.link,N=$('#ra-now'),U=$('#ra-last');$('#ra-live').hidden=!(g||l.playing||l.disc.file);
+ N.textContent='';N.style.cursor=g?'pointer':'';N.onclick=g?()=>go('conquistas/'+g.id):null;
+ N.append(g?cell(g.icon,g.title,g.unlocked+' de '+g.total+' conquistas · '+g.points+' pontos'+(g.presence?' · '+g.presence:'')):cell('',l.disc.file||'Sem jogo',PHASE[l.phase]||l.state));
+ U.hidden=!l.unlock;U.textContent='';if(l.unlock)U.append(cell(l.unlock.badge,'Destravou: '+l.unlock.title,l.unlock.text,l.unlock.points+' pts'));
+ $('#ra-link').textContent=l.playing?'Agente no console ativo · '+k.watched+' bytes vigiados · '+(k.frames?Math.round(100*k.whole/k.frames):0)+'% dos quadros avaliados'+(k.full?' · o jogo pede mais memória do que cabe: algumas conquistas ficam de fora':''):(g?'O console parou de responder (desligado, no menu ou reiniciado). '+(PHASE[l.phase]||''):PHASE[l.phase]||l.state)}
+const form=(id,url)=>$(id).onsubmit=async e=>{e.preventDefault();$('#sysinfo').textContent='Salvando...';
+ try{const r=await post(url,new FormData(e.target));$('#sysinfo').textContent=r.ok?'Salvo. O Link está reiniciando.':(r.error||'Não foi possível salvar.')}catch(x){$('#sysinfo').textContent='O Link reiniciou.'}};
+form('#f-wifi','/api/wifi');form('#f-mqtt','/api/mqtt');
+api('/api/other').then(r=>{if(!r.ok)return;$('#other').hidden=false;$('#o-what').textContent='o que estava aqui antes do PS1 Link ('+r.slot+')';
+ $('#swap').onclick=async()=>{if(!confirm('Reiniciar a placa no outro firmware (o que estava nela antes do PS1 Link)?'))return;
+  try{const x=await post('/api/other',{});$('#sysinfo').textContent=x.ok?'Reiniciando no outro firmware. Esta página deixa de responder.':(x.error||'Não foi possível trocar.')}catch(e){$('#sysinfo').textContent='A placa reiniciou.'}}}).catch(()=>{});
+
+// RetroAchievements: the account, a search over the PlayStation games and each game's set with what is unlocked
+let raMe=null,raGames=null,raJob=0;
+const raSay=t=>$('#ra-info').textContent=t;
+function raAccount(){const A=$('#ra-acct');A.textContent='';$('#ra-login').hidden=raMe.linked;
+ const t=document.createElement('span');t.textContent=raMe.linked?raMe.user+' · '+raMe.softcore+' pontos (softcore) · '+raMe.hardcore+' (hardcore)':(raMe.error||'Nenhuma conta do RetroAchievements neste Link.');A.append(t);
+ if(raMe.linked){const b=document.createElement('button');b.className='rowi';b.style.width='auto';b.textContent='Sair da conta';
+  b.onclick=async()=>{if(!confirm('Tirar a conta do RetroAchievements deste Link?'))return;await post('/api/ra/logout',{});raMe=null;raShow()};A.append(b)}}
+async function raShow(id){const job=++raJob;$('#ra-list').hidden=!!id;$('#ra-game').hidden=!id;if(id)$('#ra-hist').hidden=true;
+ if(!raMe){raSay('Falando com o RetroAchievements...');try{raMe=await api('/api/ra')}catch(e){return raSay('Sem resposta do Link.')}}
+ if(job!==raJob)return;raAccount();
+ if(!raMe.linked){$('#ra-list').hidden=true;$('#ra-game').hidden=true;return raSay('Entre com a sua conta para ver as conquistas.')}
+ if(id)return raGame(id,job);
+ if(!raGames){raSay('Baixando a lista de jogos de PlayStation...');
+  try{const r=await api('/api/ra/games');raGames=Object.entries(r.Response||{}).map(([i,t])=>({i,t,k:t.toLowerCase()})).sort((a,b)=>a.t.localeCompare(b.t))}catch(e){return raSay('O RetroAchievements não respondeu.')}}
+ if(job===raJob)raFilter()}
+function raFilter(){if(!raGames)return;const q=$('#ra-q').value.trim().toLowerCase(),L=$('#ra-games');L.textContent='';
+ const all=q.length<2?[]:raGames.filter(g=>g.k.includes(q)),hits=all.slice(0,40);
+ for(const g of hits){const b=document.createElement('button');b.className='rowi';b.textContent=g.t;b.onclick=()=>go('conquistas/'+g.i);L.append(b)}
+ raSay(q.length<2?raGames.length+' jogos de PlayStation têm conquistas. Digite pelo menos 2 letras do nome.':!all.length?'Nenhum jogo com esse nome.':all.length>40?'Mostrando 40 de '+all.length+' jogos. Digite mais para afinar.':all.length+' jogos encontrados.')}
+$('#ra-q').oninput=raFilter;
+async function raGame(id,job){const L=$('#ra-achs');L.textContent='';$('#ra-title').textContent='';
+ if(!/^\d{1,7}$/.test(id))return raSay('Jogo inválido.');raSay('Baixando as conquistas...');
+ try{const p=await api('/api/ra/game?id='+id),u=await api('/api/ra/unlocks?id='+id);if(job!==raJob)return;
+  const d=p.PatchData;if(!d)return raSay(p.Error||'Jogo não encontrado.');
+  const got=new Set(u.UserUnlocks||[]),A=(d.Achievements||[]).filter(a=>a.Flags===3&&a.ID<101000000);
+  $('#ra-title').textContent=d.Title;let n=0,pts=0,tot=0;
+  for(const a of A){const on=got.has(a.ID);if(on){n++;pts+=a.Points}tot+=a.Points;
+   const r=document.createElement('div'),im=document.createElement('img'),tx=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small'),pt=document.createElement('b');
+   r.className='rowi'+(on?'':' off');im.loading='lazy';im.alt='';im.src=on?a.BadgeURL:a.BadgeLockedURL;b.textContent=a.Title;sm.textContent=a.Description;tx.append(b,sm);pt.className='pts';pt.textContent=a.Points+' pts';r.append(im,tx,pt);L.append(r)}
+  raSay(A.length?n+' de '+A.length+' conquistas · '+pts+' de '+tot+' pontos. Para destravar jogando, abra o disco PS1 Link no PicoStation e troque para o jogo.':'Este jogo ainda não tem conquistas publicadas.')
+ }catch(e){raSay('O RetroAchievements não respondeu.')}}
+$('#ra-login').onsubmit=async e=>{e.preventDefault();raSay('Entrando...');
+ try{const r=await post('/api/ra/login',new FormData(e.target));$('#ra-pass').value='';if(!r.ok)return raSay(r.error||'Não foi possível entrar.');raMe=null;raShow()}catch(x){raSay('Sem resposta do Link.')}};
+route();tick();setInterval(tick,3000);
+</script>
+</body>
+</html>

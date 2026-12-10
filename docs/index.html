@@ -1,0 +1,494 @@
+<!doctype html>
+<!-- The PS1 Link project page. One static file. It follows the SC64 Link page (99retro/sc64-link,
+     docs/index.html): a framed screen, tabs across the top, list rows, an action bar at the bottom
+     whose actions wear the controller's buttons. English is the page as written; lang/<code>.json
+     is laid over it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title data-i="title">PS1 Link: RetroAchievements on a real PlayStation</title>
+<meta name="description" content="PS1 Link is an ESP32-S3 board on the USB port of a memory card running sd2psXtd, in a PlayStation with a PicoStation. RetroAchievements on real hardware, with the unlock drawn over the game, and the console reachable from a phone. No soldering; a tool prepares the games and undoes it.">
+<meta property="og:title" content="PS1 Link">
+<meta property="og:description" content="An ESP32-S3 on a memory card's USB port: RetroAchievements on a real PlayStation, with the unlock drawn over the game.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://99retro.github.io/ps1-link/img/web-conquistas-600.webp">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+// The language: ?lang=, else the one chosen here before, else the browser's, else English.
+var LANGUAGES={en:"English",pt:"Português"},LANGUAGE="en";
+try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("lang");
+  LANGUAGE=LANGUAGES[q]?q:LANGUAGES[s]?s:(navigator.languages||[navigator.language||"en"]).map(function(l){return l.toLowerCase().slice(0,2)}).filter(function(l){return LANGUAGES[l]})[0]||"en"}catch(e){}
+// A language of the page's own is not for the browser to translate again.
+if(LANGUAGE!=="en"){var r=document.documentElement;r.lang={pt:"pt-BR"}[LANGUAGE]||LANGUAGE;r.setAttribute("translate","no");r.classList.add("wait")}</script>
+<style>
+:root{
+  --green:#3fa144;--blue:#383880;--yellow:#f1ab00;--red:#c40027;
+  --mono:"SF Mono","SFMono-Regular","Fira Mono","Roboto Mono","Cascadia Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+/* Dark is the default, and the TV in the hero stays dark in both themes: it is a TV. */
+:root,.tv{
+  color-scheme:dark;
+  --ink:#f6f6f1;--mute:#b9bfd0;--glass:rgba(10,12,22,.76);--tab:rgba(10,12,22,.6);--tabon:rgba(246,246,241,.26);--tabink:#f6f6f1;
+  --hl:rgba(246,246,241,.26);--field:rgba(0,0,0,.45);--dir:#ffd84a;--focus:#f1ab00;--flag:rgba(241,171,0,.2);
+  --base:#161a3a;--blob:.62;
+  --ol:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000,0 2px 0 #000;
+}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){
+  color-scheme:light;
+  --ink:#15172b;--mute:#565b76;--glass:rgba(255,255,255,.88);--tab:rgba(255,255,255,.6);--tabon:#15172b;--tabink:#fff;
+  --hl:rgba(56,56,128,.16);--field:#fff;--dir:#8a5c00;--focus:#383880;--flag:rgba(241,171,0,.24);
+  --base:#d9dbe6;--blob:.34;--ol:none;--ring:#15172b;
+}}
+:root[data-theme=light]{
+  color-scheme:light;
+  --ink:#15172b;--mute:#565b76;--glass:rgba(255,255,255,.88);--tab:rgba(255,255,255,.6);--tabon:#15172b;--tabink:#fff;
+  --hl:rgba(56,56,128,.16);--field:#fff;--dir:#8a5c00;--focus:#383880;--flag:rgba(241,171,0,.24);
+  --base:#d9dbe6;--blob:.34;--ol:none;--ring:#15172b;
+}
+*{box-sizing:border-box}
+html{background:var(--base);color:var(--ink);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font:700 15px/1.35 var(--mono)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+img,svg{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--dir)}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* Behind the screen: the logo's four colours out of focus, as on the device. */
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:var(--blob);background:
+  radial-gradient(70vmax 70vmax at -8% -12%,var(--green),transparent 62%),
+  radial-gradient(64vmax 64vmax at 108% 22%,var(--blue),transparent 62%),
+  radial-gradient(60vmax 60vmax at 22% 112%,var(--red),transparent 62%),
+  radial-gradient(56vmax 56vmax at 100% 116%,var(--yellow),transparent 62%)}
+
+.screen{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:8px;
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+main{display:flex;flex-direction:column;gap:inherit}
+.ol{text-shadow:var(--ol)}
+p{font:400 1rem/1.55 var(--sans);margin:0;max-width:68ch}
+p+p{margin-top:.7em}
+code,pre{font:400 .9em/1.5 var(--mono)}
+p code,small code{background:var(--field);border-radius:2px;padding:1px 5px;overflow-wrap:anywhere}
+pre{margin:8px 0 0;padding:9px 11px;background:var(--field);border:2px solid var(--ink);border-radius:3px;overflow-x:auto;font-size:13.5px}
+
+.top{display:flex;align-items:center;gap:10px;padding:2px 2px 0}
+.top svg{height:48px;width:auto;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:17px}
+.who span{display:block;font-size:12px;color:var(--mute)}
+.tool{background:var(--tab);border:2px solid var(--ink);border-radius:3px;padding:7px 10px;font-size:12px;min-width:44px;min-height:36px}
+
+.tabs{display:flex;gap:4px}
+.tabs a{flex:1 1 auto;min-width:0;text-align:center;text-decoration:none;background:var(--tab);border:3px solid var(--ink);border-radius:3px;padding:8px 2px;font-size:13px}
+.tabs a:hover,.tabs a:focus-visible{background:var(--tabon);color:var(--tabink)}
+
+/* The hero is a TV: the headline is on the picture, and the unlock box rises over it. */
+.hero{display:grid;gap:8px}
+.tv{color:var(--ink);border:3px solid var(--ink);border-radius:3px;background:#0c0e1a;display:flex;flex-direction:column;min-width:0;box-shadow:0 0 0 3px var(--ring,transparent)}
+.pic{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px 14px 0;overflow:hidden;background:
+  linear-gradient(rgba(6,7,18,.6),rgba(6,7,18,.6)),
+  radial-gradient(circle at 6% 0%,#3fa144,transparent 56%),
+  radial-gradient(circle at 100% 12%,#4c4cb4,transparent 56%),
+  radial-gradient(circle at 0% 100%,#c40027,transparent 54%),
+  radial-gradient(circle at 100% 100%,#f1ab00,transparent 50%),#161a3a}
+h1{margin:0;font-size:clamp(1.6rem,1.05rem + 2.7vw,2.6rem);line-height:1.14;text-wrap:balance}
+.lede{font-size:1.04rem;max-width:60ch;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.osd{margin-top:auto;padding:10px 0 12px}
+.osd img{width:100%;max-width:720px;margin:0 auto;animation:rise .5s steps(10,end) both}
+/* Pixel art: hard edges wherever the box is shown at its own size or larger, smooth where a
+   low-density screen has to shrink it. */
+@media(min-resolution:2dppx),(min-width:1270px){.osd img{image-rendering:pixelated}}
+.osd.first img{animation-delay:.9s}
+@keyframes rise{from{transform:translateY(calc(100% + 14px))}to{transform:none}}
+.strip{border-top:3px solid var(--ink);padding:9px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.strip p{flex:1 1 240px;font-size:.84rem;line-height:1.45;color:var(--mute)}
+.phone{margin:0 auto;width:min(300px,82%)}
+.phone img,.shots img,.wide img,.pair img{border:3px solid var(--ink);border-radius:3px;background:var(--field);width:100%}
+figure{margin:0}
+figcaption{margin-top:6px;font-size:13px}
+figcaption small,.row small{display:block;font:400 .86rem/1.45 var(--sans);color:var(--mute);margin-top:2px}
+.phone figcaption{text-align:center}
+
+.panel{border:3px solid var(--ink);border-radius:3px;background:var(--glass);scroll-margin-top:8px;min-width:0}
+.pad{padding:14px 12px}
+h2,h3{margin:0;padding:9px 12px;border-bottom:3px solid var(--ink)}
+h2{font-size:19px;background:var(--tabon);color:var(--tabink)}
+h3{font-size:15px;background:var(--hl);border-top:3px solid var(--ink)}
+.flag{border-bottom:3px solid var(--ink);padding:9px 12px;background:var(--flag);max-width:none;font-size:.92rem}
+.flag.mid{border-top:3px solid var(--ink)}
+.flag.end{border-bottom:0}
+.gap{margin-top:14px}
+.rule{border-top:3px solid var(--ink)}
+
+/* How it connects: boxes on a wire, the label sits on the wire. */
+.chain{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column}
+.chain li{display:flex;flex-direction:column}
+.chain li+li::before{content:attr(data-by);align-self:flex-start;margin-left:22px;padding:7px 0 7px 10px;border-left:3px solid var(--ink);font-size:12.5px;color:var(--mute)}
+.chain span{border:3px solid var(--ink);border-radius:3px;background:var(--tab);padding:8px 12px}
+.chain .me span{background:var(--tabon);color:var(--tabink)}
+.chain small{display:block;font-size:12px;font-weight:400;opacity:.85}
+
+/* Lists: the file browser's rows. Name on the left, a value in brackets on the right. */
+.list{list-style:none;margin:0;padding:4px 0}
+.row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding:9px 12px;text-decoration:none}
+.row .v{margin-left:auto;color:var(--mute);font-size:13px;text-align:right;overflow-wrap:anywhere}
+.row small,.row pre{flex:0 0 100%;min-width:0}
+.row small{padding-right:max(0px,100% - 68ch)}
+a.row:hover,a.row:focus-visible{background:var(--hl);outline-offset:-3px}
+.kv{display:grid;grid-template-columns:minmax(6.5em,auto) 1fr}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;text-align:right;overflow-wrap:anywhere}
+dl{margin:0;padding:4px 0}
+
+.steps{list-style:none;margin:0;padding:4px 0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:2px 12px;padding:9px 12px}
+.steps li::before{content:counter(s);grid-row:1/span 3;align-self:start;display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--ink);border-radius:3px;background:var(--field)}
+.steps li>*{grid-column:2;min-width:0}
+.steps small{display:block;font:400 .92rem/1.5 var(--sans);color:var(--mute);max-width:68ch}
+
+.pair{display:grid;gap:14px}
+.shots{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 3px 8px;margin:14px -3px 0}
+.shots figure{scroll-snap-align:start}
+.wide{display:none;margin-top:16px}
+
+/* Actions wear the controller's buttons, as the menu's bottom bar does. */
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--tab);border:2px solid var(--ink);border-radius:3px;padding:6px 11px 6px 7px;font-size:13.5px;text-decoration:none;color:var(--ink);min-height:38px}
+.btn:hover{background:var(--hl)}
+/* While another language is being fetched: nothing in English flashes by. */
+html.wait body{visibility:hidden}
+select.tool{font:inherit;font-size:12px;color:var(--ink);appearance:none;-webkit-appearance:none;text-align:center;cursor:pointer;max-width:9.5em}
+button.btn{font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
+.install{margin:8px 0}.install small{margin-top:6px}
+.btn i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;text-shadow:none;border:2px solid rgba(0,0,0,.35)}
+.btn .x{background:#3d57c9}.btn .o{background:#c40027}.btn .t{background:#2f7d34}.btn .s{background:#b8478f}
+.bar{border:3px solid var(--ink);border-radius:3px;background:var(--glass);padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;position:sticky;bottom:max(8px,env(safe-area-inset-bottom));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+
+@media(min-width:700px){
+  body{font-size:16px}
+  .screen{gap:10px;padding:14px 16px}
+  .top svg{height:60px}.who b{font-size:20px}.who span{font-size:13px}
+  .tabs a{padding:10px 4px;font-size:16px}
+  .pad{padding:18px 16px}
+  h2,h3,.row,.steps li,.flag,.strip{padding-left:16px;padding-right:16px}
+  h2{font-size:22px}h3{font-size:16px}
+  .pic{padding:26px 24px 0}
+  .pair{grid-template-columns:1fr 1fr}
+  .wide{display:block;max-width:820px}
+  .kv{grid-template-columns:12em 1fr}
+  .kv dd{text-align:left}
+  .shots{grid-auto-columns:38%}
+  .chain{flex-direction:row;align-items:stretch}
+  .chain li{flex-direction:row;align-items:center;flex:0 1 auto}
+  .chain li:last-child{flex:1}
+  .chain li+li::before{align-self:center;margin:0 0 1.2em;padding:0 10px 2px;border-left:0;border-bottom:3px solid var(--ink);white-space:nowrap}
+  .chain span{align-self:stretch;display:flex;flex-direction:column;justify-content:center;flex:1}
+}
+@media(min-width:940px){
+  .hero{grid-template-columns:minmax(0,1fr) 282px;gap:10px}
+  .phone{width:100%;margin:0}
+  .shots{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);overflow:visible}
+  /* Wide screens: name, value, description side by side, like a table. */
+  .list .row{display:grid;grid-template-columns:12em 17em 1fr}
+  .list .row .v{margin:0;text-align:left}
+  .list .row small,.list .row pre{grid-column:3;padding-right:0;margin-top:0}
+  .list .row pre{margin-top:6px}
+  footer .list .row{grid-template-columns:17em 1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .osd img{animation:none}
+}
+.osd img{max-width:624px;image-rendering:pixelated}
+.install{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.install small{flex:0 0 100%}
+.rule{border-top:3px solid var(--ink)}
+</style>
+</head>
+<body>
+<div class="screen" id="top">
+
+<header class="top">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60" role="img" aria-label="PS1 Link logo">
+    <path fill="#383880" stroke="#f6f6f1" stroke-width="2" d="M16 4h32a4 4 0 0 1 4 4v48a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/>
+    <rect x="19" y="10" width="26" height="14" rx="2" fill="#f6f6f1"/>
+    <path fill="none" stroke="#f1ab00" stroke-width="4" stroke-linecap="round" d="M20 40a17 17 0 0 1 24 0"/>
+    <path fill="none" stroke="#3fa144" stroke-width="4" stroke-linecap="round" d="M26 47a8.5 8.5 0 0 1 12 0"/>
+    <circle cx="32" cy="53" r="3" fill="#c40027"/>
+  </svg>
+  <div class="who ol"><b data-i="name">PS1 Link</b><span data-i="tagline">RetroAchievements on a real PlayStation</span></div>
+  <select class="tool" id="lang" aria-label="Language" translate="no" hidden></select>
+  <button class="tool" id="theme" type="button" hidden></button>
+</header>
+
+<nav class="tabs ol" aria-label="Sections">
+  <a href="#tv" data-i="tab_tv">TV</a>
+  <a href="#web" data-i="tab_web">Web</a>
+  <a href="#build" data-i="tab_build">Build</a>
+  <a href="#games" data-i="tab_games">Games</a>
+  <a href="#limits" data-i="tab_limits">Limits</a>
+</nav>
+
+<main>
+
+<div class="hero">
+  <section class="tv" aria-labelledby="headline">
+    <div class="pic">
+      <h1 class="ol" id="headline" data-i="headline">An achievement balloon over the game, on a real PlayStation.</h1>
+      <p class="lede" data-i="lede">PS1 Link is a small ESP32-S3 board on the USB port of a memory card that runs sd2psXtd, in a PlayStation that loads its games from a PicoStation. It follows the game's memory while you play, checks RetroAchievements, and draws the unlock on the TV. Nothing is soldered and the PicoStation keeps its firmware: a tool prepares the games on the SD card, and takes its changes out again whenever you want.</p>
+      <div class="osd first" id="osd">
+        <img data-i-alt="alt_box" src="img/tv-unlock-box.png" width="624" height="54" alt="The balloon as drawn on the TV: the achievement's badge, a gold headline with the points, and the achievement's name in white on a navy strip.">
+      </div>
+    </div>
+    <div class="strip">
+      <p data-i="strip">This is the real balloon, 208 by 18 pixels, as the console draws it: 3 KB of code left in the kernel's memory paint it two rows per frame.</p>
+      <button class="btn" id="replay" type="button" hidden data-i="replay"><i class="t" aria-hidden="true">&#9651;</i>Show it again</button>
+    </div>
+  </section>
+  <figure class="phone">
+    <img data-i-alt="alt_phone" src="img/web-conquistas-600.webp" width="600" height="1200" alt="The Link's web interface on a phone, in the look of the PlayStation's boot menu: the game being played with 2 of 105 achievements, the last unlock, and the history of play sessions.">
+    <figcaption class="ol" data-i="cap_phone">What is being played, from a phone</figcaption>
+  </figure>
+</div>
+
+<section class="panel" aria-label="How it connects">
+  <div class="pad">
+    <ul class="chain">
+      <li><span data-i="chain_ps">PlayStation<small>with a PicoStation</small></span></li>
+      <li data-by="memory card slot" data-i-by="by_slot"><span data-i="chain_card">Memory card<small>sd2psXtd + relay</small></span></li>
+      <li data-by="USB" class="me"><span data-i="chain_link">PS1 Link<small>ESP32-S3</small></span></li>
+      <li data-by="Wi-Fi"><span data-i="chain_lan">Phone, computer, home automation<small>browser, MQTT</small></span></li>
+    </ul>
+    <p data-i="chain_p">The memory card is the only thing a PlayStation lets talk back while a game runs, so it is the wire: the game's memory goes out through the card's slot, and the balloon comes in the same way. The Link is the card's USB host, so no computer stays attached. It is the PlayStation sibling of <a href="https://99retro.github.io/sc64-link/">SC64 Link</a>.</p>
+  </div>
+</section>
+
+<section class="panel" id="tv">
+  <h2 class="ol" data-i="tv_h">On the TV</h2>
+  <ul class="list">
+    <li class="row"><b data-i="tv1">Open and play</b><span class="v" data-i="tv1v">[nothing to press]</span>
+      <small data-i="tv1s">Pick the game in the PicoStation's menu as always. A prepared game announces itself to the Link, leaves the agent in memory and starts.</small></li>
+    <li class="row"><b data-i="tv2">The balloon</b><span class="v" data-i="tv2v">[badge, points, name]</span>
+      <small data-i="tv2s">When an achievement unlocks, its 16 by 16 badge in 16 colours, the points and the name show at the top of the picture for a few seconds, over any game, in any video mode but 24-bit movies.</small></li>
+    <li class="row"><b data-i="tv3">RetroAchievements</b><span class="v" data-i="tv3v">[softcore]</span>
+      <small data-i="tv3s">The Link runs rcheevos, the library the emulators use, on a copy of the memory the achievements read, and sends each unlock to your account.</small></li>
+    <li class="row"><b data-i="tv4">The game keeps its speed</b><span class="v" data-i="tv4v">[once per frame]</span>
+      <small data-i="tv4s">The agent works once per frame, in the vertical blank, and stays out of the way whenever the game itself is using the controller or the memory card.</small></li>
+  </ul>
+</section>
+
+<section class="panel" id="web">
+  <h2 class="ol" data-i="web_h">From a phone or a computer</h2>
+  <div class="pad">
+    <p data-i="web_p">The Link serves a page at <code>http://ps1link.local/</code> in the look of the console's boot menu. Its texts are in Portuguese for now.</p>
+    <div class="shots">
+      <figure><img loading="lazy" src="img/web-home-600.webp" width="600" height="1200" data-i-alt="alt_home" alt="Main menu: Memory Card, Conquistas, Sistema; console on, card version."><figcaption class="ol" data-i="cap_home">Main menu</figcaption></figure>
+      <figure><img loading="lazy" src="img/web-conquistas-600.webp" width="600" height="1200" data-i-alt="alt_ach" alt="Achievements: the game being played, the last unlock, the history."><figcaption class="ol" data-i="cap_ach">Achievements</figcaption></figure>
+      <figure><img loading="lazy" src="img/web-memory-600.webp" width="600" height="1200" data-i-alt="alt_mc" alt="Memory Card: the card folders on the microSD and their channels."><figcaption class="ol" data-i="cap_mc">Memory Card</figcaption></figure>
+      <figure><img loading="lazy" src="img/web-sistema-600.webp" width="600" height="1200" data-i-alt="alt_sys" alt="System: state, Wi-Fi and MQTT settings."><figcaption class="ol" data-i="cap_sys">System</figcaption></figure>
+    </div>
+  </div>
+  <ul class="list rule">
+    <li class="row"><b data-i="web1">Playing now</b><span class="v" data-i="web1v">[live]</span>
+      <small data-i="web1s">The game, how many achievements you have, the rich presence line and the last unlock.</small></li>
+    <li class="row"><b data-i="web2">History</b><span class="v" data-i="web2v">[kept on the board]</span>
+      <small data-i="web2s">Each session with its date, length and unlocks. When a game did not work, the line says where it stopped: not announced, agent silent, disc unknown to RetroAchievements.</small></li>
+    <li class="row"><b data-i="web3">Achievement lists</b><span class="v" data-i="web3v">[every PlayStation set]</span>
+      <small data-i="web3s">Search the PlayStation games on RetroAchievements and see each one's achievements with what your account has unlocked.</small></li>
+    <li class="row"><b data-i="web4">Memory cards</b><span class="v" data-i="web4v">[switch from the sofa]</span>
+      <small data-i="web4s">Lists the cards and channels on the microSD and switches the one in use, like the buttons on the card.</small></li>
+    <li class="row"><b data-i="web5">Home Assistant</b><span class="v" data-i="web5v">[MQTT]</span>
+      <small data-i="web5s">Console on or off, the game and the last unlock arrive by MQTT with discovery, so an automation can react to an achievement.</small></li>
+  </ul>
+</section>
+
+<section class="panel" id="build">
+  <h2 class="ol" data-i="build_h">Build one</h2>
+  <p class="flag" data-i="build_flag">No soldering, and nothing is written to the PicoStation. Everything below is done by hand, from this page.</p>
+  <dl>
+    <div class="row kv"><dt data-i="p_console">Console</dt><dd data-i="p_console_v">A PlayStation with a <a href="https://github.com/paulocode/picostation">PicoStation</a>, on its own firmware (tested: SCPH-5501)</dd></div>
+    <div class="row kv"><dt data-i="p_card">Memory card</dt><dd data-i="p_card_v">One that runs <a href="https://github.com/sd2psXtd/firmware">sd2psXtd</a>: PSXMemCard Gen2 (tested), sd2psx, PMC+, PSXMemCard, PMCZero</dd></div>
+    <div class="row kv"><dt data-i="p_board">Board</dt><dd data-i="p_board_v">ESP32-S3 dev board, N16R8, two USB-C sockets (tested on a YD-ESP32-S3)</dd></div>
+    <div class="row kv"><dt data-i="p_cable">Cable</dt><dd data-i="p_cable_v">USB-C with data, from the board to the card</dd></div>
+    <div class="row kv"><dt data-i="p_power">Power</dt><dd data-i="p_power_v">Any 5 V USB charger, for the board</dd></div>
+  </dl>
+  <h3 class="ol" data-i="steps_h">Eight steps</h3>
+  <ol class="steps">
+    <li><b data-i="s1">Leave the USB-OTG jumper open.</b><small data-i="s1s">It comes open on these boards. The console powers the card; a closed jumper would push the board's 5 V into it. (SC64 Link asks for the opposite: a board closed for it is not for this.)</small></li>
+    <li id="install"><b data-i="s2">Flash the Link.</b><small data-i="s2s">From Chrome or Edge on a computer, with the board's <code>COM</code> socket on a USB cable: the button below writes version <span id="fw-version">the latest</span>. Nothing to install.</small>
+      <div class="install"><esp-web-install-button manifest="firmware/manifest.json">
+        <button slot="activate" class="btn ol" data-i="s2b"><i class="x" aria-hidden="true">&#10005;</i>Install the firmware</button>
+        <small slot="unsupported" data-i="s2u">This browser cannot talk to the board (it needs Web Serial: Chrome or Edge on a computer). Use PlatformIO instead.</small>
+        <small slot="not-allowed" data-i="s2n">The installer needs this page to be opened over https.</small>
+      </esp-web-install-button></div>
+      <small data-i="s2p">Or with PlatformIO, from the repository:</small>
+      <pre><code>cd firmware
+pio run -e ps1link -t upload</code></pre></li>
+    <li id="card"><b data-i="s3">Flash the memory card.</b><small data-i="s3s">The card needs sd2psXtd 1.5.2 with one addition, the relay. Take the file for your card, put the card in update mode (out of the console, on the computer's USB) and copy the file to the <code>RPI-RP2</code> drive that appears. The microSD and your saves are not touched.</small>
+      <div class="install">
+        <a class="btn ol" href="card/sd2psx-link.uf2" download data-i="s3a"><i class="o" aria-hidden="true">&#9675;</i>sd2psx, PSXMemCard Gen2</a>
+        <a class="btn ol" href="card/pmcplus-link.uf2" download>PMC+</a>
+        <a class="btn ol" href="card/psxmemcard-link.uf2" download>PSXMemCard</a>
+        <a class="btn ol" href="card/sd2psxlite-link.uf2" download>sd2psxlite</a>
+        <a class="btn ol" href="card/pmczero-link.uf2" download>PMCZero</a>
+      </div>
+      <small data-i="s3m">Update mode: follow your card maker's instructions, or, if the card already runs sd2psXtd 1.5 or newer, let this button ask it (Chrome or Edge):</small>
+      <div class="install"><button class="btn ol" id="bootsel" type="button" data-i="s3b"><i class="s" aria-hidden="true">&#9633;</i>Put the card in update mode</button>
+        <small id="bootsel-say" role="status"></small></div>
+      <small data-i="s3r">Of these, only the first one's code has run on a real card. To go back, flash the official <a href="https://github.com/sd2psXtd/firmware/releases">sd2psXtd release</a> the same way. Keep the card in PS1 mode: a card in PS2 mode can damage a PlayStation.</small></li>
+    <li><b data-i="s4">Plug it in.</b><small data-i="s4s">The card goes in either memory card slot. The board's <code>USB</code> socket goes to the card's USB-C, its <code>COM</code> socket to the charger.</small></li>
+    <li><b data-i="s5">Pick your Wi-Fi.</b><small data-i="s5s">Join the <code>PS1-Link</code> access point, open <code>http://192.168.4.1/</code>, and in Sistema type your network (2.4 GHz) and its password. From then on the Link is at <code>http://ps1link.local/</code>.</small></li>
+    <li><b data-i="s6">Sign in to RetroAchievements.</b><small data-i="s6s">In Conquistas, with your user and password. The password goes only as far as the Link, which keeps the token RetroAchievements gives back.</small></li>
+    <li><b data-i="s7">Prepare your games.</b><small data-i="s7s">With the PicoStation's SD card in the computer, run the tool <a href="#games">below</a> on it once.</small></li>
+    <li><b data-i="s8">Play.</b><small data-i="s8s">Turn the console on and open a game. Conquistas shows it within seconds, and the first unlock brings the balloon.</small></li>
+  </ol>
+  <p class="flag mid end" data-i="build_more">The details, and how to build every piece from source, are in the <a href="https://github.com/99retro/ps1-link#readme">repository's README</a>.</p>
+</section>
+
+<section class="panel" id="games">
+  <h2 class="ol" data-i="games_h">Prepare the games</h2>
+  <div class="pad">
+    <p data-i="games_p1">A PlayStation starts a game with nothing else in memory, and the PicoStation is not to be touched. So the helper travels inside each game: the tool writes an 8 KB installer into four sectors of the disc image that licensed discs leave empty, and points the disc's boot entry at it. On the console the installer tells the Link which game this is, leaves the agent in the kernel's memory and has the BIOS load the game itself.</p>
+    <p data-i="games_p2">The image keeps its size and nothing in it moves. What the tool overwrote is saved inside the image, so <b>unpatch</b> gives back the file you had, bit for bit.</p>
+    <div class="install">
+      <a class="btn ol" href="patcher/ps1link-patcher.zip" download data-i="games_dl"><i class="x" aria-hidden="true">&#10005;</i>Download the tool</a>
+    </div>
+  </div>
+  <ol class="steps rule">
+    <li><b data-i="g1">Have Python 3.</b><small data-i="g1s">macOS and Linux have it. On Windows it is one click in the Microsoft Store. The tool needs nothing else.</small></li>
+    <li><b data-i="g2">Open the tool.</b><small data-i="g2s">Unzip it and double click <code>Patch games.command</code> (macOS) or <code>patch-games.bat</code> (Windows). On Linux: <code>python3 patch.py</code>.</small></li>
+    <li><b data-i="g3">Answer two questions.</b><small data-i="g3s">Type 1 to patch, then drag the SD card (or one game's folder) into the window and press Enter. A whole card takes about a minute.</small></li>
+    <li><b data-i="g4">Read the list.</b><small data-i="g4s">Each game gets a line. The ones marked NOT DONE were left exactly as they were, with the reason.</small></li>
+  </ol>
+  <h3 class="ol" data-i="cli_h">From a terminal</h3>
+  <div class="pad">
+<pre><code>python3 patch.py status  /Volumes/PICOSTATION        # which games have the installer
+python3 patch.py patch   /Volumes/PICOSTATION        # add it, or bring it up to date
+python3 patch.py unpatch "Game (USA).cue"            # back to the original, bit for bit
+python3 patch.py patch --marks "Game (USA).cue"      # paint a square per boot step, to see where a boot stops</code></pre>
+  </div>
+  <ul class="list rule">
+    <li class="row"><b data-i="gl1">Images</b><span class="v" data-i="gl1v">[.cue + .bin]</span>
+      <small data-i="gl1s">Raw MODE2/2352 images, the format the PicoStation reads. Each disc of a game is prepared on its own.</small></li>
+    <li class="row"><b data-i="gl2">The dump matters</b><span class="v" data-i="gl2v">[for achievements]</span>
+      <small data-i="gl2s">RetroAchievements knows games by a hash of the disc's boot file. A translation or a hack it does not list still plays, with no achievements; the history says so.</small></li>
+    <li class="row"><b data-i="gl3">Left alone</b><span class="v" data-i="gl3v">[about 1 in 16 here]</span>
+      <small data-i="gl3s">Games whose code reaches the memory the installer runs from, discs with a full root directory, images with data where the installer goes. On the 113 images it was run on, 106 were prepared.</small></li>
+    <li class="row"><b data-i="gl4">After an update</b><span class="v" data-i="gl4v">[run it again]</span>
+      <small data-i="gl4s">A new version of the agent reaches the games by patching again. Games prepared earlier keep working with the firmware that follows them.</small></li>
+  </ul>
+</section>
+
+<section class="panel" id="limits">
+  <h2 class="ol" data-i="limits_h">Limits</h2>
+  <p class="flag" data-i="limits_flag">PS1 Link is experimental and young. Read this list before you build one.</p>
+  <ul class="list">
+    <li class="row"><b data-i="l1">Tested on</b><span class="v" data-i="l1v">[one console, one card]</span>
+      <small data-i="l1s">An SCPH-5501 (NTSC) with a PicoStation and a PSXMemCard Gen2. One game has been played, Castlevania: Symphony of the Night: sessions of ten minutes and more, one achievement earned on the console, the balloon seen through the Link's test call. The other prepared games have not been opened yet. PAL consoles are untested.</small></li>
+    <li class="row"><b data-i="l2">RetroAchievements</b><span class="v" data-i="l2v">[softcore]</span>
+      <small data-i="l2s">Softcore only: the console cannot be held to hardcore rules from the outside. Leaderboards need hardcore, so none are sent.</small></li>
+    <li class="row"><b data-i="l3">PicoStation only</b><span class="v" data-i="l3v">[no discs]</span>
+      <small data-i="l3s">A console that reads real discs cannot run a prepared game. Other drive emulators that read .cue + .bin may work; none was tried.</small></li>
+    <li class="row"><b data-i="l4">Kernel memory</b><span class="v" data-i="l4v">[7 KB borrowed]</span>
+      <small data-i="l4s">The agent lives in a part of the kernel's memory that games were seen leaving alone. A game that uses it would misbehave: unpatch that game and tell us.</small></li>
+    <li class="row"><b data-i="l5">Security</b><span class="v" data-i="l5v">[home network]</span>
+      <small data-i="l5s">The Link's page has no password and HTTP is not encrypted. Keep it on a network you trust.</small></li>
+    <li class="row"><b data-i="l6">Wi-Fi</b><span class="v" data-i="l6v">[2.4 GHz only]</span></li>
+    <li class="row"><b data-i="l7">Language</b><span class="v" data-i="l7v">[Portuguese]</span>
+      <small data-i="l7s">The Link's own page and the balloon's headline are in Portuguese for now.</small></li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="panel">
+  <h2 class="ol" data-i="foot_h">Links and credits</h2>
+  <ul class="list">
+    <li><a class="row" href="https://github.com/99retro/ps1-link"><b data-i="f1">Repository</b><span class="v">[99retro/ps1-link]</span></a></li>
+    <li><a class="row" href="https://github.com/sd2psXtd/firmware"><b>sd2psXtd</b><span class="v">[sd2psXtd/firmware]</span></a></li>
+    <li><a class="row" href="https://github.com/paulocode/picostation"><b>PicoStation</b><span class="v">[paulocode/picostation]</span></a></li>
+    <li><a class="row" href="https://retroachievements.org"><b>RetroAchievements</b><span class="v">[retroachievements.org]</span></a></li>
+    <li><a class="row" href="https://github.com/RetroAchievements/rcheevos"><b>rcheevos</b><span class="v">[RetroAchievements/rcheevos]</span></a></li>
+    <li><a class="row" href="https://github.com/spicyjpeg/ps1-bare-metal"><b>ps1-bare-metal</b><span class="v">[spicyjpeg/ps1-bare-metal]</span></a></li>
+    <li><a class="row" href="https://99retro.github.io/sc64-link/"><b>SC64 Link</b><span class="v" data-i="f7v">[the Nintendo 64 sibling]</span></a></li>
+  </ul>
+  <div class="pad rule">
+    <p data-i="foot_p1">The card firmware handed out here is sd2psXtd, by the sd2psXtd team, with the relay added; it is under the GPL-3.0 and its sources are the patch in this repository on top of theirs.</p>
+    <p data-i="foot_p2">PS1 Link is free software under the GPL-3.0. It is not affiliated with Sony, RetroAchievements, sd2psXtd or the PicoStation project. PlayStation is a trademark of Sony Interactive Entertainment.</p>
+  </div>
+</footer>
+
+<nav class="bar" aria-label="Actions">
+  <a class="btn ol" href="#build" data-i="bar_build"><i class="x" aria-hidden="true">&#10005;</i>Build one</a>
+  <a class="btn ol" href="https://github.com/99retro/ps1-link" data-i="bar_git"><i class="s" aria-hidden="true">&#9633;</i>GitHub</a>
+  <a class="btn ol" href="#top" data-i="bar_top"><i class="o" aria-hidden="true">&#9675;</i>Top</a>
+</nav>
+
+</div>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById("theme"),
+      light=matchMedia("(prefers-color-scheme: light)");
+  function now(){return root.dataset.theme||(light.matches?"light":"dark")}
+  function label(){var to=now()==="light"?"dark":"light",t=window.TEXTS||{};btn.textContent=t["theme_"+to]||(to==="dark"?"Dark":"Light");btn.setAttribute("aria-label",t["theme_"+to+"_aria"]||"Switch to the "+to+" theme")}
+  window.addEventListener("texts",label);
+  btn.onclick=function(){var t=now()==="light"?"dark":"light";root.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(e){}label()};
+  light.addEventListener("change",label);
+  label();btn.hidden=false;
+
+  var osd=document.getElementById("osd"),replay=document.getElementById("replay");
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    replay.hidden=false;
+    replay.onclick=function(){var i=osd.firstElementChild;osd.classList.remove("first");i.style.animation="none";i.offsetWidth;i.style.animation=""};
+  }
+
+  // The card's own serial console takes "reset bl": it restarts as the RPI-RP2 drive.
+  var boot=document.getElementById("bootsel"),say=document.getElementById("bootsel-say");
+  function tell(key,english){say.textContent=(window.TEXTS||{})[key]||english}
+  if(!navigator.serial)boot.hidden=true;
+  else boot.onclick=async function(){
+    try{
+      var port=await navigator.serial.requestPort({filters:[{usbVendorId:0x2E8A}]});
+      await port.open({baudRate:115200});
+      await port.setSignals({dataTerminalReady:true});
+      var w=port.writable.getWriter();
+      await w.write(new TextEncoder().encode("reset bl\r"));
+      w.releaseLock();
+      try{await port.close()}catch(e){}
+      tell("boot_ok","Sent. A drive called RPI-RP2 should appear: copy the file to it.");
+    }catch(e){
+      if(e&&e.name!=="NotFoundError")tell("boot_fail","The card did not answer. Use your card maker's way into update mode.");
+    }
+  };
+})();
+</script>
+<script>
+(function(){
+  var root=document.documentElement,pick=document.getElementById("lang");
+  pick.innerHTML=Object.keys(LANGUAGES).map(function(k){return '<option value="'+k+'">'+LANGUAGES[k]+"</option>"}).join("");
+  pick.value=LANGUAGE;pick.hidden=false;
+  pick.onchange=function(){try{localStorage.setItem("lang",pick.value)}catch(e){}if(location.search)location.search="";else location.reload()};
+  function done(){root.classList.remove("wait")}
+  if(LANGUAGE==="en")return;
+  setTimeout(done,2500);
+  fetch("lang/"+LANGUAGE+".json").then(function(r){return r.json()}).then(function(t){
+    document.querySelectorAll("[data-i]").forEach(function(e){var v=t[e.dataset.i];if(v)e.innerHTML=v});
+    document.querySelectorAll("[data-i-alt]").forEach(function(e){var v=t[e.dataset.iAlt];if(v)e.alt=v});
+    document.querySelectorAll("[data-i-by]").forEach(function(e){var v=t[e.dataset.iBy];if(v)e.dataset.by=v});
+    var d=document.querySelector('meta[name="description"]');if(d&&t.meta_description)d.content=t.meta_description;
+    window.TEXTS=t;window.dispatchEvent(new Event("texts"));done();
+  }).catch(done);
+})();
+</script>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.1.1/dist/web/install-button.js?module"></script>
+<script>
+// The version the installer writes; put back after a translation has replaced the sentence around it.
+fetch("firmware/manifest.json").then(r=>r.json()).then(m=>{
+  const show=()=>{const e=document.getElementById("fw-version");if(e)e.textContent=m.version};
+  show();window.addEventListener("texts",show);
+}).catch(()=>{})
+</script>
+</body>
+</html>
