@@ -91,6 +91,23 @@ running), yellow (the agent is in place), green (the BIOS was asked to read the 
 read it, the game is starting). A red one, painted with or without `--marks`, is one time the BIOS
 could not read the game.
 
+## When it does not work
+
+- **Nothing under Conquistas while you play**: in Sistema, "Conquistas no cartão" must read
+  "firmware com Link" (else the card lacks the relay); the cable to the card must carry data; the
+  game must be prepared (`patch.py status`).
+- **The game stops at the black logo screen**: patch it again with `--marks` and read the squares
+  (see above).
+- **The console goes to its own menu** (Memory Card, CD Player): it did not see a disc. It has
+  happened now and then here; opening the game again was enough.
+- **The history says the disc is unknown**: the game runs, but RetroAchievements does not list this
+  copy.
+- **The history says the agent did not answer**: the game did not start after the installer.
+- **A game misbehaves or freezes**: `patch.py unpatch` gives the original back. Open an issue with
+  the game and what the history said.
+- **See the balloon without an unlock**: `http://ps1link.local/api/live/popup?title=Hello` with a
+  prepared game running.
+
 ## Limits
 
 PS1 Link is experimental and young.

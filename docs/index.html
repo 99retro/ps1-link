@@ -228,6 +228,7 @@ button.btn{font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
   <a href="#web" data-i="tab_web">Web</a>
   <a href="#build" data-i="tab_build">Build</a>
   <a href="#games" data-i="tab_games">Games</a>
+  <a href="#help" data-i="tab_help">Help</a>
   <a href="#limits" data-i="tab_limits">Limits</a>
 </nav>
 
@@ -378,6 +379,26 @@ python3 patch.py patch --marks "Game (USA).cue"      # paint a square per boot s
       <small data-i="gl3s">Games whose code reaches the memory the installer runs from, discs with a full root directory, images with data where the installer goes. On the 113 images it was run on, 106 were prepared.</small></li>
     <li class="row"><b data-i="gl4">After an update</b><span class="v" data-i="gl4v">[run it again]</span>
       <small data-i="gl4s">A new version of the agent reaches the games by patching again. Games prepared earlier keep working with the firmware that follows them.</small></li>
+  </ul>
+</section>
+
+<section class="panel" id="help">
+  <h2 class="ol" data-i="help_h">When it does not work</h2>
+  <ul class="list">
+    <li class="row"><b data-i="h1">Nothing under Conquistas while you play</b><span class="v" data-i="h1v">[check three things]</span>
+      <small data-i="h1s">In Sistema, "Conquistas no cartão" must read "firmware com Link": if not, the card does not have the relay (step 3). The cable from the board to the card must carry data. And the game must be prepared: <code>python3 patch.py status</code> on it.</small></li>
+    <li class="row"><b data-i="h2">The game stops at the black logo screen</b><span class="v" data-i="h2v">[--marks]</span>
+      <small data-i="h2s">Patch that game again with <code>--marks</code> and look at the squares at the top left: blue, the installer is running; yellow, the agent is in place; green, the BIOS was asked to read the game; white, it read it. Red squares are failed reads. Tell us which ones you see.</small></li>
+    <li class="row"><b data-i="h3">The console goes to its own menu</b><span class="v" data-i="h3v">[open it again]</span>
+      <small data-i="h3s">Memory Card and CD Player on screen means the console did not see a disc. It has happened now and then here; opening the game again was enough. If one game always does it, unpatch it.</small></li>
+    <li class="row"><b data-i="h4">The history says the disc is unknown</b><span class="v" data-i="h4v">[another dump]</span>
+      <small data-i="h4s">"O RetroAchievements não conhece este disco": the game runs, but this copy is not one RetroAchievements lists. The game's page there names the copies it accepts.</small></li>
+    <li class="row"><b data-i="h5">The history says the agent did not answer</b><span class="v" data-i="h5v">[the game did not start]</span>
+      <small data-i="h5s">The installer announced the game and then nothing came: the game did not open, or stopped at once. See the black logo screen above.</small></li>
+    <li class="row"><b data-i="h6">A game misbehaves or freezes</b><span class="v" data-i="h6v">[unpatch]</span>
+      <small data-i="h6s"><code>python3 patch.py unpatch</code> on it gives back the original, and the game then runs without PS1 Link. Please <a href="https://github.com/99retro/ps1-link/issues">tell us</a> which game and what the history said.</small></li>
+    <li class="row"><b data-i="h7">See the balloon without an unlock</b><span class="v" data-i="h7v">[a test call]</span>
+      <small data-i="h7s">With a prepared game running, open <code>http://ps1link.local/api/live/popup?title=Hello</code> in a browser.</small></li>
   </ul>
 </section>
 
