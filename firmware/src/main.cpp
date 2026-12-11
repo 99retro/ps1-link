@@ -23,7 +23,7 @@
 #include "ra.h"
 #include "ui.h"
 
-static const char *FW_VERSION = "0.10.2";
+static const char *FW_VERSION = "0.10.3";
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);   // the web requests to RetroAchievements do a TLS handshake on the loop task
 static const uint32_t POLL_MS = 8000;
@@ -168,10 +168,33 @@ uint32_t link_frames_dropped() { return link_dropped; }
 
 bool link_send(const std::string &bytes) {
     if (!attached || gone || !xSemaphoreTake(card_lock, pdMS_TO_TICKS(1000))) return false;
-    // "link <hex>" lines as long as the card takes; the answers are console text, which the next read drops.
+    // One "link <hex>" line per USB packet. The card echoes every character and prints its prompt
+    // again; left unread, that fills its output buffer, it stops listening, and the next line times
+    // out (seen on the console with 250 characters sent in a row: the Link stood still). So after two
+    // lines, which it is known to take, each line's echo is read before the next one goes.
     bool ok = true;
-    for (size_t at = 0; ok && at < bytes.size(); at += ps1link::LINE_BYTES)
-        ok = card_send("link " + ps1link::hex(bytes.substr(at, ps1link::LINE_BYTES)) + "\r");
+    std::string echo;
+    size_t lines = 0;
+    for (size_t at = 0; ok && at < bytes.size(); at += ps1link::BATCH_BYTES, lines++) {
+        std::string line = "link " + ps1link::hex(bytes.substr(at, ps1link::BATCH_BYTES)) + "\r";
+        if (lines >= 2) {
+            echo.clear();
+            for (int reads = 0; reads < 6 && echo.size() < line.size(); reads++) {
+                bin->num_bytes = ep.mps;
+                bin->bEndpointAddress = ep.in;
+                if (!run(bin, false, 40)) break;
+                splitter.feed((const char *)bin->data_buffer, bin->actual_num_bytes, echo, [](const uint8_t *data, size_t count) {
+                    LinkFrame frame;
+                    if (count > sizeof frame.data) return;
+                    frame.length = (uint8_t)count;
+                    memcpy(frame.data, data, count);
+                    link_seen_ms = millis();
+                    if (!xQueueSend(link_frames, &frame, 0)) link_dropped = link_dropped + 1;
+                });
+            }
+        }
+        ok = card_send(line);
+    }
     xSemaphoreGive(card_lock);
     return ok;
 }

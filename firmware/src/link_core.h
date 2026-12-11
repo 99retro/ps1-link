@@ -34,7 +34,6 @@ namespace ps1link {
 const unsigned TABLE_BYTES = 3440, RANGE_MAX = 64, TABLE_BYTES_V2 = 4096, TABLE_BYTES_V1 = 3456;
 const unsigned IN_FLIGHT_MAX = 96;    // watched bytes on their way: at most 96 commands, 384 of the card's 1024 bytes
 const unsigned BATCH_BYTES = 24;      // one "link <hex>" line stays inside one USB packet
-const unsigned LINE_BYTES = 60;       // the most one "link <hex>" line carries: the card's console takes an argument of 127 characters
 const uint32_t STALL_MS = 2000;
 const uint32_t RAM_END = 0x200000, SCRATCHPAD_END = 0x200400;   // RetroAchievements' PlayStation map
 const uint8_t OP_WATCH_V1 = 1, OP_RESET = 2, OP_RESYNC = 3, OP_RANGE = 0x80, FRAME_GAME_V1 = 0x80, FRAME_GAME_V2 = 0x81, FRAME_GAME_V3 = 0x82, FRAME_GAME = 0x83;
@@ -259,8 +258,8 @@ const unsigned POPUP_TABLE_BYTES = 632;                    // the agent keeps bo
 const unsigned POPUP_TEXT_LEFT = 20;                       // the icon sits in the first columns, the text keeps clear of it
 // Bytes of commands handed to the card at a time. Handing it anything costs over a tenth of a second
 // whatever the size (measured on the console: 848 bytes in 2.5 s at 48 a time, with an agent that
-// takes 16 a frame), so the batch is what the agent drains in that time: two full lines.
-const unsigned POPUP_BATCH = 2 * LINE_BYTES;
+// takes 16 a frame), so the batch is about what the agent drains in that time: five lines.
+const unsigned POPUP_BATCH = 5 * BATCH_BYTES;
 const unsigned POPUP_FRAMES = 240;                         // four seconds at 60 Hz
 const uint32_t POPUP_MS = 5000;                            // by when it is surely gone, even at 50 Hz
 
