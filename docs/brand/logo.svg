@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 256" role="img" aria-label="PS1 Link: RetroAchievements on a real PlayStation">
+  <defs>
+    <radialGradient id="sky" cx="56%" cy="48%" r="75%">
+      <stop offset="0" stop-color="#7676f4"/><stop offset=".22" stop-color="#4c4cd0"/><stop offset=".5" stop-color="#2a2a98"/><stop offset=".8" stop-color="#14145e"/><stop offset="1" stop-color="#08082c"/>
+    </radialGradient>
+    <radialGradient id="wide" cx="30%" cy="50%" r="80%">
+      <stop offset="0" stop-color="#5a5ae0"/><stop offset=".35" stop-color="#2a2a98"/><stop offset=".7" stop-color="#14145e"/><stop offset="1" stop-color="#06061e"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="38%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#b4b4ff"/><stop offset=".25" stop-color="#7474f2"/><stop offset=".55" stop-color="#3c3cc4"/><stop offset=".8" stop-color="#1c1c82"/><stop offset="1" stop-color="#0c0c50"/>
+    </radialGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#f2f2fa"/><stop offset=".52" stop-color="#a6a6c0"/><stop offset=".7" stop-color="#e2e2f0"/><stop offset="1" stop-color="#b6b6d0"/>
+    </linearGradient>
+    <linearGradient id="label" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3838ac"/><stop offset="1" stop-color="#1a1a6a"/></linearGradient>
+    <clipPath id="plate"><rect width="900" height="256" rx="36"/></clipPath>
+  </defs>
+  <g clip-path="url(#plate)">
+    <rect width="900" height="256" fill="url(#wide)"/>
+    <circle cx="60" cy="40" r="60" fill="url(#orb)" opacity=".7"/>
+    <circle cx="812" cy="236" r="96" fill="url(#orb)" opacity=".85"/>
+    <circle cx="664" cy="28" r="34" fill="url(#orb)" opacity=".55"/>
+  </g>
+  <g transform="translate(24 0)">
+    <path d="M84 50h88a10 10 0 0 1 10 10v124a10 10 0 0 1-10 10H84a10 10 0 0 1-10-10V60a10 10 0 0 1 10-10z" fill="#101050" transform="translate(5 6)" opacity=".85"/>
+    <path d="M84 50h88a10 10 0 0 1 10 10v124a10 10 0 0 1-10 10H84a10 10 0 0 1-10-10V60a10 10 0 0 1 10-10z" fill="url(#chrome)" stroke="#101050" stroke-width="4"/>
+    <rect x="88" y="64" width="80" height="78" rx="6" fill="url(#label)" stroke="#9a9aff" stroke-width="3"/>
+    <rect x="90" y="156" width="10" height="26" rx="2" fill="#101050"/><rect x="106" y="156" width="10" height="26" rx="2" fill="#101050"/><rect x="122" y="156" width="10" height="26" rx="2" fill="#101050"/><rect x="138" y="156" width="10" height="26" rx="2" fill="#101050"/><rect x="154" y="156" width="10" height="26" rx="2" fill="#101050"/>
+    <path d="M102 104a37 37 0 0 1 52 0" fill="none" stroke="#ff3ad0" stroke-width="8" stroke-linecap="round"/>
+    <path d="M111 115a24 24 0 0 1 34 0" fill="none" stroke="#ffd800" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="128" cy="128" r="7" fill="#3cff3c"/>
+  </g>
+  <!-- the name, in the menu's lettering -->
+  <g font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">
+    <text x="252" y="150" font-size="132" font-weight="500" fill="#101050" opacity=".9" transform="translate(6 6)">PS1 Link</text>
+    <text x="252" y="150" font-size="132" font-weight="500" fill="url(#chrome)">PS1 Link</text>
+    <text x="258" y="204" font-size="21" font-weight="900" letter-spacing="1.5" textLength="560" fill="#101050" transform="translate(2 2)" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif">RETROACHIEVEMENTS ON A REAL PLAYSTATION</text>
+    <text x="258" y="204" font-size="21" font-weight="900" letter-spacing="1.5" textLength="560" fill="url(#chrome)" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif">RETROACHIEVEMENTS ON A REAL PLAYSTATION</text>
+  </g>
+</svg>

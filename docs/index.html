@@ -1,13 +1,13 @@
 <!doctype html>
-<!-- The PS1 Link project page. One static file. It follows the SC64 Link page (99retro/sc64-link,
-     docs/index.html): a framed screen, tabs across the top, list rows, an action bar at the bottom
-     whose actions wear the controller's buttons. English is the page as written; lang/<code>.json
-     is laid over it. -->
+<!-- The PS1 Link project page. One static file. It wears the look of the Link's own web page
+     (firmware/web/index.html), which is the console's boot menu. English is the page as written;
+     lang/<code>.json is laid over it. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a3c">
 <title data-i="title">PS1 Link: RetroAchievements on a real PlayStation</title>
 <meta name="description" content="PS1 Link is an ESP32-S3 board on the USB port of a memory card running sd2psXtd, in a PlayStation with a PicoStation. RetroAchievements on real hardware, with the unlock drawn over the game, and the console reachable from a phone. No soldering; a tool prepares the games and undoes it.">
 <meta property="og:title" content="PS1 Link">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://99retro.github.io/ps1-link/img/web-conquistas-600.webp">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+<script>
 // The language: ?lang=, else the one chosen here before, else the browser's, else English.
 var LANGUAGES={en:"English",pt:"Português"},LANGUAGE="en";
 try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("lang");
@@ -23,204 +23,158 @@ try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getIte
 // A language of the page's own is not for the browser to translate again.
 if(LANGUAGE!=="en"){var r=document.documentElement;r.lang={pt:"pt-BR"}[LANGUAGE]||LANGUAGE;r.setAttribute("translate","no");r.classList.add("wait")}</script>
 <style>
-:root{
-  --green:#3fa144;--blue:#383880;--yellow:#f1ab00;--red:#c40027;
-  --mono:"SF Mono","SFMono-Regular","Fira Mono","Roboto Mono","Cascadia Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
-/* Dark is the default, and the TV in the hero stays dark in both themes: it is a TV. */
-:root,.tv{
-  color-scheme:dark;
-  --ink:#f6f6f1;--mute:#b9bfd0;--glass:rgba(10,12,22,.76);--tab:rgba(10,12,22,.6);--tabon:rgba(246,246,241,.26);--tabink:#f6f6f1;
-  --hl:rgba(246,246,241,.26);--field:rgba(0,0,0,.45);--dir:#ffd84a;--focus:#f1ab00;--flag:rgba(241,171,0,.2);
-  --base:#161a3a;--blob:.62;
-  --ol:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000,0 2px 0 #000;
-}
-@media(prefers-color-scheme:light){:root:not([data-theme=dark]){
-  color-scheme:light;
-  --ink:#15172b;--mute:#565b76;--glass:rgba(255,255,255,.88);--tab:rgba(255,255,255,.6);--tabon:#15172b;--tabink:#fff;
-  --hl:rgba(56,56,128,.16);--field:#fff;--dir:#8a5c00;--focus:#383880;--flag:rgba(241,171,0,.24);
-  --base:#d9dbe6;--blob:.34;--ol:none;--ring:#15172b;
-}}
-:root[data-theme=light]{
-  color-scheme:light;
-  --ink:#15172b;--mute:#565b76;--glass:rgba(255,255,255,.88);--tab:rgba(255,255,255,.6);--tabon:#15172b;--tabink:#fff;
-  --hl:rgba(56,56,128,.16);--field:#fff;--dir:#8a5c00;--focus:#383880;--flag:rgba(241,171,0,.24);
-  --base:#d9dbe6;--blob:.34;--ol:none;--ring:#15172b;
-}
+/* The look of the Link's own web page (firmware/web/index.html), which is the console's boot menu:
+   a navy glow with glossy spheres, embossed silver lettering, boxed titles, paint-splash buttons. */
+:root{--line:#9a9aff;--deep:#101050;--pink:#ff6ad5;--soft:#c5c6ff;--panel:rgba(36,36,140,.62);color-scheme:dark}
 *{box-sizing:border-box}
-html{background:var(--base);color:var(--ink);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;font:700 15px/1.35 var(--mono)}
+html{background:#020214;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;color:#fff;font:700 16px/1.45 Arial,Helvetica,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-button{font:inherit;color:inherit;cursor:pointer}
 img,svg{display:block;max-width:100%;height:auto}
-a{color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--dir)}
-a:hover{text-decoration-color:currentColor}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-
-/* Behind the screen: the logo's four colours out of focus, as on the device. */
-body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:var(--blob);background:
-  radial-gradient(70vmax 70vmax at -8% -12%,var(--green),transparent 62%),
-  radial-gradient(64vmax 64vmax at 108% 22%,var(--blue),transparent 62%),
-  radial-gradient(60vmax 60vmax at 22% 112%,var(--red),transparent 62%),
-  radial-gradient(56vmax 56vmax at 100% 116%,var(--yellow),transparent 62%)}
-
-.screen{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:8px;
-  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-main{display:flex;flex-direction:column;gap:inherit}
-.ol{text-shadow:var(--ol)}
-p{font:400 1rem/1.55 var(--sans);margin:0;max-width:68ch}
-p+p{margin-top:.7em}
-code,pre{font:400 .9em/1.5 var(--mono)}
-p code,small code{background:var(--field);border-radius:2px;padding:1px 5px;overflow-wrap:anywhere}
-pre{margin:8px 0 0;padding:9px 11px;background:var(--field);border:2px solid var(--ink);border-radius:3px;overflow-x:auto;font-size:13.5px}
-
-.top{display:flex;align-items:center;gap:10px;padding:2px 2px 0}
-.top svg{height:48px;width:auto;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
-.who{flex:1;min-width:0}
-.who b{display:block;font-size:17px}
-.who span{display:block;font-size:12px;color:var(--mute)}
-.tool{background:var(--tab);border:2px solid var(--ink);border-radius:3px;padding:7px 10px;font-size:12px;min-width:44px;min-height:36px}
-
-.tabs{display:flex;gap:4px}
-.tabs a{flex:1 1 auto;min-width:0;text-align:center;text-decoration:none;background:var(--tab);border:3px solid var(--ink);border-radius:3px;padding:8px 2px;font-size:13px}
-.tabs a:hover,.tabs a:focus-visible{background:var(--tabon);color:var(--tabink)}
-
-/* The hero is a TV: the headline is on the picture, and the unlock box rises over it. */
-.hero{display:grid;gap:8px}
-.tv{color:var(--ink);border:3px solid var(--ink);border-radius:3px;background:#0c0e1a;display:flex;flex-direction:column;min-width:0;box-shadow:0 0 0 3px var(--ring,transparent)}
-.pic{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px 14px 0;overflow:hidden;background:
-  linear-gradient(rgba(6,7,18,.6),rgba(6,7,18,.6)),
-  radial-gradient(circle at 6% 0%,#3fa144,transparent 56%),
-  radial-gradient(circle at 100% 12%,#4c4cb4,transparent 56%),
-  radial-gradient(circle at 0% 100%,#c40027,transparent 54%),
-  radial-gradient(circle at 100% 100%,#f1ab00,transparent 50%),#161a3a}
-h1{margin:0;font-size:clamp(1.6rem,1.05rem + 2.7vw,2.6rem);line-height:1.14;text-wrap:balance}
-.lede{font-size:1.04rem;max-width:60ch;text-shadow:0 1px 0 rgba(0,0,0,.6)}
-.osd{margin-top:auto;padding:10px 0 12px}
-.osd img{width:100%;max-width:720px;margin:0 auto;animation:rise .5s steps(10,end) both}
-/* Pixel art: hard edges wherever the box is shown at its own size or larger, smooth where a
-   low-density screen has to shrink it. */
-@media(min-resolution:2dppx),(min-width:1270px){.osd img{image-rendering:pixelated}}
-.osd.first img{animation-delay:.9s}
-@keyframes rise{from{transform:translateY(calc(100% + 14px))}to{transform:none}}
-.strip{border-top:3px solid var(--ink);padding:9px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.strip p{flex:1 1 240px;font-size:.84rem;line-height:1.45;color:var(--mute)}
-.phone{margin:0 auto;width:min(300px,82%)}
-.phone img,.shots img,.wide img,.pair img{border:3px solid var(--ink);border-radius:3px;background:var(--field);width:100%}
-figure{margin:0}
-figcaption{margin-top:6px;font-size:13px}
-figcaption small,.row small{display:block;font:400 .86rem/1.45 var(--sans);color:var(--mute);margin-top:2px}
-.phone figcaption{text-align:center}
-
-.panel{border:3px solid var(--ink);border-radius:3px;background:var(--glass);scroll-margin-top:8px;min-width:0}
-.pad{padding:14px 12px}
-h2,h3{margin:0;padding:9px 12px;border-bottom:3px solid var(--ink)}
-h2{font-size:19px;background:var(--tabon);color:var(--tabink)}
-h3{font-size:15px;background:var(--hl);border-top:3px solid var(--ink)}
-.flag{border-bottom:3px solid var(--ink);padding:9px 12px;background:var(--flag);max-width:none;font-size:.92rem}
-.flag.mid{border-top:3px solid var(--ink)}
-.flag.end{border-bottom:0}
-.gap{margin-top:14px}
-.rule{border-top:3px solid var(--ink)}
-
-/* How it connects: boxes on a wire, the label sits on the wire. */
-.chain{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column}
-.chain li{display:flex;flex-direction:column}
-.chain li+li::before{content:attr(data-by);align-self:flex-start;margin-left:22px;padding:7px 0 7px 10px;border-left:3px solid var(--ink);font-size:12.5px;color:var(--mute)}
-.chain span{border:3px solid var(--ink);border-radius:3px;background:var(--tab);padding:8px 12px}
-.chain .me span{background:var(--tabon);color:var(--tabink)}
-.chain small{display:block;font-size:12px;font-weight:400;opacity:.85}
-
-/* Lists: the file browser's rows. Name on the left, a value in brackets on the right. */
-.list{list-style:none;margin:0;padding:4px 0}
-.row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding:9px 12px;text-decoration:none}
-.row .v{margin-left:auto;color:var(--mute);font-size:13px;text-align:right;overflow-wrap:anywhere}
-.row small,.row pre{flex:0 0 100%;min-width:0}
-.row small{padding-right:max(0px,100% - 68ch)}
-a.row:hover,a.row:focus-visible{background:var(--hl);outline-offset:-3px}
-.kv{display:grid;grid-template-columns:minmax(6.5em,auto) 1fr}
-.kv dt{color:var(--mute)}
-.kv dd{margin:0;text-align:right;overflow-wrap:anywhere}
-dl{margin:0;padding:4px 0}
-
-.steps{list-style:none;margin:0;padding:4px 0;counter-reset:s}
-.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:2px 12px;padding:9px 12px}
-.steps li::before{content:counter(s);grid-row:1/span 3;align-self:start;display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--ink);border-radius:3px;background:var(--field)}
-.steps li>*{grid-column:2;min-width:0}
-.steps small{display:block;font:400 .92rem/1.5 var(--sans);color:var(--mute);max-width:68ch}
-
-.pair{display:grid;gap:14px}
-.shots{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 3px 8px;margin:14px -3px 0}
-.shots figure{scroll-snap-align:start}
-.wide{display:none;margin-top:16px}
-
-/* Actions wear the controller's buttons, as the menu's bottom bar does. */
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--tab);border:2px solid var(--ink);border-radius:3px;padding:6px 11px 6px 7px;font-size:13.5px;text-decoration:none;color:var(--ink);min-height:38px}
-.btn:hover{background:var(--hl)}
-/* While another language is being fetched: nothing in English flashes by. */
+a{color:#fff;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{text-decoration-color:#fff}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+code,pre{font:700 .92em/1.5 "SF Mono","Roboto Mono",Menlo,Consolas,monospace}
+p code,small code,dd code{background:#0b0b40;border:1px solid #5c5ce0;border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+pre{margin:10px 0 0;padding:.8em 1em;background:#0b0b40;border:2px solid #7a7af0;border-radius:8px;overflow-x:auto;font-size:13.5px}
+p{margin:0;max-width:70ch;font-weight:400;font-size:1.02rem;line-height:1.6}
+p+p{margin-top:.8em}
 html.wait body{visibility:hidden}
-select.tool{font:inherit;font-size:12px;color:var(--ink);appearance:none;-webkit-appearance:none;text-align:center;cursor:pointer;max-width:9.5em}
-button.btn{font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
-.install{margin:8px 0}.install small{margin-top:6px}
-.btn i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;text-shadow:none;border:2px solid rgba(0,0,0,.35)}
-.btn .x{background:#3d57c9}.btn .o{background:#c40027}.btn .t{background:#2f7d34}.btn .s{background:#b8478f}
-.bar{border:3px solid var(--ink);border-radius:3px;background:var(--glass);padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;position:sticky;bottom:max(8px,env(safe-area-inset-bottom));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(115% 90% at 56% 50%,#7676f4 0%,#4c4cd0 13%,#2a2a98 32%,#14145e 54%,#08082c 76%,#020212 100%)}
+.bg:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,20,.10) 0 1px,transparent 1px 3px);pointer-events:none}
+.orb{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 30%,#b4b4ff 0%,#7474f2 20%,#3c3cc4 48%,#1c1c82 74%,#0c0c50 100%);box-shadow:inset -.8vmax -1.1vmax 2.4vmax rgba(0,0,40,.6),0 0 3vmax rgba(70,70,220,.25)}
+.o1{left:6%;top:4%;width:15vmax;opacity:.75}.o2{left:68%;top:12%;width:11vmax;opacity:.7}.o3{left:36%;top:62%;width:19vmax;opacity:.8}
+
+.screen{position:relative;z-index:1;max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:22px;
+  padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(96px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{display:flex;flex-direction:column;gap:22px}
+
+/* embossed silver lettering */
+/* (the gradient repeats once per line of text, so that every line of a long title is embossed alike) */
+.chrome,h1,.who b,.tabs a span,.btn span{background:linear-gradient(180deg,#fff 0%,#f2f2fa 30%,#a6a6c0 52%,#e2e2f0 70%,#b6b6d0 100%) 0 0/100% 1.08em repeat-y;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(.07em .07em 0 rgba(16,16,50,.95))}
+/* small labels: white with the menu's hard shadow, which stays readable at their size */
+figcaption,.row>b,.steps li>b,dt{color:#fff;text-shadow:2px 2px 0 var(--deep)}
+.ol{text-shadow:none}
+
+.top{display:flex;align-items:center;gap:14px}
+.top img{flex:none;width:68px;height:68px;border-radius:16px;box-shadow:3px 3px 0 rgba(0,0,30,.5)}
+.who{flex:1;min-width:0}
+.who b{display:block;font:500 clamp(30px,5vw,46px)/1 "Helvetica Neue",Helvetica,Arial,sans-serif}
+.who span{display:block;margin-top:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.tool{appearance:none;-webkit-appearance:none;padding:.5em 1em;background:linear-gradient(#3838ac,#22227a);border:2px solid var(--line);box-shadow:0 0 0 2px #14145c,3px 3px 0 2px rgba(0,0,30,.5);color:#fff;font:900 13px "Arial Black",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;cursor:pointer;max-width:11em}
+
+/* paint-splash buttons: the canvas is painted by the script at the end */
+.tabs{display:flex;flex-wrap:wrap;gap:6px 4px;justify-content:center}
+.tabs a,.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-width:150px;height:56px;padding:0 22px;border:0;background:none;text-decoration:none;font:900 18px "Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;cursor:pointer;color:#fff}
+.tabs a canvas,.btn canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.tabs a span,.btn span{position:relative}
+.btn{min-width:0;height:52px;font-size:15px;padding:0 26px}
+.tabs a:after,.btn:after{content:"";position:absolute;right:8%;bottom:-4%;width:1.9em;height:1.5em;font-size:16px;background:linear-gradient(135deg,#ff9be6 0%,#ff4ccd 35%,#b3169a 70%,#6a0a66 100%);clip-path:polygon(0 0,100% 42%,56% 58%,40% 100%);filter:drop-shadow(2px 2px 0 #2a002a);opacity:0;transform:translate(8px,8px);transition:opacity .12s,transform .12s;z-index:2}
+.tabs a:hover:after,.btn:hover:after,.tabs a:focus-visible:after,.btn:focus-visible:after{opacity:1;transform:none}
+.btn:active,.tabs a:active{transform:translate(1px,2px)}
+/* the pad's symbols, as the menu's little spheres */
+.btn i{position:relative;font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c0c0ff,#5c5ce0 55%,#1c1c80);color:#fff;font:900 12px Arial,sans-serif;-webkit-text-fill-color:#fff;filter:none;box-shadow:1px 1px 0 rgba(0,0,30,.6)}
+
+/* boxed titles, like MAIN MENU on the console */
+h2,h3{display:inline-block;margin:0 0 14px;padding:.34em 1.1em;background:linear-gradient(#3838ac,#22227a);border:2px solid var(--line);box-shadow:0 0 0 2px #14145c,3px 3px 0 2px rgba(0,0,30,.5);color:#fff;font:900 clamp(15px,2.1vw,22px) "Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:.07em;text-shadow:2px 2px 0 var(--deep);text-transform:uppercase}
+h3{font-size:clamp(13px,1.6vw,16px);margin-top:20px}
+
+.hero{display:grid;gap:22px}
+.tv{display:flex;flex-direction:column;min-width:0;border-radius:14px;background:var(--panel);border:2px solid #7a7af0;box-shadow:inset 0 0 22px rgba(0,0,60,.6),3px 3px 0 rgba(0,0,30,.4);overflow:hidden}
+.pic{flex:1;display:flex;flex-direction:column;gap:16px;padding:26px 24px 0}
+h1{margin:0;font:500 clamp(2rem,1.2rem + 3.2vw,3.3rem)/1.08 "Helvetica Neue",Helvetica,Arial,sans-serif;text-wrap:balance}
+.lede{font-size:1.06rem;max-width:62ch}
+.osd{margin-top:auto;padding:14px 0 16px}
+.osd img{width:100%;max-width:624px;margin:0 auto;image-rendering:pixelated;animation:rise .5s steps(10,end) both;box-shadow:3px 3px 0 rgba(0,0,30,.5)}
+.osd.first img{animation-delay:.9s}
+@keyframes rise{from{transform:translateY(calc(100% + 18px))}to{transform:none}}
+.strip{border-top:2px solid #7a7af0;background:rgba(11,11,64,.5);padding:12px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.strip p{flex:1 1 240px;font-size:.88rem;line-height:1.45;color:var(--soft)}
+figure{margin:0}
+figcaption{display:inline-block;margin-top:8px;font:900 13px "Arial Black",Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.phone{margin:0 auto;width:min(300px,82%);text-align:center}
+.phone img,.shots img{width:100%;border:2px solid var(--line);border-radius:12px;box-shadow:0 0 0 2px #14145c,4px 4px 0 2px rgba(0,0,30,.5);background:#0b0b40}
+
+.panel{min-width:0;padding:20px 20px 22px;border-radius:14px;background:var(--panel);border:2px solid #7a7af0;box-shadow:inset 0 0 22px rgba(0,0,60,.6),3px 3px 0 rgba(0,0,30,.4);scroll-margin-top:14px}
+.pad{padding:0}
+.gap{margin-top:14px}
+.rule{margin-top:16px}
+/* a note: the rounded bar with a sphere at each end */
+.flag{position:relative;max-width:none;margin:0 0 14px;padding:.8em 2.6em;border-radius:1.6em;background:rgba(44,44,160,.55);border:2px solid #7a7af0;box-shadow:inset 0 0 18px rgba(0,0,60,.6);font-weight:700;font-size:.95rem;line-height:1.4;text-align:center}
+.flag:before,.flag:after{content:"";position:absolute;top:50%;width:1.1em;aspect-ratio:1;margin-top:-.55em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c0c0ff,#5c5ce0 55%,#1c1c80)}
+.flag:before{left:.7em}.flag:after{right:.7em}
+.flag.mid{margin-top:16px}.flag.end{margin-bottom:0}
+
+/* how it connects: boxes on a wire */
+.chain{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column}
+.chain li{display:flex;flex-direction:column}
+.chain li+li:before{content:attr(data-by);align-self:flex-start;margin-left:26px;padding:8px 0 8px 12px;border-left:3px solid var(--line);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+.chain span{padding:.6em 1em;border-radius:10px;background:linear-gradient(160deg,#6a6ae0,#2c2c94 70%);border:2px solid var(--line);box-shadow:2px 2px 0 rgba(0,0,30,.6);font:900 15px "Arial Black",Arial,sans-serif;text-shadow:1px 1px 0 var(--deep)}
+.chain .me span{outline:3px solid var(--pink);outline-offset:2px;box-shadow:0 0 14px rgba(255,106,213,.8)}
+.chain small{display:block;font:700 12px Arial,sans-serif;color:#dfe0ff;text-shadow:none}
+
+/* lists: the rows of the achievements screen */
+.list{list-style:none;margin:0;padding:0;display:grid;gap:.6em}
+.row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:.7em 1em;border-radius:10px;background:rgba(36,36,140,.62);border:2px solid #7a7af0;box-shadow:2px 2px 0 rgba(0,0,30,.4);text-decoration:none}
+.row>b{font:900 15px "Arial Black",Arial,sans-serif;letter-spacing:.02em}
+.row .v{margin-left:auto;color:#ffe45c;font-size:13px;text-align:right;overflow-wrap:anywhere}
+.row small{flex:0 0 100%;min-width:0;font-weight:400;font-size:.95rem;line-height:1.5;color:#e6e7ff;max-width:78ch}
+a.row:hover,a.row:focus-visible{outline:2px solid var(--pink);background:rgba(60,60,190,.7)}
+dl{margin:0;display:grid;gap:.6em}
+.kv{display:grid;grid-template-columns:minmax(7em,auto) 1fr;align-items:baseline}
+.kv dt{font:900 13px "Arial Black",Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.kv dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:700}
+
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:.6em}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:2px 14px;padding:.8em 1em;border-radius:10px;background:rgba(36,36,140,.62);border:2px solid #7a7af0;box-shadow:2px 2px 0 rgba(0,0,30,.4)}
+.steps li:before{content:counter(s);grid-row:1/span 4;align-self:start;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c0c0ff,#5c5ce0 55%,#1c1c80);box-shadow:2px 2px 0 rgba(0,0,30,.6);font:900 17px "Arial Black",Arial,sans-serif;text-shadow:1px 1px 0 var(--deep)}
+.steps li>*{grid-column:2;min-width:0}
+.steps li>b{font:900 16px "Arial Black",Arial,sans-serif;justify-self:start}
+.steps small{display:block;font-weight:400;font-size:.96rem;line-height:1.5;color:#e6e7ff;max-width:74ch}
+.install{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:center;margin:10px 0 6px}
+.install small{flex:0 0 100%}
+
+.shots{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 12px;margin:16px -4px}
+.shots figure{scroll-snap-align:start;text-align:center}
+
+footer.panel .pad{margin-top:16px}
+.bar{position:fixed;z-index:3;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;padding:4px 10px;border-radius:2em;background:rgba(12,12,70,.82);border:2px solid #7a7af0;box-shadow:inset 0 0 18px rgba(0,0,60,.6),3px 3px 0 rgba(0,0,30,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.bar .btn{height:44px;font-size:13px;padding:0 18px}
 
 @media(min-width:700px){
-  body{font-size:16px}
-  .screen{gap:10px;padding:14px 16px}
-  .top svg{height:60px}.who b{font-size:20px}.who span{font-size:13px}
-  .tabs a{padding:10px 4px;font-size:16px}
-  .pad{padding:18px 16px}
-  h2,h3,.row,.steps li,.flag,.strip{padding-left:16px;padding-right:16px}
-  h2{font-size:22px}h3{font-size:16px}
-  .pic{padding:26px 24px 0}
-  .pair{grid-template-columns:1fr 1fr}
-  .wide{display:block;max-width:820px}
-  .kv{grid-template-columns:12em 1fr}
-  .kv dd{text-align:left}
+  .screen{gap:26px;padding-left:24px;padding-right:24px}
+  .pic{padding:34px 32px 0}
+  .panel{padding:26px 26px 28px}
+  .kv{grid-template-columns:13em 1fr}.kv dd{text-align:left}
   .shots{grid-auto-columns:38%}
   .chain{flex-direction:row;align-items:stretch}
   .chain li{flex-direction:row;align-items:center;flex:0 1 auto}
   .chain li:last-child{flex:1}
-  .chain li+li::before{align-self:center;margin:0 0 1.2em;padding:0 10px 2px;border-left:0;border-bottom:3px solid var(--ink);white-space:nowrap}
+  .chain li+li:before{align-self:center;margin:0 0 1.3em;padding:0 10px 3px;border-left:0;border-bottom:3px solid var(--line);white-space:nowrap}
   .chain span{align-self:stretch;display:flex;flex-direction:column;justify-content:center;flex:1}
 }
 @media(min-width:940px){
-  .hero{grid-template-columns:minmax(0,1fr) 282px;gap:10px}
+  .hero{grid-template-columns:minmax(0,1fr) 290px}
   .phone{width:100%;margin:0}
   .shots{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);overflow:visible}
-  /* Wide screens: name, value, description side by side, like a table. */
-  .list .row{display:grid;grid-template-columns:12em 17em 1fr}
+  .list .row{display:grid;grid-template-columns:13em 15em 1fr;align-items:baseline}
   .list .row .v{margin:0;text-align:left}
-  .list .row small,.list .row pre{grid-column:3;padding-right:0;margin-top:0}
-  .list .row pre{margin-top:6px}
-  footer .list .row{grid-template-columns:17em 1fr}
+  .list .row small{grid-column:3}
+  footer .list .row{grid-template-columns:15em 1fr}
 }
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .osd img{animation:none}
-}
-.osd img{max-width:624px;image-rendering:pixelated}
-.install{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.install small{flex:0 0 100%}
-.rule{border-top:3px solid var(--ink)}
+@media(max-width:520px){.tabs a{min-width:46%;height:50px;font-size:15px}.bar .btn i{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.osd img{animation:none}}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
 <div class="screen" id="top">
 
 <header class="top">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60" role="img" aria-label="PS1 Link logo">
-    <path fill="#383880" stroke="#f6f6f1" stroke-width="2" d="M16 4h32a4 4 0 0 1 4 4v48a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/>
-    <rect x="19" y="10" width="26" height="14" rx="2" fill="#f6f6f1"/>
-    <path fill="none" stroke="#f1ab00" stroke-width="4" stroke-linecap="round" d="M20 40a17 17 0 0 1 24 0"/>
-    <path fill="none" stroke="#3fa144" stroke-width="4" stroke-linecap="round" d="M26 47a8.5 8.5 0 0 1 12 0"/>
-    <circle cx="32" cy="53" r="3" fill="#c40027"/>
-  </svg>
-  <div class="who ol"><b data-i="name">PS1 Link</b><span data-i="tagline">RetroAchievements on a real PlayStation</span></div>
+  <img src="brand/logo-mark.svg" width="68" height="68" alt="">
+  <div class="who"><b data-i="name">PS1 Link</b><span data-i="tagline">RetroAchievements on a real PlayStation</span></div>
   <select class="tool" id="lang" aria-label="Language" translate="no" hidden></select>
-  <button class="tool" id="theme" type="button" hidden></button>
 </header>
 
 <nav class="tabs ol" aria-label="Sections">
@@ -448,14 +402,29 @@ python3 patch.py patch --marks "Game (USA).cue"      # paint a square per boot s
 </div>
 <script>
 (function(){
-  var root=document.documentElement,btn=document.getElementById("theme"),
-      light=matchMedia("(prefers-color-scheme: light)");
-  function now(){return root.dataset.theme||(light.matches?"light":"dark")}
-  function label(){var to=now()==="light"?"dark":"light",t=window.TEXTS||{};btn.textContent=t["theme_"+to]||(to==="dark"?"Dark":"Light");btn.setAttribute("aria-label",t["theme_"+to+"_aria"]||"Switch to the "+to+" theme")}
-  window.addEventListener("texts",label);
-  btn.onclick=function(){var t=now()==="light"?"dark":"light";root.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(e){}label()};
-  light.addEventListener("change",label);
-  label();btn.hidden=false;
+  // Paint splashes behind the buttons, as on the Link's page: low-resolution blotches in the
+  // console's rainbow, a different one for every button.
+  var INKS=[['#ff2a2a','#ff7a00','#ffd800','#b8ff00','#3cff3c','#ff3ad0'],['#ff3ad0','#ff00a0','#ff7a00','#ffd800','#ffe800','#ff4a2a'],
+   ['#3cff3c','#00e0ff','#3a6aff','#ff3ad0','#ffd800'],['#ffd800','#ff7a00','#ff2a2a','#ff3ad0','#8a5cff'],
+   ['#3cff3c','#ffd800','#ff3ad0','#3a6aff','#ff2a2a'],['#ff2a2a','#ff7a00','#ff3ad0','#8a5cff','#3a6aff'],
+   ['#00e0ff','#3cff3c','#b8ff00','#ff3ad0','#3a6aff'],['#ff7a00','#ff2a2a','#3cff3c','#3a6aff','#ff3ad0']];
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function splash(c,pal){
+    var W=c.width=72,H=c.height=20,r=rng(1234+pal*977),g=c.getContext('2d'),ink=INKS[pal%INKS.length],gw=10,gh=5,grid=[];
+    for(var i=0;i<(gw+1)*(gh+1);i++)grid.push(r());
+    function low(x,y){var fx=x/W*gw,fy=y/H*gh,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy;function q(i,j){return grid[j*(gw+1)+i]}
+      return q(ix,iy)*(1-tx)*(1-ty)+q(ix+1,iy)*tx*(1-ty)+q(ix,iy+1)*(1-tx)*ty+q(ix+1,iy+1)*tx*ty}
+    for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+      var nx=(x+.5)/W*2-1,ny=(y+.5)/H*2-1,n=low(x,y);
+      if(1-(nx*nx*.9+ny*ny*1.15)+n*.75+r()*.5-.62<=.18)continue;
+      g.fillStyle=ink[Math.floor((x/W*2.2+n*3.4+low(W-x,y)*1.3))%ink.length];g.fillRect(x,y,1,1)}
+  }
+  // The label of each button goes in a span over its splash; a translation that replaces the
+  // label later is wrapped the same way (see "texts" below).
+  function dress(){document.querySelectorAll('.tabs a,.btn').forEach(function(b,n){
+    if(!b.querySelector('canvas')){var c=document.createElement('canvas');c.setAttribute('aria-hidden','true');b.prepend(c);splash(c,n)}
+    Array.prototype.slice.call(b.childNodes).forEach(function(t){if(t.nodeType===3&&t.textContent.trim()){var s=document.createElement('span');s.textContent=t.textContent;b.replaceChild(s,t)}})})}
+  dress();window.addEventListener('texts',dress);
 
   var osd=document.getElementById("osd"),replay=document.getElementById("replay");
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){

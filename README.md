@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/logo.png" alt="PS1 Link: RetroAchievements on a real PlayStation" width="640"></p>
+
 # PS1 Link
 
 RetroAchievements on a real PlayStation, with the unlock drawn over the game: an ESP32-S3 on the
@@ -139,7 +141,7 @@ PS1 Link is experimental and young.
 | [`agent/`](agent/README.md) | the agent and the installer that run on the console (MIPS, bare metal) |
 | `patcher/` | the tool that puts the installer into disc images, and takes it out |
 | [`card/`](card/README.md) | the relay, as a patch on sd2psXtd, and its build |
-| `docs/` | the project page, with what its installers hand out |
+| `docs/` | the project page, with what its installers hand out; the logo is in `docs/brand/` |
 | `tools/` | `release.sh` fills `docs/` from the sources; `check_lang.py` checks the page's translations |
 
 Everything the page hands out is built from here: `tools/release.sh` (PlatformIO and Docker).
