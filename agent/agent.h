@@ -68,9 +68,9 @@ typedef struct {
     uint8_t  stage;       // 0x0D 0 = waiting for the BIOS to reach the shell, 1 = waiting for the game
     uint16_t port;        // 0x0E JOY_CTRL port bit: 0x0000 or 0x2000
     uint32_t saved[21];   // 0x10 registers of whoever we interrupted
-    uint32_t done;        // 0x64 exchanges that worked
-    uint32_t failed;      // 0x68 exchanges the card did not finish
-    uint32_t busy;        // 0x6C frames skipped because the bus was in use
+    uint32_t done;        // 0x64 (no longer counted: the code had no room left; seq tells)
+    uint32_t failed;      // 0x68 (no longer counted: the code had no room left)
+    uint32_t busy;        // 0x6C (no longer counted)
     uint16_t at_entry;    // 0x70 where the next scan starts: table offset of an entry,
     uint16_t at_ordinal;  // 0x72 the ordinal of its first byte,
     uint8_t  at_byte;     // 0x74 and the byte inside it

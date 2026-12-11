@@ -2,6 +2,15 @@
 // into the game or the BIOS: it runs inside the game's vertical blank interrupt, on its own stack.
 #include "agent.h"
 
+// The disc comes first. All of this runs with interrupts off, about two milliseconds of it talking
+// to the card, and a game loading at double speed gets a sector every 6.7 ms that it must fetch
+// before the next one: on the console a game stopped for good in its loading room. So an exchange
+// is not begun while the CD-ROM's interrupt is waiting, and one in progress is dropped the moment
+// it arrives (the card takes nothing from an exchange that is not clocked to its end, and the
+// same report goes again next frame). Only when the game has that interrupt switched on: one that
+// polls its drive instead leaves it waiting for ever, and would never hear from us.
+#define CD_IRQ 0x04u
+#define YIELD (I_STAT & I_MASK & CD_IRQ)
 #include "sio.h"
 
 #define TABLE ((uint8_t *)AGENT_TABLE)
@@ -119,10 +128,7 @@ void agent_frame(void) {
     // Skip when the game is mid pad/card transfer, or when a SIO interrupt is already pending: the
     // BIOS pad driver finished a byte and has not run its handler yet, and clearing that interrupt
     // below would make the game's controller read hang forever.
-    if ((before & CTRL_SELECT) || (I_STAT & 0x80u)) {
-        state->busy++;
-        return;
-    }
+    if ((before & CTRL_SELECT) || (I_STAT & 0x80u) || YIELD) return;
 
     // What changed since the last report, starting at the byte where the previous scan stopped and
     // going once around the table.
@@ -190,11 +196,7 @@ void agent_frame(void) {
     JOY_BAUD = before_baud;
     I_STAT = ~0x80u;                     // ack only our own SIO interrupts (we skipped if one was pending)
 
-    if (!ok) {
-        state->failed++;
-        return;
-    }
-    state->done++;
+    if (!ok) return;
     state->seq = (state->seq + 1) & 0x7F;
     state->at_entry = (uint16_t)entry;
     state->at_ordinal = (uint16_t)ordinal;
