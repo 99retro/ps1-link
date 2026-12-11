@@ -1,6 +1,6 @@
 {
   "name": "PS1 Link",
-  "version": "0.10.6",
+  "version": "0.11.0",
   "new_install_prompt_erase": true,
   "builds": [
     {

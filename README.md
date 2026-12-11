@@ -38,7 +38,8 @@ memory card. So:
 - **The balloon on the TV**: 208 by 18 pixels, the achievement's badge in 16 colours, drawn two rows
   per frame so that the game never waits for it. It reaches the console about 0.7 s after the unlock
   (measured on Castlevania: Symphony of the Night; the badges are fetched when the game starts).
-- **A web interface** at `http://ps1link.local/` in the look of the console's boot menu: what is
+- **A web interface** at `http://ps1link.local/` in the look of the console's boot menu, in English
+  or Portuguese (the balloon's headline follows the choice): what is
   being played, the last unlock, the history of sessions (with where a game stopped when it did not
   work), every PlayStation achievement list, and the card's folders and channels to switch.
 - **MQTT** with Home Assistant discovery: console on or off, game, last unlock.
@@ -62,9 +63,9 @@ short:
    works too: hold `BOOT` while plugging the cable in.)
 3. **Flash the card** with the UF2 for your board from `docs/card/`: see [card/](card/README.md).
 4. **Plug it in**: card in either slot, the board's `USB` socket to the card, `COM` to the charger.
-5. **Wi-Fi**: join the `PS1-Link` access point, open `http://192.168.4.1/`, and in Sistema give
+5. **Wi-Fi**: join the `PS1-Link` access point, open `http://192.168.4.1/`, and in System give
    your network (2.4 GHz). From then on: `http://ps1link.local/`.
-6. **RetroAchievements**: sign in under Conquistas. The Link keeps only the token.
+6. **RetroAchievements**: sign in under Achievements. The Link keeps only the token.
 7. **Prepare the games** on the PicoStation's SD card: see below.
 8. **Play**: open a game from the PicoStation's menu as always.
 
@@ -96,8 +97,8 @@ could not read the game.
 
 ## When it does not work
 
-- **Nothing under Conquistas while you play**: in Sistema, "Conquistas no cartão" must read
-  "firmware com Link" (else the card lacks the relay); the cable to the card must carry data; the
+- **Nothing under Achievements while you play**: in System, "Achievements on the card" must read
+  "firmware with the Link relay" (else the card lacks the relay); the cable to the card must carry data; the
   game must be prepared (`patch.py status`).
 - **The game stops at the black logo screen**: patch it again with `--marks` and read the squares
   (see above).
@@ -129,7 +130,6 @@ PS1 Link is experimental and young.
 - **Kernel memory**: the agent borrows `0x8000C400`-`0x8000DF80`, which the games seen so far leave
   alone. A game that uses it would misbehave: unpatch it and open an issue.
 - **The Link's page has no password** and HTTP is not encrypted: home network only. Wi-Fi is 2.4 GHz.
-- **The Link's page and the balloon's headline are in Portuguese** for now.
 
 ## The repository
 

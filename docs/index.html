@@ -240,7 +240,7 @@ button.btn{font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
       <h1 class="ol" id="headline" data-i="headline">An achievement balloon over the game, on a real PlayStation.</h1>
       <p class="lede" data-i="lede">PS1 Link is a small ESP32-S3 board on the USB port of a memory card that runs sd2psXtd, in a PlayStation that loads its games from a PicoStation. It follows the game's memory while you play, checks RetroAchievements, and draws the unlock on the TV. Nothing is soldered and the PicoStation keeps its firmware: a tool prepares the games on the SD card, and takes its changes out again whenever you want.</p>
       <div class="osd first" id="osd">
-        <img data-i-alt="alt_box" src="img/tv-unlock-box.png" width="624" height="54" alt="The balloon as drawn on the TV: the achievement's badge, a gold headline with the points, and the achievement's name in white on a navy strip.">
+        <img data-i-alt="alt_box" data-l10n src="img/tv-unlock-box.png" width="624" height="54" alt="The balloon as drawn on the TV: the achievement's badge, a gold headline with the points, and the achievement's name in white on a navy strip.">
       </div>
     </div>
     <div class="strip">
@@ -249,7 +249,7 @@ button.btn{font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
     </div>
   </section>
   <figure class="phone">
-    <img data-i-alt="alt_phone" src="img/web-conquistas-600.webp" width="600" height="1200" alt="The Link's web interface on a phone, in the look of the PlayStation's boot menu: the game being played with 2 of 105 achievements, the last unlock, and the history of play sessions.">
+    <img data-i-alt="alt_phone" data-l10n src="img/web-conquistas-600.webp" width="600" height="1200" alt="The Link's web interface on a phone, in the look of the PlayStation's boot menu: the game being played with 2 of 105 achievements, the last unlock, and the history of play sessions.">
     <figcaption class="ol" data-i="cap_phone">What is being played, from a phone</figcaption>
   </figure>
 </div>
@@ -283,12 +283,12 @@ button.btn{font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
 <section class="panel" id="web">
   <h2 class="ol" data-i="web_h">From a phone or a computer</h2>
   <div class="pad">
-    <p data-i="web_p">The Link serves a page at <code>http://ps1link.local/</code> in the look of the console's boot menu. Its texts are in Portuguese for now.</p>
+    <p data-i="web_p">The Link serves a page at <code>http://ps1link.local/</code> in the look of the console's boot menu, in English or Portuguese.</p>
     <div class="shots">
-      <figure><img loading="lazy" src="img/web-home-600.webp" width="600" height="1200" data-i-alt="alt_home" alt="Main menu: Memory Card, Conquistas, Sistema; console on, card version."><figcaption class="ol" data-i="cap_home">Main menu</figcaption></figure>
-      <figure><img loading="lazy" src="img/web-conquistas-600.webp" width="600" height="1200" data-i-alt="alt_ach" alt="Achievements: the game being played, the last unlock, the history."><figcaption class="ol" data-i="cap_ach">Achievements</figcaption></figure>
-      <figure><img loading="lazy" src="img/web-memory-600.webp" width="600" height="1200" data-i-alt="alt_mc" alt="Memory Card: the card folders on the microSD and their channels."><figcaption class="ol" data-i="cap_mc">Memory Card</figcaption></figure>
-      <figure><img loading="lazy" src="img/web-sistema-600.webp" width="600" height="1200" data-i-alt="alt_sys" alt="System: state, Wi-Fi and MQTT settings."><figcaption class="ol" data-i="cap_sys">System</figcaption></figure>
+      <figure><img loading="lazy" data-l10n src="img/web-home-600.webp" width="600" height="1200" data-i-alt="alt_home" alt="Main menu: Memory Card, Achievements, System; console on, card version."><figcaption class="ol" data-i="cap_home">Main menu</figcaption></figure>
+      <figure><img loading="lazy" data-l10n src="img/web-conquistas-600.webp" width="600" height="1200" data-i-alt="alt_ach" alt="Achievements: the game being played, the last unlock, the history."><figcaption class="ol" data-i="cap_ach">Achievements</figcaption></figure>
+      <figure><img loading="lazy" data-l10n src="img/web-memory-600.webp" width="600" height="1200" data-i-alt="alt_mc" alt="Memory Card: the card folders on the microSD and their channels."><figcaption class="ol" data-i="cap_mc">Memory Card</figcaption></figure>
+      <figure><img loading="lazy" data-l10n src="img/web-sistema-600.webp" width="600" height="1200" data-i-alt="alt_sys" alt="System: state, Wi-Fi and MQTT settings."><figcaption class="ol" data-i="cap_sys">System</figcaption></figure>
     </div>
   </div>
   <ul class="list rule">
@@ -340,10 +340,10 @@ pio run -e ps1link -t upload</code></pre></li>
         <small id="bootsel-say" role="status"></small></div>
       <small data-i="s3r">Of these files, only the first has run on a card. To go back, flash the official <a href="https://github.com/sd2psXtd/firmware/releases">sd2psXtd release</a> the same way. Keep the card in PS1 mode: a card in PS2 mode can damage a PlayStation.</small></li>
     <li><b data-i="s4">Plug it in.</b><small data-i="s4s">The card goes in either memory card slot. The board's <code>USB</code> socket goes to the card's USB-C, its <code>COM</code> socket to the charger.</small></li>
-    <li><b data-i="s5">Pick your Wi-Fi.</b><small data-i="s5s">Join the <code>PS1-Link</code> access point, open <code>http://192.168.4.1/</code>, and in Sistema type your network (2.4 GHz) and its password. From then on the Link is at <code>http://ps1link.local/</code>.</small></li>
-    <li><b data-i="s6">Sign in to RetroAchievements.</b><small data-i="s6s">In Conquistas, with your user and password. The password goes only as far as the Link, which keeps the token RetroAchievements gives back.</small></li>
+    <li><b data-i="s5">Pick your Wi-Fi.</b><small data-i="s5s">Join the <code>PS1-Link</code> access point, open <code>http://192.168.4.1/</code>, and in System type your network (2.4 GHz) and its password. From then on the Link is at <code>http://ps1link.local/</code>.</small></li>
+    <li><b data-i="s6">Sign in to RetroAchievements.</b><small data-i="s6s">In Achievements, with your user and password. The password goes only as far as the Link, which keeps the token RetroAchievements gives back.</small></li>
     <li><b data-i="s7">Prepare your games.</b><small data-i="s7s">With the PicoStation's SD card in the computer, run the tool <a href="#games">below</a> on it once.</small></li>
-    <li><b data-i="s8">Play.</b><small data-i="s8s">Turn the console on and open a game. Conquistas shows it within seconds, and the first unlock brings the balloon.</small></li>
+    <li><b data-i="s8">Play.</b><small data-i="s8s">Turn the console on and open a game. Achievements shows it within seconds, and the first unlock brings the balloon.</small></li>
   </ol>
   <p class="flag mid end" data-i="build_more">The details, and how to build every piece from source, are in the <a href="https://github.com/99retro/ps1-link#readme">repository's README</a>.</p>
 </section>
@@ -385,14 +385,14 @@ python3 patch.py patch --marks "Game (USA).cue"      # paint a square per boot s
 <section class="panel" id="help">
   <h2 class="ol" data-i="help_h">When it does not work</h2>
   <ul class="list">
-    <li class="row"><b data-i="h1">Nothing under Conquistas while you play</b><span class="v" data-i="h1v">[check three things]</span>
-      <small data-i="h1s">In Sistema, "Conquistas no cartão" must read "firmware com Link": if not, the card does not have the relay (step 3). The cable from the board to the card must carry data. And the game must be prepared: <code>python3 patch.py status</code> on it.</small></li>
+    <li class="row"><b data-i="h1">Nothing under Achievements while you play</b><span class="v" data-i="h1v">[check three things]</span>
+      <small data-i="h1s">In System, "Achievements on the card" must read "firmware with the Link relay": if not, the card does not have the relay (step 3). The cable from the board to the card must carry data. And the game must be prepared: <code>python3 patch.py status</code> on it.</small></li>
     <li class="row"><b data-i="h2">The game stops at the black logo screen</b><span class="v" data-i="h2v">[--marks]</span>
       <small data-i="h2s">Patch that game again with <code>--marks</code> and look at the squares at the top left: blue, the installer is running; yellow, the agent is in place; green, the BIOS was asked to read the game; white, it read it. Red squares are failed reads. Tell us which ones you see.</small></li>
     <li class="row"><b data-i="h3">The console goes to its own menu</b><span class="v" data-i="h3v">[open it again]</span>
       <small data-i="h3s">Memory Card and CD Player on screen means the console did not see a disc. It has happened now and then here; opening the game again was enough. If one game always does it, unpatch it.</small></li>
     <li class="row"><b data-i="h4">The history says the disc is unknown</b><span class="v" data-i="h4v">[another dump]</span>
-      <small data-i="h4s">"O RetroAchievements não conhece este disco": the game runs, but this copy is not one RetroAchievements lists. The game's page there names the copies it accepts.</small></li>
+      <small data-i="h4s">"RetroAchievements does not know this disc": the game runs, but this copy is not one RetroAchievements lists. The game's page there names the copies it accepts.</small></li>
     <li class="row"><b data-i="h5">The history says the agent did not answer</b><span class="v" data-i="h5v">[the game did not start]</span>
       <small data-i="h5s">The installer announced the game and then nothing came: the game did not open, or stopped at once. See the black logo screen above.</small></li>
     <li class="row"><b data-i="h6">A game misbehaves or freezes</b><span class="v" data-i="h6v">[unpatch]</span>
@@ -417,8 +417,6 @@ python3 patch.py patch --marks "Game (USA).cue"      # paint a square per boot s
     <li class="row"><b data-i="l5">Security</b><span class="v" data-i="l5v">[home network]</span>
       <small data-i="l5s">The Link's page has no password and HTTP is not encrypted. Keep it on a network you trust.</small></li>
     <li class="row"><b data-i="l6">Wi-Fi</b><span class="v" data-i="l6v">[2.4 GHz only]</span></li>
-    <li class="row"><b data-i="l7">Language</b><span class="v" data-i="l7v">[Portuguese]</span>
-      <small data-i="l7s">The Link's own page and the balloon's headline are in Portuguese for now.</small></li>
   </ul>
 </section>
 
@@ -493,6 +491,8 @@ python3 patch.py patch --marks "Game (USA).cue"      # paint a square per boot s
   pick.onchange=function(){try{localStorage.setItem("lang",pick.value)}catch(e){}if(location.search)location.search="";else location.reload()};
   function done(){root.classList.remove("wait")}
   if(LANGUAGE==="en")return;
+  // Pictures with words in them exist once per language.
+  document.querySelectorAll("img[data-l10n]").forEach(function(i){i.src=i.getAttribute("src").replace("img/","img/"+LANGUAGE+"/")});
   setTimeout(done,2500);
   fetch("lang/"+LANGUAGE+".json").then(function(r){return r.json()}).then(function(t){
     document.querySelectorAll("[data-i]").forEach(function(e){var v=t[e.dataset.i];if(v)e.innerHTML=v});
