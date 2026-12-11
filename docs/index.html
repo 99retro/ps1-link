@@ -316,7 +316,7 @@ pio run -e ps1link -t upload</code></pre></li>
         <a class="btn" href="card/sd2psxlite-link.uf2" download>sd2psxlite</a>
         <a class="btn" href="card/pmczero-link.uf2" download>PMCZero</a>
       </div>
-      <small data-i="s3m">Update mode: follow your card maker's instructions, or, if the card already runs sd2psXtd 1.5 or newer, let this button ask it (Chrome or Edge):</small>
+      <small data-i="s3m">Update mode: follow your card maker's instructions, or, if the card already runs sd2psXtd 1.5 or newer, let this button ask it (Chrome or Edge):</small><small data-i="s3n">On a card that already runs sd2psx or sd2psXtd (a PSXMemCard Gen2 does), hold either of its two buttons while you plug the USB cable in: the firmware then goes to update mode by itself. (This is what the firmware's source does; the button below was the way used on the tested card.)</small>
       <div class="install"><button class="btn" id="bootsel" type="button" data-i="s3b"><i class="s" aria-hidden="true">&#9633;</i>Put the card in update mode</button>
         <small id="bootsel-say" role="status"></small></div>
       <small data-i="s3r">Of these files, only the first has run on a card, and it was flashed this way. To go back, flash the official <a href="https://github.com/sd2psXtd/firmware/releases">sd2psXtd release</a> the same way. Keep the card in PS1 mode: a card in PS2 mode can damage a PlayStation.</small><small data-i="s3y">When it worked, the card says its version is <code>1.5.2-link3</code>, and once everything is plugged in the Link's System screen reads “firmware with the Link relay”.</small></li>
@@ -383,6 +383,15 @@ python3 patch.py patch --marks "Game (USA).cue"      # paint a square per boot s
     <li class="row"><b data-i="h8">The Link is not on the network after a restart</b><span class="v" data-i="h8v">[wait a few minutes]</span>
       <small data-i="h8s">On a network with several access points under one name, the Link can take a few minutes to be reachable after it restarts. It is not dead. From version 0.15.2 it goes back to the access point it was on, and answers within seconds.</small></li>
   </ul>
+  <h3 data-i="w_h">Words used on this page</h3>
+  <ul class="list">
+    <li class="row"><b data-i="w1">Agent</b><small data-i="w1s">The 3 KB program left in the console's memory while a game runs. It tells the Link what the game's memory holds and draws the balloon.</small></li>
+    <li class="row"><b data-i="w2">Installer</b><small data-i="w2s">The 8 KB the tool writes into a game's image. It runs first, leaves the agent in memory and starts the game.</small></li>
+    <li class="row"><b data-i="w3">Relay</b><small data-i="w3s">The addition to the memory card's firmware that carries bytes between the console and the card's USB port.</small></li>
+    <li class="row"><b data-i="w4">Channel</b><small data-i="w4s">One memory card image inside a card folder on the microSD: Card1 can hold channels 1 to 8, each a whole card of 15 blocks.</small></li>
+    <li class="row"><b data-i="w5">Softcore</b><small data-i="w5s">RetroAchievements' mode without restrictions on save states and cheats. Hardcore, its other mode, cannot be enforced on a console from the outside.</small></li>
+    <li class="row"><b data-i="w6">N16R8</b><small data-i="w6s">The ESP32-S3 module with 16 MB of flash and 8 MB of memory (PSRAM), printed on the module's metal cover.</small></li>
+  </ul>
 </section>
 
 <section class="panel" id="limits">
@@ -390,7 +399,7 @@ python3 patch.py patch --marks "Game (USA).cue"      # paint a square per boot s
   <p class="flag" data-i="limits_flag">PS1 Link is experimental and young. Read this list before you build one.</p>
   <ul class="list">
     <li class="row"><b data-i="l1">Tested on</b><span class="v" data-i="l1v">[one console, one card]</span>
-      <small data-i="l1s">An SCPH-5501 (NTSC) with a PicoStation and a PSXMemCard Gen2. One game has been played, Castlevania: Symphony of the Night: sessions of ten minutes and more, one achievement earned on the console, the balloon seen through the Link's test call, one change of area through a loading room (where earlier versions of the agent stopped the game for good). The other prepared games have not been opened yet. PAL consoles are untested. A second game, Resident Evil 3: Nemesis, has since been played with the Link following it, and it showed the test balloon on the TV.</small></li>
+      <small data-i="l1s">An SCPH-5501 (NTSC) with a PicoStation and a PSXMemCard Gen2. Two games have been played: Castlevania: Symphony of the Night (sessions of ten minutes and more, one achievement earned on the console, one change of area through a loading room, where earlier versions of the agent stopped the game for good) and Resident Evil 3: Nemesis (eighteen minutes, the test balloon seen on the TV). The other prepared games have not been opened yet. PAL consoles are untested.</small></li>
     <li class="row"><b data-i="l2">RetroAchievements</b><span class="v" data-i="l2v">[softcore]</span>
       <small data-i="l2s">Softcore only: the console cannot be held to hardcore rules from the outside. Leaderboards need hardcore, so none are sent.</small></li>
     <li class="row"><b data-i="l3">PicoStation only</b><span class="v" data-i="l3v">[no discs]</span>
