@@ -19,6 +19,7 @@
 // ({1, address}) and held 864 of them. Discs made with any of them still work.
 #pragma once
 #include <stdint.h>
+#include <stdlib.h>
 #include <algorithm>
 #include <string>
 #include <unordered_map>
@@ -256,10 +257,12 @@ const unsigned POPUP_BYTES_ACROSS = 26, POPUP_ROWS = 18;   // 208 x 18 pixels, o
 const unsigned POPUP_ICON_SIDE = 16, POPUP_ICON_BYTES = 32 + 128;   // sixteen colours, then four bits a pixel
 const unsigned POPUP_TABLE_BYTES = 632;                    // the agent keeps both at the end of its table: no popup while the table reaches there
 const unsigned POPUP_TEXT_LEFT = 20;                       // the icon sits in the first columns, the text keeps clear of it
-// Bytes of commands handed to the card at a time. Handing it anything costs over a tenth of a second
-// whatever the size (measured on the console: 848 bytes in 2.5 s at 48 a time, with an agent that
-// takes 16 a frame), so the batch is about what the agent drains in that time: five lines.
-const unsigned POPUP_BATCH = 5 * BATCH_BYTES;
+// Bytes of commands handed to the card at a time. The card reads its console once per pass of its
+// main loop, tens of milliseconds apart, and up to firmware 1.5.2-link1 kept 64 bytes of it: one
+// line per pass, about 400 bytes a second whatever is done here (measured on the console: a balloon's
+// 848 bytes in 2.5 s; batches of 120 only made the Link wait on the card). From 1.5.2-link2 the card
+// keeps 1024 bytes and takes five lines at once.
+const unsigned POPUP_BATCH = 48, POPUP_BATCH_FAST = 120;
 const unsigned POPUP_FRAMES = 240;                         // four seconds at 60 Hz
 const uint32_t POPUP_MS = 5000;                            // by when it is surely gone, even at 50 Hz
 
@@ -376,6 +379,12 @@ inline std::string popup_commands(const std::string &picture, const std::string 
 // Popups on their way to the agent, one at a time. The card holds what it is given until the agent
 // asks, a few bytes per frame, and says nothing when its queue is full: so no more is handed over
 // than the frames that came back have made room for.
+// Whether a card's firmware version ("1.5.2-link2") is one whose console takes a batch of lines at once.
+inline bool card_takes_batches(const std::string &version) {
+    size_t at = version.find("-link");
+    return at != std::string::npos && atoi(version.c_str() + at + 5) >= 2;
+}
+
 struct Popups {
     struct Waiting {
         std::string commands;
@@ -385,6 +394,7 @@ struct Popups {
     std::string sending;
     size_t at = 0;
     unsigned credit = 0;
+    unsigned batch = POPUP_BATCH;                    // POPUP_BATCH_FAST with a card that takes it
     uint32_t busy_until = 0, began = 0, took = 0;   // took: how long the last one was on its way, in ms
     bool showing = false;
     unsigned done = 0;                               // how many went all the way to the agent
@@ -395,7 +405,7 @@ struct Popups {
         if (waiting.size() < 4) waiting.push_back({popup_commands(popup_picture(heading, title, with), with ? icon : std::string()), now});
     }
     void frame(unsigned taken) {                     // an exchange happened: the agent took up to that many bytes
-        if (credit < POPUP_BATCH) credit += taken;
+        if (credit < batch) credit += taken;
     }
     bool idle() const { return waiting.empty() && at == sending.size(); }
 
@@ -418,7 +428,7 @@ struct Popups {
             at = 0;
             began = now;
         }
-        size_t count = std::min<size_t>(POPUP_BATCH, sending.size() - at);
+        size_t count = std::min<size_t>(batch, sending.size() - at);
         if (credit < count) return std::string();    // not until the agent has made room for all of it
         std::string out = sending.substr(at, count);
         at += count;

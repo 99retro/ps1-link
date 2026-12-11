@@ -627,6 +627,7 @@ static void task(void *) {
         }
         if (game_loaded() && link_card_present() && now - last_frame_ms < SILENT_MS) {
             if (pending.empty()) pending = mirror.commands(now);
+            popups.batch = link_card_batches() ? ps1link::POPUP_BATCH_FAST : ps1link::POPUP_BATCH;
             if (pending.empty()) pending = popups.commands(now, mirror);
             stat_popup_took = popups.took;
             if (!pending.empty() && link_send(pending)) pending.clear();

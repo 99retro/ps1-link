@@ -198,16 +198,34 @@ int main() {
                 agent.frames = 0;
             }
         }
-        assert(shown == 2 && popups.idle() && most <= POPUP_BATCH + 16);   // never more waiting than one batch: the card keeps 1024
+        assert(shown == 2 && popups.idle() && most <= 64);
+
+        // a card that takes a batch of lines at once, an agent that takes 16 bytes a frame: under a second
+        {
+            assert(card_takes_batches("1.5.2-link2") && card_takes_batches("1.6.0-link10") && !card_takes_batches("1.5.2-link1") && !card_takes_batches("nightly") && !card_takes_batches("1.5.2"));
+            Popups fast;
+            fast.batch = POPUP_BATCH_FAST;
+            fast.add("CONQUISTA DESBLOQUEADA +5", "Fifteen seconds", icon, 0);
+            std::string queue;
+            size_t deepest = 0;
+            uint32_t at_ms = 0;
+            for (; at_ms < 3000 && !fast.done; at_ms += 17) {
+                queue.erase(0, std::min<size_t>(16, queue.size()));
+                fast.frame(16);
+                queue += fast.commands(at_ms, quiet);
+                deepest = std::max(deepest, queue.size());
+            }
+            assert(fast.done == 1 && at_ms < 1000 && deepest <= POPUP_BATCH_FAST + 16);
+        }
 
         // one added a moment after the clock was read (its icon took a while to fetch) still goes out
         Popups late;
         late.add("CONQUISTA DESBLOQUEADA", "Late", std::string(), 2500);
-        for (unsigned i = 0; i < POPUP_BATCH / 8 + 1; i++) late.frame(8);   // room for a whole batch
+        for (int i = 0; i < 8; i++) late.frame(8);
         assert(!late.commands(1000, quiet).empty());
         Popups stale;                                                        // and one that waited too long does not
         stale.add("CONQUISTA DESBLOQUEADA", "Stale", std::string(), 1000);
-        for (unsigned i = 0; i < POPUP_BATCH / 8 + 1; i++) stale.frame(8);   // room for a whole batch
+        for (int i = 0; i < 8; i++) stale.frame(8);
         assert(stale.commands(17000, quiet).empty() && stale.idle());
     }
 

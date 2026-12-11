@@ -5,7 +5,7 @@ set -e
 here=$(cd "$(dirname "$0")" && pwd)
 src=$here/src
 base=dba7a545849a987b4ac73a168296f4efe9341443      # sd2psXtd 1.5.2
-tag=1.5.2-link1                                    # what the card then reports as its version
+tag=1.5.2-link2                                    # what the card then reports as its version
 if [ ! -d "$src" ]; then
     git clone https://github.com/sd2psXtd/firmware "$src"
     git -C "$src" checkout -q "$base"

@@ -12,4 +12,5 @@ struct LinkFrame {
 bool link_take(LinkFrame &frame, uint32_t wait_ms);   // false: nothing arrived in that time
 bool link_send(const std::string &bytes);             // whole 4-byte commands
 bool link_card_present();
+bool link_card_batches();                             // the card's console takes several lines at once (see POPUP_BATCH)
 uint32_t link_frames_dropped();                       // frames lost here because live.cpp fell behind

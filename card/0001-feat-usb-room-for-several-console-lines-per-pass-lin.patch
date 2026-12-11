@@ -1,0 +1,33 @@
+From 57dbde3b06ac73007f1d43b6ab677d5892653aee Mon Sep 17 00:00:00 2001
+From: Hudson Brendon <contato.hudsonbrendon@gmail.com>
+Date: Thu, 10 Dec 2026 22:00:00 -0300
+Subject: [PATCH] feat(usb): room for several console lines per pass (link
+ relay bridge)
+
+The serial console is read once per pass of the main loop. With 64 bytes
+of CDC receive buffer, a bridge feeding the link relay got one line in per
+pass: about 400 bytes a second, 2.5 s for an achievement balloon. 1024
+bytes take a batch of lines at once; 512 on the way out for their echo.
+---
+ src/usb/tusb_config.h | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/usb/tusb_config.h b/src/usb/tusb_config.h
+index 0429eca..176f610 100644
+--- a/src/usb/tusb_config.h
++++ b/src/usb/tusb_config.h
+@@ -24,6 +24,9 @@
+ #define CFG_TUD_MIDI 0
+ #define CFG_TUD_VENDOR 0
+ 
+-#define CFG_TUD_CDC_RX_BUFSIZE 64
+-#define CFG_TUD_CDC_TX_BUFSIZE 64
++/* The console is read once per pass of the main loop, and a pass takes tens of milliseconds
++ * (screen, buttons, card). With 64 bytes here a bridge got one line of the link relay in per pass,
++ * about 400 bytes a second; with room for several lines it hands over a batch at once. */
++#define CFG_TUD_CDC_RX_BUFSIZE 1024
++#define CFG_TUD_CDC_TX_BUFSIZE 512
+ #define CFG_TUD_CDC_EP_BUFSIZE 64
+-- 
+2.46.0
+
