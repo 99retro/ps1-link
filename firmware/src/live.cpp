@@ -55,6 +55,8 @@ static bool shown_playing, shown_full;
 static volatile uint32_t stat_icon_ms, stat_icon_bytes, stat_icon_status;   // the last icon fetched: how long, how big, what the server said
 static volatile bool stat_icon_ok;
 static volatile uint32_t stat_popup_took;   // how long the last popup was on its way to the agent
+// Where the time of handing commands to the card goes (totals since this board started; /api/live).
+static volatile uint32_t stat_sends, stat_send_ms, stat_send_bytes, stat_send_failed, stat_down, stat_batch;
 // A look at console memory the set does not read, to find out what a BIOS keeps where:
 // /api/live/peek?a=<hex address>&n=<1..64>, asked twice (the bytes take a moment to arrive).
 static uint32_t peek_at;
@@ -630,7 +632,20 @@ static void task(void *) {
             popups.batch = link_card_batches() ? ps1link::POPUP_BATCH_FAST : ps1link::POPUP_BATCH;
             if (pending.empty()) pending = popups.commands(now, mirror);
             stat_popup_took = popups.took;
-            if (!pending.empty() && link_send(pending)) pending.clear();
+            stat_down = mirror.down;
+            stat_batch = popups.batch;
+            if (!pending.empty()) {
+                uint32_t began = millis();
+                bool sent = link_send(pending);
+                stat_send_ms = stat_send_ms + (millis() - began);
+                stat_sends = stat_sends + 1;
+                if (sent) {
+                    stat_send_bytes = stat_send_bytes + pending.size();
+                    pending.clear();
+                } else {
+                    stat_send_failed = stat_send_failed + 1;
+                }
+            }
         } else {
             pending.clear();
         }
@@ -671,7 +686,7 @@ String live_json() {
                                                       ",\"points\":" + unlock_points + ",\"badge\":" + quoted(unlock_badge) + "}"
                                                 : String("null")) +
                  ",\"link\":{\"frames\":" + stat_frames + ",\"whole\":" + stat_whole + ",\"judged\":" + stat_judged + ",\"abandoned\":" + stat_abandoned +
-                 ",\"gaps\":" + stat_gaps + ",\"resets\":" + stat_resets + ",\"watched\":" + stat_watched + ",\"sent\":" + stat_sent + ",\"agent\":" + stat_agent + ",\"unknown\":" + stat_unknown + ",\"refused\":" + stat_refused + ",\"table\":" + stat_table + ",\"capacity\":" + stat_capacity + ",\"repacks\":" + stat_repacks + ",\"full\":" + (shown_full ? "true" : "false") + ",\"popup\":{\"icons\":" + String((unsigned)icon_count) + ",\"stream_ms\":" + String((uint32_t)stat_popup_took) + ",\"icon_ms\":" + String((uint32_t)stat_icon_ms) + ",\"icon_bytes\":" + String((uint32_t)stat_icon_bytes) + ",\"icon_http\":" + String((uint32_t)stat_icon_status) + ",\"icon_ok\":" + (stat_icon_ok ? "true" : "false") + "}" +
+                 ",\"gaps\":" + stat_gaps + ",\"resets\":" + stat_resets + ",\"watched\":" + stat_watched + ",\"sent\":" + stat_sent + ",\"agent\":" + stat_agent + ",\"unknown\":" + stat_unknown + ",\"refused\":" + stat_refused + ",\"table\":" + stat_table + ",\"capacity\":" + stat_capacity + ",\"repacks\":" + stat_repacks + ",\"full\":" + (shown_full ? "true" : "false") + ",\"popup\":{\"icons\":" + String((unsigned)icon_count) + ",\"stream_ms\":" + String((uint32_t)stat_popup_took) + ",\"down\":" + String((uint32_t)stat_down) + ",\"batch\":" + String((uint32_t)stat_batch) + ",\"sends\":" + String((uint32_t)stat_sends) + ",\"send_ms\":" + String((uint32_t)stat_send_ms) + ",\"send_bytes\":" + String((uint32_t)stat_send_bytes) + ",\"send_failed\":" + String((uint32_t)stat_send_failed) + ",\"lock_ms\":" + String(link_lock_ms()) + ",\"icon_ms\":" + String((uint32_t)stat_icon_ms) + ",\"icon_bytes\":" + String((uint32_t)stat_icon_bytes) + ",\"icon_http\":" + String((uint32_t)stat_icon_status) + ",\"icon_ok\":" + (stat_icon_ok ? "true" : "false") + "}" +
                  ",\"dropped\":" + link_frames_dropped() + "}}";
     xSemaphoreGive(shown_lock);
     return out;

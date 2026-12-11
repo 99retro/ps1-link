@@ -23,7 +23,7 @@
 #include "ra.h"
 #include "ui.h"
 
-static const char *FW_VERSION = "0.10.5";
+static const char *FW_VERSION = "0.10.6";
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);   // the web requests to RetroAchievements do a TLS handshake on the loop task
 static const uint32_t POLL_MS = 8000;
@@ -172,8 +172,15 @@ bool link_card_batches() {
 }
 uint32_t link_frames_dropped() { return link_dropped; }
 
+static volatile uint32_t lock_waited_ms;
+uint32_t link_lock_ms() { return lock_waited_ms; }
+
 bool link_send(const std::string &bytes) {
-    if (!attached || gone || !xSemaphoreTake(card_lock, pdMS_TO_TICKS(1000))) return false;
+    if (!attached || gone) return false;
+    uint32_t asked = millis();
+    bool free = xSemaphoreTake(card_lock, pdMS_TO_TICKS(1000));
+    lock_waited_ms = lock_waited_ms + (millis() - asked);
+    if (!free) return false;
     // One "link <hex>" line per USB packet; the answers are console text, which the next read drops.
     bool ok = true;
     for (size_t at = 0; ok && at < bytes.size(); at += ps1link::BATCH_BYTES)
