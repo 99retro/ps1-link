@@ -25,7 +25,6 @@
  "Usuário": "User",
  "Senha (vazio mantém)": "Password (empty keeps it)",
  "As mudanças de Wi-Fi e MQTT reiniciam o Link.": "Changing Wi-Fi or MQTT restarts the Link.",
- "Idioma": "Language",
  "Escolha um cartão.": "Pick a card.",
  "Nenhum cartão encontrado.": "No card found.",
  " · canal ": " · channel ",
@@ -177,5 +176,8 @@
  "Cartão inválido.": "Not a valid card.",
  "O console acabou de gravar neste cartão. Tente de novo em instantes.": "The console has just written to this card. Try again in a moment.",
  "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "A game is running. Close the game before touching the saves.",
- "Gravando no cartão... ": "Writing to the card... "
+ "Gravando no cartão... ": "Writing to the card... ",
+ "O cartão não trocou. Tente de novo.": "The card did not switch. Try again.",
+ "Início": "Home",
+ "CONQUISTA DESBLOQUEADA": "ACHIEVEMENT UNLOCKED"
 }

@@ -25,7 +25,6 @@
  "Usuário": "Utente",
  "Senha (vazio mantém)": "Password (vuoto la mantiene)",
  "As mudanças de Wi-Fi e MQTT reiniciam o Link.": "Le modifiche a Wi-Fi o MQTT riavviano il Link.",
- "Idioma": "Lingua",
  "Escolha um cartão.": "Scegli una card.",
  "Nenhum cartão encontrado.": "Nessuna card trovata.",
  " · canal ": " · canale ",
@@ -177,5 +176,8 @@
  "Cartão inválido.": "Card non valida.",
  "O console acabou de gravar neste cartão. Tente de novo em instantes.": "La console ha appena scritto su questa card. Riprova tra un momento.",
  "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "C'è un gioco in esecuzione. Chiudi il gioco prima di toccare i salvataggi.",
- "Gravando no cartão... ": "Scrittura sulla card... "
+ "Gravando no cartão... ": "Scrittura sulla card... ",
+ "O cartão não trocou. Tente de novo.": "La card non è cambiata. Riprova.",
+ "Início": "Inizio",
+ "CONQUISTA DESBLOQUEADA": "OBIETTIVO SBLOCCATO"
 }

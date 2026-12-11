@@ -6,76 +6,208 @@
 <meta name="theme-color" content="#232a7a">
 <title>PS1 Link</title>
 <style>
-/* Pixel art, in the PlayStation's own colours, the same kit as the project's page (docs/index.html):
-   the grey plastic of the console for what is held or pressed, the black of a TV for what the
-   system says, the pad's four colours. The frames and icons are drawn by tools/pixel_art.py
-   (the block between the sprites marks is its output); the two fonts are put in by
-   scripts/ui_page.py. One art pixel is --u. */
-/*<sprites>*/:root{--px-card:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAT0lEQVR42mNggAJxcfn/pGAGdAASXLlyB1EYpwENDf1EYbwGhIWl4MUEDRh1AcSAjx+/wnH+iv9wTLQByJoGxoBhEAv/L9nhpPEaQE52BgDvRKLpfXmfaAAAAABJRU5ErkJggg==);--px-trophy:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYUlEQVR42mNgQALi4vL/icEM6AAm8f+SHVEYxSCYRrgBXw7g1PhhgcJ/ZPWDxACMMCDCAKwBiewafJoZCAFshhCtGZshJGtGN4QszRQbQLYXyMoH6AaAbMSFiTKAIheQAwCkkD7JckIF/wAAAABJRU5ErkJggg==);--px-system:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAX0lEQVR42mNgGPpAXFz+PyUYbMDHj1/JwnADjh27gIEbGvqxYmQ1OA0AKbxz5wlWjGwIdQ0IC0v5H/S/iigvgNTidQGxGG4AxdG4cuUOMNbSMkHBhMQxDCAVU8cLAw4AbmivmZfbJ5sAAAAASUVORK5CYII=);--px-phone:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAV0lEQVR42mNgQALi4vL/icEMuABIMiwsBS8maICAhAFeTJQB+Sv+Y8X0M4BiL6xcuQMrHjgXkGwAxS74f8kOjskygCIXUJyUkRUfO3YBjMk2gCwXkJqdAfmhGPktju5VAAAAAElFTkSuQmCC);--px-cap:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAQElEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RCsmonBcM2kakQxYFQzPTVTFM8Ua6YobZObqwANjRsv1+iLJAAAAABJRU5ErkJggg==);--px-sky:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAADwCAYAAAAn8sVxAAAA8ElEQVR42sWPQQoCMRRD5wIDs1ARxI3u5hAewkN4iLm80sKHQEnafj/tIpvw8iDLcz++mMVR3B+fxomR3MGJCIeTwIPakUrtGExY6o5cSAcnIhydBB7TjmIyu7je3o0TI7mDExEOJ4EHtSOV2jGYsNQduZAOTkQ4Ogk8ph3FZHZxOr8aJ0ZyByciHE4CD2pHKrVjMGGpO3IhHZyIcHQSeEw7isnsYtv2xomR3MGJCIeTwIPakUrtGExY6o5cSAcnIhydBB7TjmIyu1jXS+PESO7gRITDSeBB7UildgwmLHVHLqSDExGOTgKPaUcx+aP4Adnvfpp/ZqrJAAAAAElFTkSuQmCC);--px-tri:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAW0lEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RCsmpGx/rVFOF2AVyM+zXADCNmK13aqa0bXgM0A6mvG5Ux0cZyacWGSowtvPFOsmaK0TW6uAgAzjC++LpbstQAAAABJRU5ErkJggg==);--px-cir:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAU0lEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RCsmkH4f1Q8BkZ3AU6N2JyM1QBkzbg0YpMf1UxOaFMUz9g0E8JYkyhZaZvcXAUAcBQ2vwaNyWwAAAAASUVORK5CYII=);--px-crs:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAZUlEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RAMzfkr/uO1GSYP14zuVFwGoIuDDcDmT3SF2AzEqRlZAy6X4NVMKAxoYzPZfiYptCmKZ2xxTQhjTaJkpW1ycxUAIBI08/2fKrYAAAAASUVORK5CYII=);--px-sqr:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAATklEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RAMzf+rbhLEKJqRbYVJ4sLI8mADRjXTUzNF8Ywe18RgrEmUrLRNbq4CAEmJUy+sFF7wAAAAAElFTkSuQmCC);--px-logo:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA/UlEQVR42mNggAJxcfn/9MQMyAAmeOzYBbpgFEcgW/7x41e6YBRHIFtOrxBYuXIHGFPVAf+rbmLFdHEALotwyVHVAcgW5K/4j4JxOYImUYBsITYxZEdQ3QHIFulfWwTG+BxGkxCAWY6Nje4IohxAasmGki6i4rE6hGQHwBQSwsgOAFkOwxSVAyDxhoZ+ojC+EKDYAWFhKXgxNgdQpSSkJASo6oDREBjwEABZglyXI5f1dHMAeiWDzwGwohhWAGErF4aeA0hJA1R3wJDLBegNEmzNM5Id8P+SHU6apg4gpzqmmgOGXLN8aDsA5ghiW0CUYpz9Q3o5AG8Pmd7dcwCV+kLRzhiLIQAAAABJRU5ErkJggg==);--px-console:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABKCAYAAABjAdCAAAADk0lEQVR42u2dsW4UMRCG06WhSAMpr48ikQJRpKAhVRokigiloaGHOlXegD5lKvIGPEFqRIGElJIXSEG9aE4ycizv7dieWY/tf6Rfq1vd2l5/N7bH9u7t7cFgMBgMBtva4eFmguyKBfDx8W9zur7+Wizr95gE8P7+R1OSAGj5/u7uvvcNkAO45fJ3DZDjXQ8Pf5r2wq4AxuBIySrQ5gFygdGNpooLFAALwHFh5VYOB2pNkM0BnANXCisHqgWQzQCMgVsLWirMNUE2AXAOnLXRYAzk8ABj8KzHZWtCNA2wNXg1IJoF6MOz2GSmNqlaEE0CbNXzaniiGMCLi0//Je19mqNHiXiRC9EkQAfNn5koAakFjzvDogFTE2IRQIJECYRNHn2m8zkQNQAuQdsFEwArA8yFp1UGkwAdRCd3DgCNA/T7QL/vsNQHAuDKo1AAbDwOxCAGABFGWJqJQSCPqTRMpWEyG5PZT0RpvZ+utkcsJxkC6M+L7gopKK3NzekiwNEXdDn1KQIwnMwOt91JxoYjbKlIqU+RmZilPZlSEEfY1JRan8Vzodwd0BIQe99WmFOfKqsRscxyJ7dH2tibU58qqxFhm12yOjHS1vqc+hTpA8Mb9zPRhNfjwy2p9Sk2Co1lXLq0NOrjZSn1qRIHSm5wGvkBT059Dv+EbusCQACEmgGYMxSH9MUGCDX+oh/JuCqm3MJrl8u6qjah/hA5Jw+6xk9Ds3wSqtqEagE8Onq1FeWR+hYlusZdrwXQpV+qYQB+/jaxBIBGAPpNqAPov8xtCSCaUCNhRK4HIoyoADD268ztAzV+6dKep+mJ1QCGfUTpIEayr5Hs+7T7wqoAz87ebUHQMTcOdNeTpAH65Ss9SpbPFMAlnZ9/mI6PX7O+qwFQUt0B5MgBXLOJ6rIJlXh9cfgiBI4cwJRr1ixfjiTrsgrAFDmAtfK3LvOrEQ5gT6sH09XvJ1JfjXC2v/9sWvvoANbKX/pIwMLzdC4nvSxb+6YdwN7g+bNKu+CqQFzTfA9s7Z9o5vJ30GKfnTd2Y1oANzeXqpoD6MN6+et2Is2BBUAmwIODF4ty351+vmEdlwYXPriuIUoBjMVjPsCTk9NZ+QBLPTAEtuscAAYAw9mWEGAszooBXPJSjgdu+7vLjxOp67++I4AS0gBIz/oD4IKR90nIogfCKjWhpX0grPFBDKyDMAJWCPD5l7eqAkBlgCaeWVCyf+tUwz3stCEaAAAAAElFTkSuQmCC);--px-plastic:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMUlEQVR42mNgAAJxcfn/uDADTMHHj19xYrBCmKJjxy5g4IaG/sGvCCSADaMEA75wAgBkjcYs9zCwDgAAAABJRU5ErkJggg==);--px-key:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMUlEQVR42mNgAAJxcfn/uDADTMHHj19xYrBCmKI7d55g4IaG/gFVBBLAholXREw4AQCP3ccr/L138wAAAABJRU5ErkJggg==);--px-key-down:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMUlEQVR42mNgAAJxcfn/uDADTEFYWApODFYIU7Ry5Q4MfOfOk8GvCCSADaMEA75wAgB51rKeMPWQVwAAAABJRU5ErkJggg==);--px-screen:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAALklEQVR42mNgAAJxcfn/uDADTAGQwonB8jBFPDwiGNjExGvwKwIJYMMowYAvnAC5xGES2c9AzQAAAABJRU5ErkJggg==);--px-field:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAALUlEQVR42mNgAAJxcfn/uDADTEFDQz9ODFYIU/Tx41cMDAKDXhEugBIM+MIJAM8x0UFUz9FFAAAAAElFTkSuQmCC);--px-dark:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMElEQVR42mNgAAJxcfn/uDADTEFERA5ODFYIU2RsbI+BZWTUBlQRSAAbJl4RMeEEACD3dlClRCqYAAAAAElFTkSuQmCC);}/*</sprites>*/
-@font-face{font-family:"Jersey 15";src:url(jersey15.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"VT323";src:url(vt323.woff2) format("woff2");font-display:swap}
+/* Pixel art, in the PlayStation's own colours: the grey plastic of the console for what is held or
+   pressed, the black of a TV for what the system says, and the four colours of the pad's buttons.
+   The frames, the icons and the console are drawn by tools/pixel_art.py (the sprites block is its
+   output). The kit block is the same, word for word, in the project's page (docs/index.html) and
+   in the Link's own (firmware/web/index.html); tools/pixel_art.py --check holds them to it. One
+   art pixel is --u. */
+/*<sprites>*/:root{--px-card:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAT0lEQVR42mNggAJxcfn/pGAGdAASXLlyB1EYpwENDf1EYbwGhIWl4MUEDRh1AcSAjx+/wnH+iv9wTLQByJoGxoBhEAv/L9nhpPEaQE52BgDvRKLpfXmfaAAAAABJRU5ErkJggg==);--px-trophy:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYUlEQVR42mNgQALi4vL/icEM6AAm8f+SHVEYxSCYRrgBXw7g1PhhgcJ/ZPWDxACMMCDCAKwBiewafJoZCAFshhCtGZshJGtGN4QszRQbQLYXyMoH6AaAbMSFiTKAIheQAwCkkD7JckIF/wAAAABJRU5ErkJggg==);--px-system:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAX0lEQVR42mNgGPpAXFz+PyUYbMDHj1/JwnADjh27gIEbGvqxYmQ1OA0AKbxz5wlWjGwIdQ0IC0v5H/S/iigvgNTidQGxGG4AxdG4cuUOMNbSMkHBhMQxDCAVU8cLAw4AbmivmZfbJ5sAAAAASUVORK5CYII=);--px-phone:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAV0lEQVR42mNgQALi4vL/icEMuABIMiwsBS8maICAhAFeTJQB+Sv+Y8X0M4BiL6xcuQMrHjgXkGwAxS74f8kOjskygCIXUJyUkRUfO3YBjMk2gCwXkJqdAfmhGPktju5VAAAAAElFTkSuQmCC);--px-cap:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAQElEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RCsmonBcM2kakQxYFQzPTVTFM8Ua6YobZObqwANjRsv1+iLJAAAAABJRU5ErkJggg==);--px-sky:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAADwCAYAAAAn8sVxAAAA8ElEQVR42sWPQQoCMRRD5wIDs1ARxI3u5hAewkN4iLm80sKHQEnafj/tIpvw8iDLcz++mMVR3B+fxomR3MGJCIeTwIPakUrtGExY6o5cSAcnIhydBB7TjmIyu7je3o0TI7mDExEOJ4EHtSOV2jGYsNQduZAOTkQ4Ogk8ph3FZHZxOr8aJ0ZyByciHE4CD2pHKrVjMGGpO3IhHZyIcHQSeEw7isnsYtv2xomR3MGJCIeTwIPakUrtGExY6o5cSAcnIhydBB7TjmIyu1jXS+PESO7gRITDSeBB7UildgwmLHVHLqSDExGOTgKPaUcx+aP4Adnvfpp/ZqrJAAAAAElFTkSuQmCC);--px-tri:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAW0lEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RCsmpGx/rVFOF2AVyM+zXADCNmK13aqa0bXgM0A6mvG5Ux0cZyacWGSowtvPFOsmaK0TW6uAgAzjC++LpbstQAAAABJRU5ErkJggg==);--px-cir:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAU0lEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RCsmkH4f1Q8BkZ3AU6N2JyM1QBkzbg0YpMf1UxOaFMUz9g0E8JYkyhZaZvcXAUAcBQ2vwaNyWwAAAAASUVORK5CYII=);--px-crs:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAZUlEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RAMzfkr/uO1GSYP14zuVFwGoIuDDcDmT3SF2AzEqRlZAy6X4NVMKAxoYzPZfiYptCmKZ2xxTQhjTaJkpW1ycxUAIBI08/2fKrYAAAAASUVORK5CYII=);--px-sqr:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAATklEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RAMzf+rbhLEKJqRbYVJ4sLI8mADRjXTUzNF8Ywe18RgrEmUrLRNbq4CAEmJUy+sFF7wAAAAAElFTkSuQmCC);--px-logo:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA/UlEQVR42mNggAJxcfn/9MQMyAAmeOzYBbpgFEcgW/7x41e6YBRHIFtOrxBYuXIHGFPVAf+rbmLFdHEALotwyVHVAcgW5K/4j4JxOYImUYBsITYxZEdQ3QHIFulfWwTG+BxGkxCAWY6Nje4IohxAasmGki6i4rE6hGQHwBQSwsgOAFkOwxSVAyDxhoZ+ojC+EKDYAWFhKXgxNgdQpSSkJASo6oDREBjwEABZglyXI5f1dHMAeiWDzwGwohhWAGErF4aeA0hJA1R3wJDLBegNEmzNM5Id8P+SHU6apg4gpzqmmgOGXLN8aDsA5ghiW0CUYpz9Q3o5AG8Pmd7dcwCV+kLRzhiLIQAAAABJRU5ErkJggg==);--px-console:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABKCAYAAABjAdCAAAADk0lEQVR42u2dsW4UMRCG06WhSAMpr48ikQJRpKAhVRokigiloaGHOlXegD5lKvIGPEFqRIGElJIXSEG9aE4ycizv7dieWY/tf6Rfq1vd2l5/N7bH9u7t7cFgMBgMBtva4eFmguyKBfDx8W9zur7+Wizr95gE8P7+R1OSAGj5/u7uvvcNkAO45fJ3DZDjXQ8Pf5r2wq4AxuBIySrQ5gFygdGNpooLFAALwHFh5VYOB2pNkM0BnANXCisHqgWQzQCMgVsLWirMNUE2AXAOnLXRYAzk8ABj8KzHZWtCNA2wNXg1IJoF6MOz2GSmNqlaEE0CbNXzaniiGMCLi0//Je19mqNHiXiRC9EkQAfNn5koAakFjzvDogFTE2IRQIJECYRNHn2m8zkQNQAuQdsFEwArA8yFp1UGkwAdRCd3DgCNA/T7QL/vsNQHAuDKo1AAbDwOxCAGABFGWJqJQSCPqTRMpWEyG5PZT0RpvZ+utkcsJxkC6M+L7gopKK3NzekiwNEXdDn1KQIwnMwOt91JxoYjbKlIqU+RmZilPZlSEEfY1JRan8Vzodwd0BIQe99WmFOfKqsRscxyJ7dH2tibU58qqxFhm12yOjHS1vqc+hTpA8Mb9zPRhNfjwy2p9Sk2Co1lXLq0NOrjZSn1qRIHSm5wGvkBT059Dv+EbusCQACEmgGYMxSH9MUGCDX+oh/JuCqm3MJrl8u6qjah/hA5Jw+6xk9Ds3wSqtqEagE8Onq1FeWR+hYlusZdrwXQpV+qYQB+/jaxBIBGAPpNqAPov8xtCSCaUCNhRK4HIoyoADD268ztAzV+6dKep+mJ1QCGfUTpIEayr5Hs+7T7wqoAz87ebUHQMTcOdNeTpAH65Ss9SpbPFMAlnZ9/mI6PX7O+qwFQUt0B5MgBXLOJ6rIJlXh9cfgiBI4cwJRr1ixfjiTrsgrAFDmAtfK3LvOrEQ5gT6sH09XvJ1JfjXC2v/9sWvvoANbKX/pIwMLzdC4nvSxb+6YdwN7g+bNKu+CqQFzTfA9s7Z9o5vJ30GKfnTd2Y1oANzeXqpoD6MN6+et2Is2BBUAmwIODF4ty351+vmEdlwYXPriuIUoBjMVjPsCTk9NZ+QBLPTAEtuscAAYAw9mWEGAszooBXPJSjgdu+7vLjxOp67++I4AS0gBIz/oD4IKR90nIogfCKjWhpX0grPFBDKyDMAJWCPD5l7eqAkBlgCaeWVCyf+tUwz3stCEaAAAAAElFTkSuQmCC);--px-tv-scene:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAB4CAYAAAB1ovlvAAAD30lEQVR42u3bv27TUBTHcc/tUlWoqihDhaoOpUIdUcTQDal7FlY2JuY+ESOPkZGRJ0Bl6xsExZIrE2zf68S+/pPP8NM1qTj96vh7Dk5astPTd2uRoZJpghBQCChCQCGgCAGFgCIEFAKKEFAIKNKLgGdni/zC6RzizDTBOeRpAzptQOeBb0CRoUJAIaAQUISAQkARAgoBReYp4HL52Cr45s1HQHwEdIMJ2CpHR+eNaQO6WCz/yfX1xzz7NAHfdPiyi4tP+UXMGQKrAq2rFwJsw4VvunxZX3AhyJgJ6bN5+MbBF70BdwVMNcH4psmX7QJ3tXh8SdNrTZBdTjC+6fLlGzCUOrg6wG3IqpoxExIbfNPly/aBawIMQXbVQHzT5iMgvmkIWAUQAix/ve8G4psmHwHxEdANJqAG4iOgG0xADRyQ78/v1X8hIAGT8FXJV5aQgATsja9JviIEJCAB+xDw8nKZX9SdXQFu1w0BhrjmxBcj4Fz7l4Ugu5yQct2YCYlp4hz4YjfgHPtnA9qANuChb8DYd8Gz3YBN6XJCyomZkJjMia/pc8C59o+A+AjoBhNQA/GNW8B903cD8U2Tj4D4piGgf0LweQbER0ANxEdAfATUQHwExDd9Aa+vv+QXdWdXgNt1Q4AhLnzz4MtCkF1OSLluzITENBHftPlswIH5Hm6+Vn5987oNaIJ759uIVshWPrcFnPUGbEqXE1JOzITEZOp8hWxVOYT+EXAEfFUb8FD6R0B8BHSDCaiB+AjoBhNQAw+cr/wGqPz9t18nIL7eBCy/Gy/kIyC+pALWfS5JQHy981VtQM+AO/I9PT3nIaA3IckbWMjXJCEBBxbw9vZbflF3dgW4XTcEGOKK4dtI97z6nick4BB8Y+9fCr4sBNnlhJTrxkxITBObvv/JyfmLgJvrsfGNvX8p+KI34L7pe4K3sxGuKmPhG3v/UvFFb8B90/cE18n34/wuT0jClHxj719Kvuz4+M16iIQA96kdEnBovrH3LyXfbAUsnvvKKV4jIAF3buBq9asxVVuw7fYjIAH3rk9AAo5CwLo/E/BABSzAYpNawFR8Y+9fKj4CEpCAXTew6pkv9jmQgIkFfFh8XosMFQLKsAK+fvV23Sbvrz6s2/4d9dWvq09A9QmoPgE1WH0Cqk9ADVY/rYCbF0SGSmZi1R+yPgHVJ6D6BNRg9QmoPgE1WH0Cqn9gAooM9jmgiVXfj+LUJ6AGqz8aAev+U/fY4gbOWMCfd/dJc3950yoEJCAB1ScgQWb4+4BTeQb0OZrfB7QR1PejOPUJqMHqE1B9Amqw+gRUn4AarH5U/gIpTNXnepbE2AAAAABJRU5ErkJggg==);--px-plastic:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMUlEQVR42mNgAAJxcfn/uDADTMHHj19xYrBCmKJjxy5g4IaG/sGvCCSADaMEA75wAgBkjcYs9zCwDgAAAABJRU5ErkJggg==);--px-key:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMUlEQVR42mNgAAJxcfn/uDADTMHHj19xYrBCmKI7d55g4IaG/gFVBBLAholXREw4AQCP3ccr/L138wAAAABJRU5ErkJggg==);--px-key-down:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMUlEQVR42mNgAAJxcfn/uDADTEFYWApODFYIU7Ry5Q4MfOfOk8GvCCSADaMEA75wAgB51rKeMPWQVwAAAABJRU5ErkJggg==);--px-screen:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAALklEQVR42mNgAAJxcfn/uDADTAGQwonB8jBFPDwiGNjExGvwKwIJYMMowYAvnAC5xGES2c9AzQAAAABJRU5ErkJggg==);--px-field:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAALUlEQVR42mNgAAJxcfn/uDADTEFDQz9ODFYIU/Tx41cMDAKDXhEugBIM+MIJAM8x0UFUz9FFAAAAAElFTkSuQmCC);--px-dark:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMElEQVR42mNgAAJxcfn/uDADTEFERA5ODFYIU2RsbI+BZWTUBlQRSAAbJl4RMeEEACD3dlClRCqYAAAAAElFTkSuQmCC);}/*</sprites>*/
+/*<kit>*/
+@font-face{font-family:"Jersey 15";src:url(fonts/jersey15.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"VT323";src:url(fonts/vt323.woff2) format("woff2");font-display:swap}
 :root{--ink:#17171f;--soft:#45455a;--shelf:#0d0d16;--paper:#f4f4f8;--g0:#f1f1f5;--g1:#dcdce4;--g2:#c6c6d0;--g3:#a9a9b8;--g4:#80808f;--g5:#565664;
- --tri:#2fd6a2;--cir:#ff5a5f;--crs:#6fa8ff;--sqr:#ff7ad9;--gold:#ffd23e;--link:#1a3aa8;--u:3px;
- --px:"Jersey 15","Arial Narrow",system-ui,sans-serif;--tx:"VT323",ui-monospace,Menlo,Consolas,monospace}
+  --tri:#2fd6a2;--cir:#ff5a5f;--crs:#6fa8ff;--sqr:#ff7ad9;--gold:#ffd23e;--link:#1a3aa8;--u:3px;
+  --px:"Jersey 15","Arial Narrow",system-ui,sans-serif;--tx:"VT323",ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
 *{box-sizing:border-box}
-html{background:var(--shelf);-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;color:var(--paper);font:400 21px/1.25 var(--tx);font-synthesis:none;font-variant-ligatures:none;overflow-x:hidden;-webkit-tap-highlight-color:transparent;
- background:var(--px-sky) 0 0/12px 720px repeat-x var(--shelf);image-rendering:pixelated}
+html{background:var(--shelf);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:400 21px/1.3 var(--tx);font-synthesis:none;font-variant-ligatures:none;overflow-x:hidden;-webkit-tap-highlight-color:transparent;
+  background:var(--px-sky) 0 0/12px 720px repeat-x var(--shelf);image-rendering:pixelated}
 [hidden]{display:none!important}
+img,svg{display:block;max-width:100%;height:auto}
+a{color:var(--link);text-decoration:underline;text-decoration-thickness:var(--u);text-underline-offset:4px}
+a:hover{color:var(--ink)}
 :focus-visible{outline:var(--u) solid var(--sqr);outline-offset:var(--u)}
-main{max-width:1000px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 30px}
-.view{display:flex;flex-direction:column;gap:18px}
+code,pre{font:500 .92em/1.5 ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace}
+p code,small code,dd code{background:var(--ink);color:var(--g0);padding:1px 6px;font-size:.76em;overflow-wrap:anywhere}
+pre{margin:10px 0 0;padding:6px 10px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-screen) 4 fill/calc(4*var(--u));color:var(--g0);overflow-x:auto;font-size:14px}
+p{margin:0;max-width:78ch}
+p+p{margin-top:.8em}
+html.wait body{visibility:hidden}
 
-/* a key: the console's buttons, with the pad's symbols or an icon on them */
-.key{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:3px 12px;
- border:calc(4*var(--u)) solid transparent;border-image:var(--px-key) 4 fill/calc(4*var(--u));background:none;color:var(--ink);
- font:400 24px/1.15 var(--px);letter-spacing:.02em;text-shadow:0 2px 0 var(--g0);white-space:nowrap;cursor:pointer;filter:drop-shadow(var(--u) var(--u) 0 rgba(0,0,0,.5))}
-.key:hover{transform:translateY(calc(-1*var(--u)))}
-.key:active{transform:translate(var(--u),var(--u));border-image-source:var(--px-key-down);filter:none;text-shadow:none}
-.key[disabled]{opacity:.5;cursor:default;transform:none}
-.key i{flex:none;width:30px;height:30px;margin:-2px 0;background:var(--px-crs) 0 0/30px 30px}
-.key i.t{background-image:var(--px-tri)}.key i.o{background-image:var(--px-cir)}.key i.s{background-image:var(--px-sqr)}
-.key.big{justify-content:flex-start;gap:16px;width:100%;padding:8px 14px;font-size:clamp(30px,5vw,40px)}
-.key.big i{width:48px;height:48px;background:var(--px-card) 0 0/48px 48px}
-.key.big i.trophy{background-image:var(--px-trophy)}.key.big i.system{background-image:var(--px-system)}
+.screen{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:22px;
+  padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(104px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{display:flex;flex-direction:column;gap:22px}
 
-/* the name of the screen: a black plate with the pad's four colours */
-.tag{display:inline-flex;align-items:center;gap:12px;padding:8px 14px;background:var(--ink);border:var(--u) solid #000;box-shadow:var(--u) var(--u) 0 rgba(0,0,0,.5);color:var(--paper);font:400 clamp(22px,3.4vw,28px)/1 var(--px);letter-spacing:.03em;white-space:nowrap}
-.tag:before,.panel>h2:before{content:"";flex:none;width:18px;height:18px;background:linear-gradient(var(--tri),var(--tri)) 0 0/9px 9px no-repeat,linear-gradient(var(--cir),var(--cir)) 9px 0/9px 9px no-repeat,
- linear-gradient(var(--crs),var(--crs)) 0 9px/9px 9px no-repeat,linear-gradient(var(--sqr),var(--sqr)) 9px 9px/9px 9px no-repeat}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;font:400 clamp(32px,6vw,44px)/1 var(--px);text-shadow:var(--u) var(--u) 0 #000}
-.brand:before{content:"";width:64px;height:64px;background:var(--px-logo) 0 0/64px 64px}
+/* on the shelf, outside any panel: light on dark */
+.top{display:flex;align-items:center;gap:14px;color:var(--paper)}
+.top img{flex:none;width:64px;height:64px}
+.who{flex:1;min-width:0}
+.who b{display:block;font:400 clamp(39px,5vw,57px)/1 var(--px);text-shadow:var(--u) var(--u) 0 #000}
+.who span{display:block;margin-top:6px;font-size:20px;color:var(--g3)}
 
-/* what the system says: a line of the TV */
-.bar{padding:4px 10px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-screen) 4 fill/calc(4*var(--u));color:var(--g0);min-height:2.4em;text-align:center}
+/* a key: the console's buttons. Tabs, actions and the language are all keys. */
+.tabs a,.btn,.tool{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:3px 12px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-key) 4 fill/calc(4*var(--u));background:none;
+  color:var(--ink);font:400 22px/1.2 var(--px);text-decoration:none;text-shadow:0 2px 0 var(--g0);letter-spacing:.02em;white-space:nowrap;cursor:pointer;
+  filter:drop-shadow(var(--u) var(--u) 0 rgba(0,0,0,.5))}
+.tabs a:hover,.btn:hover,.tool:hover{transform:translateY(calc(-1*var(--u)));color:var(--ink)}
+.tabs a:active,.btn:active{transform:translate(var(--u),var(--u));border-image-source:var(--px-key-down);filter:none;text-shadow:none}
+.tool{font-size:20px;padding:2px 6px;text-align:center}
+.tabs{display:flex;flex-wrap:wrap;gap:10px}
+.tabs a{flex:1 1 120px;font-size:26px}
+/* the pad's symbols, on their caps */
+.btn i{flex:none;width:30px;height:30px;margin:-2px 0;font-size:0;background:var(--px-crs) 0 0/30px 30px}
+.btn i.t{background-image:var(--px-tri)}.btn i.o{background-image:var(--px-cir)}.btn i.s{background-image:var(--px-sqr)}
 
-/* main menu */
-#v-main .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 5vw;align-items:center;margin-top:3vh}
-.menu{display:flex;flex-direction:column;gap:18px}
-.side{display:flex;flex-direction:column;align-items:center;gap:14px}
-.side .art{width:min(100%,336px);aspect-ratio:112/74;background:var(--px-console) 0 0/100% 100%}
-.side .bar{width:100%}
-.side p{margin:0}
+/* a panel: a slab of the console's plastic */
+.panel{min-width:0;padding:10px 12px 14px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-plastic) 4 fill/calc(4*var(--u));
+  filter:drop-shadow(calc(2*var(--u)) calc(2*var(--u)) 0 rgba(0,0,0,.5));scroll-margin-top:14px}
+.pad{padding:0}
+.gap{margin-top:14px}
+.rule{margin-top:16px}
+/* its title: a black strip, and the pad's four colours as on the spine of a game */
+h2{display:flex;align-items:center;gap:14px;margin:-10px -12px 16px;padding:10px 14px;background:var(--ink);color:var(--paper);font:400 clamp(26px,2.8vw,32px)/1.1 var(--px)}
+h2:before{content:"";flex:none;width:18px;height:18px;background:linear-gradient(var(--tri),var(--tri)) 0 0/9px 9px no-repeat,linear-gradient(var(--cir),var(--cir)) 9px 0/9px 9px no-repeat,
+  linear-gradient(var(--crs),var(--crs)) 0 9px/9px 9px no-repeat,linear-gradient(var(--sqr),var(--sqr)) 9px 9px/9px 9px no-repeat}
+h3{display:table;margin:24px 0 10px;padding-bottom:3px;border-bottom:var(--u) solid var(--ink);font:400 25px/1.2 var(--px)}
 
-/* a slab of the console's plastic */
-.panel{padding:10px 14px 14px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-plastic) 4 fill/calc(4*var(--u));color:var(--ink);filter:drop-shadow(calc(2*var(--u)) calc(2*var(--u)) 0 rgba(0,0,0,.5))}
-.panel>h2{display:flex;align-items:center;gap:12px;margin:-10px -14px 14px;padding:9px 14px;background:var(--ink);color:var(--paper);font:400 26px/1.1 var(--px)}
-.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start}
-.panel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px}
-.panel dt{color:var(--soft)}.panel dd{margin:0;text-align:right;overflow-wrap:break-word;min-width:0}
+/* the first thing: what it does, and the TV it does it on */
+.hero{display:grid;gap:22px}
+.intro{display:flex;flex-direction:column;gap:16px;padding:16px 18px 14px}
+h1{margin:0;font:400 clamp(2.5rem,1.4rem + 3.8vw,4rem)/.95 var(--px);text-wrap:balance}
+.lede{max-width:66ch}
+.strip{margin-top:auto;padding-top:14px;border-top:var(--u) dotted var(--g4);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.strip p{flex:1 1 240px;font-size:19px;line-height:1.2;color:var(--soft)}
+figure{margin:0}
+.set{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.tvset{width:100%;max-width:420px;padding:3px 3px 0;border:calc(4*var(--u)) solid transparent;border-image:var(--px-dark) 4 fill/calc(4*var(--u))}
+/* (the picture is the console's 320 by 240; the balloon is 208 of those 320 wide, at the top) */
+.tube{position:relative;aspect-ratio:4/3;border:calc(4*var(--u)) solid transparent;border-image:var(--px-screen) 4/calc(4*var(--u));
+  background:#0b0b1c var(--px-tv-scene) 0 0/100% 100% padding-box;overflow:hidden}
+.tube:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px);pointer-events:none}
+.osd img{position:absolute;left:17.5%;top:6%;width:65%;animation:paint .5s steps(9,end) both}
+.osd.first img{animation-delay:1s}
+/* as on the console, which paints it two rows a frame, from the top */
+@keyframes paint{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.chin{display:flex;align-items:center;gap:6px;padding:9px 6px}
+.chin i{width:6px;height:6px;background:#1c1c26}
+.chin b{margin-left:auto;width:6px;height:6px;background:var(--cir);box-shadow:0 0 0 3px #1c1c26}
+.console{width:min(100%,336px);margin-top:calc(-1*var(--u))}
+
+/* a note: a line of a display */
+.flag{max-width:none;margin:0 0 14px;padding:4px 10px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-screen) 4 fill/calc(4*var(--u));color:var(--g0);font-size:20px;line-height:1.25}
+.flag a{color:var(--crs)}.flag a:hover{color:#fff}
+.flag.mid{margin-top:16px}.flag.end{margin-bottom:0}
+
+/* how it connects: four things on a wire */
+.chain{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column}
+.chain li{display:flex;flex-direction:column}
+.chain li+li:before{content:attr(data-by);align-self:flex-start;margin-left:32px;padding:8px 0 8px 12px;border-left:var(--u) dotted var(--ink);font-size:19px;color:var(--soft)}
+.chain span{position:relative;padding:4px 10px 4px 62px;min-height:60px;display:flex;flex-direction:column;justify-content:center;border:calc(4*var(--u)) solid transparent;border-image:var(--px-key) 4 fill/calc(4*var(--u));font:400 22px/1.2 var(--px)}
+.chain span:before{content:"";position:absolute;left:4px;top:50%;width:48px;height:48px;margin-top:-24px;background:var(--px-system) 0 0/48px 48px}
+.chain .ic-card span:before{background-image:var(--px-card)}.chain .ic-link span:before{background-image:var(--px-logo)}.chain .ic-phone span:before{background-image:var(--px-phone)}
+.chain .me span{outline:var(--u) solid var(--sqr);outline-offset:0}
+.chain small{display:block;font:400 18px/1.3 var(--px);color:var(--soft)}
+
+/* lists: a name, what it takes in brackets, what it is */
+.list{list-style:none;margin:0;padding:0}
+.row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:11px 2px;text-decoration:none;color:var(--ink)}
+.list>li+li,dl>.row+.row{border-top:var(--u) dotted var(--g4)}
+.row>b{font:400 23px/1.25 var(--px)}
+.row .v{margin-left:auto;color:var(--link);font-size:20px;text-align:right;overflow-wrap:anywhere}
+.row small{flex:0 0 100%;min-width:0;font-size:20px;line-height:1.25;color:var(--soft);max-width:84ch}
+a.row:hover,a.row:focus-visible{background:var(--g1);color:var(--ink)}
+dl{margin:0}
+.kv{display:grid;grid-template-columns:minmax(7em,auto) 1fr;align-items:baseline}
+.kv dt{font:400 22px/1.25 var(--px)}
+.kv dd{margin:0;text-align:right;overflow-wrap:anywhere}
+
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:45px 1fr;gap:4px 14px;padding:12px 2px}
+.steps li+li{border-top:var(--u) dotted var(--g4)}
+.steps li:before{content:counter(s);grid-row:1/span 6;align-self:start;display:grid;place-items:center;width:45px;height:45px;background:var(--px-cap) 0 0/45px 45px;color:var(--paper);font:400 27px/1 var(--px)}
+.steps li>*{grid-column:2;min-width:0}
+.steps li>b{font:400 25px/1.25 var(--px);justify-self:start}
+.steps small{display:block;font-size:20px;line-height:1.25;color:var(--soft);max-width:74ch}
+.install{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 6px}
+.install small{flex:0 0 100%}
+.install .btn{font-size:21px}
+
+/* the Link's page, as a phone shows it */
+.shots{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 12px;margin:16px -4px}
+.shots figure{scroll-snap-align:start;text-align:center}
+.shots img{width:100%;border:var(--u) solid var(--ink);background:var(--shelf);image-rendering:auto}
+figcaption{margin-top:8px;font:400 21px/1.2 var(--px)}
+
+footer.panel .pad{margin-top:16px}
+/* what to do next, always at hand: the bottom of the TV, with the pad's buttons */
+.bar{position:fixed;z-index:3;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;padding:2px 4px;
+  border:calc(4*var(--u)) solid transparent;border-image:var(--px-dark) 4 fill/calc(4*var(--u));filter:drop-shadow(calc(2*var(--u)) calc(2*var(--u)) 0 rgba(0,0,0,.55))}
+.bar .btn{font-size:20px;padding:1px 8px;filter:none}
+
+@media(min-width:700px){
+  .screen{gap:26px;padding-left:24px;padding-right:24px}
+  .intro{padding:22px 24px 16px}
+  .panel{padding:10px 16px 16px}
+  .intro.panel{padding:22px 24px 16px}
+  h2{margin:-10px -16px 18px;padding:11px 18px}
+  .kv{grid-template-columns:13em 1fr}.kv dd{text-align:left}
+  .shots{grid-auto-columns:38%}
+  .chain{flex-direction:row;align-items:stretch}
+  .chain li{flex-direction:row;align-items:center;flex:0 1 auto;min-width:0}
+  .chain li:last-child{flex:1 1 12em}
+  .chain li:not(:last-child) span{white-space:nowrap}
+  .chain li+li:before{align-self:center;flex:1 0 2.6em;max-width:6.2em;margin:0;padding:0 4px 4px;border-left:0;border-bottom:var(--u) dotted var(--ink);text-align:center;line-height:1.05}
+  .chain span{align-self:stretch;flex:1 0 auto}
+  .chain li:last-child span{flex:1 1 0;min-width:0;hyphens:auto}
+}
+@media(min-width:940px){
+  .hero{grid-template-columns:minmax(0,1fr) 420px}
+  .shots{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);overflow:visible}
+  .list .row{display:grid;grid-template-columns:13em 15em 1fr;align-items:baseline}
+  .list .row .v{margin:0;text-align:left}
+  .list .row small{grid-column:3}
+  footer .list .row{grid-template-columns:15em 1fr}
+}
+@media(max-width:520px){.tabs a{flex-basis:28%;font-size:22px;padding:3px 4px}.bar .btn i{display:none}body{font-size:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.osd img{animation:none}.tabs a:hover,.btn:hover,.tool:hover{transform:none}}
+/*</kit>*/
+/* What only the Link's page has: the tab one is on, a TV and a console that follow the real ones,
+   the fifteen places of a memory card, rows with pictures, forms. */
+.who span span{display:block}
+.tabs a.on{transform:translate(var(--u),var(--u));border-image-source:var(--px-key-down);filter:none;text-shadow:none}
+.view{display:flex;flex-direction:column;gap:22px}
+.btn[disabled]{opacity:.5;cursor:default;transform:none}
+.bar{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px)}
+.install.end{justify-content:flex-end}
+.note{margin-top:10px;font-size:19px;line-height:1.2;color:var(--soft);max-width:none}
+.flag.end{margin:14px 0 0}
+.console{position:relative;aspect-ratio:112/74;background:var(--px-console) 0 0/100% 100%}
+/* the console's light and the TV's picture go out with the console */
+body.off .console:after{content:"";position:absolute;left:21.43%;top:41.9%;width:.9%;height:1.36%;background:#17171f}
+body.off .tube{background:#050508}body.off .tube:after,body.off .osd{display:none}
+/* the last unlock, as the balloon the console drew */
+.osd{position:absolute;left:17.5%;top:6%;width:65%;display:grid;grid-template-columns:auto 1fr;gap:0 5px;align-items:center;padding:1px 3px;background:#0b0b40;color:#fff;font:400 12px/1 var(--tx);white-space:nowrap;overflow:hidden}
+.osd img{position:static;grid-row:1/span 2;width:18px;height:18px;animation:none}
+.osd b{font-weight:400;color:var(--gold)}
+.chain .ic-trophy span:before{background-image:var(--px-trophy)}
+.chain b{font-weight:400}
+/* (four equal places: what is in them changes, so they do not size to it as on the project's page) */
+@media(min-width:700px){.chain{display:grid;grid-template-columns:.75fr 1fr 1fr 1.25fr}.chain li,.chain li:last-child{flex:none;min-width:0}.chain li+li:before{flex:0 0 3em;max-width:none}
+ .chain li span,.chain li:last-child span,.chain li:not(:last-child) span{flex:1 1 0;min-width:0;white-space:normal;hyphens:manual;overflow-wrap:anywhere}}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:3px 14px}
+.facts dt{color:var(--soft)}.facts dd{margin:0;text-align:right;overflow-wrap:break-word;min-width:0}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start}
 .panel label{display:block;margin:10px 0 2px;color:var(--soft)}
 .panel input,.panel select,.q{width:100%;padding:2px 6px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-field) 4 fill/calc(4*var(--u));border-radius:0;background:none;color:var(--ink);font:400 22px/1.2 var(--tx)}
 .panel input:focus,.panel select:focus,.q:focus{outline:var(--u) solid var(--sqr);outline-offset:0}
 .q::placeholder{color:var(--g4)}
-.panel .row{display:flex;justify-content:flex-end;margin-top:14px}
 .acct{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
-.rows+.acct{margin-top:10px}
-
-/* memory card screen: fifteen places a side, as on the console */
-.mc{display:grid;grid-template-columns:1fr auto 1fr;gap:14px 3vw;align-items:start}
-.mc h2{margin:0;justify-self:center;font:400 28px/1 var(--px);letter-spacing:.03em}
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;justify-self:center;width:min(100%,312px)}
+.acct b{font:400 23px/1.2 var(--px)}
+.mc{display:grid;grid-template-columns:1fr 1fr;gap:14px 5vw;align-items:start}
+.mc h3{margin:0 auto 10px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 auto;width:min(100%,312px)}
 .slot{position:relative;aspect-ratio:1;margin:0;padding:0;border:calc(4*var(--u)) solid transparent;background:none;color:var(--ink);font:inherit;cursor:pointer}
 .slot.full{border-image:var(--px-key) 4 fill/calc(4*var(--u))}
 .slot.ghost{border-image:var(--px-screen) 4 fill/calc(4*var(--u));color:var(--g4)}
@@ -84,13 +216,9 @@ main{max-width:1000px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 1
 .slot b{font:400 clamp(24px,4vw,34px)/1 var(--px)}
 .slot b.long{font-size:clamp(14px,2.2vw,19px)}
 .slot.sel{outline:var(--u) solid var(--sqr);outline-offset:0}
-.slot.sel:before{content:"";position:absolute;left:-9px;top:-9px;width:15px;height:15px;background:var(--sqr);clip-path:polygon(0 0,100% 0,100% 20%,20% 20%,20% 100%,0 100%)}
 .slot.live:after{content:"";position:absolute;z-index:1;right:-3px;top:-3px;width:9px;height:9px;background:#52ff7a;box-shadow:0 0 0 var(--u) var(--ink)}
-.acts{display:flex;flex-direction:column;gap:12px;align-items:stretch;align-self:center}
-.acts .key{font-size:22px}
-
-/* rows: games, achievements, sessions, saves */
 .rows{display:grid;gap:10px}
+.rows:not(:empty)+.install,.acct+.rows:not(:empty){margin-top:12px}
 .rowi{display:flex;gap:12px;align-items:center;width:100%;margin:0;padding:3px 8px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-key) 4 fill/calc(4*var(--u));border-radius:0;background:none;color:var(--ink);font:400 21px/1.2 var(--tx);text-align:left}
 button.rowi{cursor:pointer;font:400 23px/1.2 var(--px)}
 button.rowi:hover,button.rowi:focus-visible{transform:translateY(calc(-1*var(--u)))}
@@ -102,101 +230,122 @@ button.rowi:active{transform:translate(var(--u),var(--u));border-image-source:va
 .rowi small{display:block;color:var(--soft);font:400 19px/1.15 var(--tx)}
 .rowi .pts{margin-left:auto;white-space:nowrap;font:400 23px/1 var(--px);color:#8a5200}
 .rowi.off{opacity:.62}.rowi.off .pts{color:var(--soft)}
-#ra-title{margin:6px 0 0;font:400 clamp(28px,4.4vw,38px)/1 var(--px);text-shadow:var(--u) var(--u) 0 #000}
-#ra-list,#ra-game{display:flex;flex-direction:column;gap:14px}
-.svb{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.svb .rowi,.rowi .rowi{width:auto;white-space:nowrap}
+.rowi .rowi{width:auto;white-space:nowrap}
 .rowi .do{margin-left:auto;display:flex;gap:8px;flex:none}
-@media (max-width:720px){
- #v-main .cols{grid-template-columns:1fr;margin-top:0}
- .mc{grid-template-columns:1fr 1fr}
- .mc .gap{display:none}
- .mc h2{grid-row:1}
- #cards,#chans{grid-row:2}
- .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;justify-content:center;grid-row:3}
- .rowi{flex-wrap:wrap}.rowi .do{margin-left:0;flex-basis:100%}
- .key.big{font-size:32px}
-}
-@media(prefers-reduced-motion:reduce){.key:hover,button.rowi:hover{transform:none}}
+#ra-list,#ra-game{display:flex;flex-direction:column;gap:12px}
+#ra-title{margin:0}
+@media(max-width:520px){.tabs a{flex-basis:40%}}
+@media(max-width:720px){.rowi{flex-wrap:wrap}.rowi .do{margin-left:0;flex-basis:100%}.mc{gap:14px 12px}}
 </style>
 </head>
 <body>
+<div class="screen" id="top">
+
+<header class="top">
+  <img src="data:," id="logo" width="64" height="64" alt="">
+  <div class="who"><b>PS1 Link</b><span><span id="m-console">...</span><span id="m-card"></span></span></div>
+  <select class="tool" id="lang" aria-label="Idioma" translate="no"></select>
+</header>
+
+<nav class="tabs" aria-label="Telas">
+  <a href="#/" data-tab="main" class="tx">Início</a>
+  <a href="#/memory-card" data-tab="cards">Memory Card</a>
+  <a href="#/conquistas" data-tab="ra" class="tx">Conquistas</a>
+  <a href="#/sistema" data-tab="system" class="tx">Sistema</a>
+</nav>
+
 <main>
- <section id="v-main" class="view">
-  <header class="top"><div class="brand">PS1 Link</div><div class="tag">Main Menu</div></header>
-  <div class="cols">
-   <nav class="menu">
-    <button class="key big" data-go="memory-card"><i></i><span class="tx">Memory Card</span></button>
-    <button class="key big" data-go="conquistas"><i class="trophy"></i><span class="tx">Conquistas</span></button>
-    <button class="key big" data-go="sistema"><i class="system"></i><span class="tx">Sistema</span></button>
-   </nav>
-   <div class="side"><div class="art"></div><div class="bar"><p id="m-console">...</p><p id="m-card"></p></div></div>
+<section id="v-main" class="view">
+  <div class="hero">
+    <section class="panel intro">
+      <h1 id="h-title">PS1 Link</h1>
+      <p class="lede" id="h-text">...</p>
+      <div class="strip"><p id="h-link"></p><a class="btn" href="#/conquistas"><i class="t"></i><span class="tx">Conquistas</span></a></div>
+    </section>
+    <figure class="set">
+      <div class="tvset">
+        <div class="tube"><div class="osd" id="osd" hidden><img alt=""><b></b><span></span></div></div>
+        <div class="chin" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+      </div>
+      <div class="console"></div>
+    </figure>
   </div>
- </section>
+  <section class="panel"><div class="pad">
+    <ul class="chain">
+      <li class="ic-system"><span>PlayStation<small id="c-ps">...</small></span></li>
+      <li class="ic-card" data-by="slot"><span>Memory card<small id="c-card">...</small></span></li>
+      <li class="me ic-link" data-by="USB"><span>PS1 Link<small id="c-link">...</small></span></li>
+      <li class="ic-trophy" data-by="Wi-Fi"><span><b id="c-ra">...</b><small>RetroAchievements</small></span></li>
+    </ul>
+  </div></section>
+</section>
 
- <section id="v-cards" class="view" hidden>
-  <header class="top"><button class="key" data-back><i class="t"></i><span class="tx">Voltar</span></button><div class="tag">Memory Card</div></header>
-  <div class="mc">
-   <h2>Cartões</h2>
-   <div class="gap"></div>
-   <h2>Canais</h2>
-   <div class="slots" id="cards"></div>
-   <div class="acts">
-    <button class="key" id="use"><i></i><span class="tx">Usar</span></button>
-    <button class="key" data-step="up"><span class="tx">Próximo</span></button>
-    <button class="key" data-step="down"><span class="tx">Anterior</span></button>
-    <button class="key" id="reread"><i class="o"></i><span class="tx">Atualizar</span></button>
-    <button class="key" id="saves"><i class="s"></i><span class="tx">Saves</span></button>
-   </div>
-   <div class="slots" id="chans"></div>
-  </div>
-  <div class="bar" id="info">...</div>
- </section>
+<section id="v-cards" class="view" hidden>
+  <section class="panel"><h2>Memory Card</h2>
+    <div class="mc"><div><h3>Cartões</h3><div class="slots" id="cards"></div></div><div><h3>Canais</h3><div class="slots" id="chans"></div></div></div>
+    <div class="install end"><button class="btn" data-step="down"><span class="tx">Anterior</span></button><button class="btn" data-step="up"><span class="tx">Próximo</span></button></div>
+    <p class="flag end" id="info">...</p>
+  </section>
+</section>
 
- <section id="v-saves" class="view" hidden>
-  <header class="top"><button class="key" data-back><i class="t"></i><span class="tx">Voltar</span></button><div class="tag">Saves</div></header>
-  <div class="panel"><div class="acct"><span id="sv-name"></span><span id="sv-free"></span></div>
-   <div class="svb"><button class="rowi tr" id="sv-dl">Baixar cartão</button><button class="rowi tr" id="sv-up">Enviar cartão</button><button class="rowi tr" id="sv-add">Enviar save</button><button class="rowi tr" id="sv-rm">Apagar cartão</button></div></div>
-  <div class="rows" id="sv-list"></div>
-  <input type="file" id="sv-file" hidden>
-  <div class="bar" id="sv-info">...</div>
- </section>
+<section id="v-saves" class="view" hidden>
+  <section class="panel"><h2>Saves</h2>
+    <div class="acct"><b id="sv-name"></b><span id="sv-free"></span></div>
+    <div class="rows" id="sv-list"></div>
+    <input type="file" id="sv-file" hidden>
+    <div class="install end"><button class="btn tr" id="sv-rm">Apagar cartão</button></div>
+    <p class="flag end" id="sv-info">...</p>
+  </section>
+</section>
 
- <section id="v-ra" class="view" hidden>
-  <header class="top"><button class="key" data-back><i class="t"></i><span class="tx">Voltar</span></button><div class="tag">Conquistas</div></header>
-  <div class="panel"><div class="acct" id="ra-acct">RetroAchievements</div>
-   <form id="ra-login" hidden>
-    <label for="ra-user">Usuário do RetroAchievements</label><input id="ra-user" name="user" maxlength="32" required autocomplete="username">
-    <label for="ra-pass">Senha (vai só até o Link, que guarda apenas o token)</label><input id="ra-pass" name="pass" type="password" maxlength="64" required autocomplete="current-password">
-    <div class="row"><button class="key"><i></i><span class="tx">Entrar</span></button></div></form></div>
-  <div class="panel" id="ra-live" hidden><h2>Jogando agora</h2><div class="rows"><div class="rowi" id="ra-now"></div><div class="rowi" id="ra-last" hidden></div></div><div class="acct" id="ra-link"></div></div>
-  <div class="panel" id="ra-hist" hidden><h2>Histórico</h2><div class="rows" id="ra-played"></div></div>
-  <div id="ra-list"><input class="q" id="ra-q" type="search" placeholder="Buscar jogo de PlayStation..." autocomplete="off"><div class="rows" id="ra-games"></div></div>
-  <div id="ra-game" hidden><h2 id="ra-title"></h2><div class="rows" id="ra-achs"></div></div>
-  <div class="bar" id="ra-info">...</div>
- </section>
+<section id="v-ra" class="view" hidden>
+  <section class="panel"><h2>RetroAchievements</h2><div class="acct" id="ra-acct">RetroAchievements</div>
+    <form id="ra-login" hidden>
+      <label for="ra-user">Usuário do RetroAchievements</label><input id="ra-user" name="user" maxlength="32" required autocomplete="username">
+      <label for="ra-pass">Senha (vai só até o Link, que guarda apenas o token)</label><input id="ra-pass" name="pass" type="password" maxlength="64" required autocomplete="current-password">
+      <div class="install end"><button class="btn"><i></i><span class="tx">Entrar</span></button></div></form></section>
+  <section class="panel" id="ra-live" hidden><h2>Jogando agora</h2><div class="rows"><div class="rowi" id="ra-now"></div><div class="rowi" id="ra-last" hidden></div></div><p class="note" id="ra-link"></p></section>
+  <section class="panel" id="ra-hist" hidden><h2>Histórico</h2><div class="rows" id="ra-played"></div></section>
+  <section class="panel"><h2>Conquistas</h2>
+    <div id="ra-list"><input class="q" id="ra-q" type="search" placeholder="Buscar jogo de PlayStation..." autocomplete="off"><div class="rows" id="ra-games"></div></div>
+    <div id="ra-game" hidden><h3 id="ra-title"></h3><div class="rows" id="ra-achs"></div></div>
+    <p class="flag end" id="ra-info">...</p></section>
+</section>
 
- <section id="v-system" class="view" hidden>
-  <header class="top"><button class="key" data-back><i class="t"></i><span class="tx">Voltar</span></button><div class="tag">Sistema</div></header>
+<section id="v-system" class="view" hidden>
   <div class="panels">
-   <div class="panel"><h2>Estado</h2><dl id="facts"></dl>
-    <label for="lang">Idioma</label><select id="lang"></select>
-    <div id="other" hidden><label>Outro firmware nesta placa</label><dl><dt id="o-what"></dt><dd></dd></dl>
-     <div class="row"><button class="key" id="swap" type="button"><i class="s"></i><span class="tx">Trocar</span></button></div></div></div>
-   <form class="panel" id="f-wifi"><h2>Wi-Fi</h2>
-    <label for="ssid">Rede (2,4 GHz)</label><input id="ssid" name="ssid" maxlength="32" required autocomplete="off">
-    <label for="wpass">Senha</label><input id="wpass" name="pass" type="password" maxlength="64">
-    <div class="row"><button class="key"><i></i><span class="tx">Salvar</span></button></div></form>
-   <form class="panel" id="f-mqtt"><h2>MQTT</h2>
-    <label for="mhost">Broker (vazio desliga)</label><input id="mhost" name="host" maxlength="64" autocomplete="off">
-    <label for="mport">Porta</label><input id="mport" name="port" type="number" min="1" max="65535" value="1883">
-    <label for="muser">Usuário</label><input id="muser" name="user" maxlength="64" autocomplete="off">
-    <label for="mpass">Senha (vazio mantém)</label><input id="mpass" name="pass" type="password" maxlength="64">
-    <div class="row"><button class="key"><i></i><span class="tx">Salvar</span></button></div></form>
+    <section class="panel"><h2>Estado</h2><dl id="facts" class="facts"></dl>
+      <div id="other" hidden><label>Outro firmware nesta placa</label><dl class="facts"><dt id="o-what"></dt><dd></dd></dl>
+        <div class="install end"><button class="btn" id="swap" type="button"><i class="s"></i><span class="tx">Trocar</span></button></div></div></section>
+    <form class="panel" id="f-wifi"><h2>Wi-Fi</h2>
+      <label for="ssid">Rede (2,4 GHz)</label><input id="ssid" name="ssid" maxlength="32" required autocomplete="off">
+      <label for="wpass">Senha</label><input id="wpass" name="pass" type="password" maxlength="64">
+      <div class="install end"><button class="btn"><i></i><span class="tx">Salvar</span></button></div></form>
+    <form class="panel" id="f-mqtt"><h2>MQTT</h2>
+      <label for="mhost">Broker (vazio desliga)</label><input id="mhost" name="host" maxlength="64" autocomplete="off">
+      <label for="mport">Porta</label><input id="mport" name="port" type="number" min="1" max="65535" value="1883">
+      <label for="muser">Usuário</label><input id="muser" name="user" maxlength="64" autocomplete="off">
+      <label for="mpass">Senha (vazio mantém)</label><input id="mpass" name="pass" type="password" maxlength="64">
+      <div class="install end"><button class="btn"><i></i><span class="tx">Salvar</span></button></div></form>
   </div>
-  <div class="bar" id="sysinfo">As mudanças de Wi-Fi e MQTT reiniciam o Link.</div>
- </section>
+  <p class="flag" id="sysinfo">As mudanças de Wi-Fi e MQTT reiniciam o Link.</p>
+</section>
 </main>
+
+<!-- what this screen does, with the pad's buttons, as at the bottom of the project's page -->
+<nav class="bar" id="acts" aria-label="Ações">
+  <a class="btn" data-for="main" href="#/memory-card"><i></i><span>Memory Card</span></a>
+  <a class="btn" data-for="main" href="#/conquistas"><i class="s"></i><span class="tx">Conquistas</span></a>
+  <a class="btn" data-for="main" href="#/sistema"><i class="o"></i><span class="tx">Sistema</span></a>
+  <button class="btn" data-for="cards" id="use"><i></i><span class="tx">Usar</span></button>
+  <button class="btn" data-for="cards" id="saves"><i class="s"></i><span class="tx">Saves</span></button>
+  <button class="btn" data-for="cards" id="reread"><i class="o"></i><span class="tx">Atualizar</span></button>
+  <button class="btn" data-for="saves" id="sv-add"><i></i><span class="tx">Enviar save</span></button>
+  <button class="btn" data-for="saves" id="sv-dl"><i class="s"></i><span class="tx">Baixar cartão</span></button>
+  <button class="btn" data-for="saves" id="sv-up"><i class="o"></i><span class="tx">Enviar cartão</span></button>
+  <button class="btn" data-for="cards saves ra system" data-back><i class="t"></i><span class="tx">Voltar</span></button>
+</nav>
+</div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Eight languages. The page is written in Portuguese; web/lang/<code>.json gives each text in another
@@ -208,13 +357,14 @@ const L=/*LANGS*/{};
 let LANG='';try{LANG=localStorage.getItem('lang')||''}catch(e){}
 if(!LANGS[LANG])LANG=(navigator.languages||[navigator.language||'en']).map(l=>l.toLowerCase().slice(0,2)).find(l=>LANGS[l])||'en';
 const D=L[LANG]||{},T=s=>typeof s==='string'&&D[s]!==undefined?D[s]:s;
-if(LANG!=='pt'){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;$$('.tx,.tag,label,h2,.bar,.tr').forEach(e=>{if(!e.children.length){const k=e.textContent.trim();if(D[k])e.textContent=D[k]}});$$('[placeholder]').forEach(e=>e.placeholder=T(e.placeholder))}
+if(LANG!=='pt'){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;$$('.tx,label,h2,h3,.flag,.tr').forEach(e=>{if(!e.children.length){const k=e.textContent.trim();if(D[k])e.textContent=D[k]}});$$('[data-by]').forEach(e=>e.dataset.by=T(e.dataset.by));$$('[placeholder]').forEach(e=>e.placeholder=T(e.placeholder))}
 
 let state=null,cards=[],sel=null,selCh=1;
 // every screen has an address (#/memory-card, #/conquistas/11240...), so the browser's back and forward work too
 const ROUTES={'':'main','memory-card':'cards','conquistas':'ra','sistema':'system'};
 const path=()=>location.hash.replace(/^#\/?/,'');
 function route(){const[a,b,c]=path().split('/'),v=a==='memory-card'&&b?'saves':ROUTES[a]||'main';$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ $$('.tabs a').forEach(t=>t.classList.toggle('on',t.dataset.tab===(v==='saves'?'cards':v)));$$('#acts [data-for]').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(v));
  if(v==='cards')loadCards();if(v==='ra')raShow(b);if(v==='saves')svShow(decodeURIComponent(b),+c||1);scrollTo(0,0)}
 const go=p=>{if(path()===p)route();else location.hash='#/'+p};
 const back=()=>{const p=path();go(p.includes('/')?p.split('/')[0]:'')};
@@ -271,7 +421,8 @@ async function tick(){
  const s=state,on=s.console==='on';
  if(s.lang===''&&!tick.told){tick.told=1;post('/api/lang',{lang:LANG}).catch(()=>{})}
  else if(s.lang&&s.lang!==LANG){try{localStorage.setItem('lang',s.lang)}catch(e){}if(!tick.turned){tick.turned=1;location.reload()}}
- $('#m-console').textContent=on?T('Console ligado'):T('Console desligado');
+ $('#m-console').textContent=on?T('Console ligado'):T('Console desligado');document.body.classList.toggle('off',!on);
+ $('#c-ps').textContent=T(on?'ligado':'desligado');$('#c-card').textContent=s.card.present?s.card.version+(s.selected?' · '+s.selected.name+T(' · canal ')+s.selected.channel:''):T('não conectado');$('#c-link').textContent=s.link+(s.wifi.ip?' · '+s.wifi.ip:'');
  $('#m-card').textContent=s.card.present?T('Cartão ')+s.card.version+' · '+s.card.mode:'';
  const f={'Console':on?'ligado':'desligado','Cartão':s.card.present?s.card.variant+' '+s.card.version:'não conectado','Modo do cartão':s.card.mode||'-',
   'Em uso':s.selected?s.selected.name+T(' · canal ')+s.selected.channel:'não informado pelo cartão','Conquistas no cartão':s.card.present?(s.card.link?'firmware com Link':'firmware sem Link (não destrava jogando)'):'-','Rede':s.wifi.ssid||'-','Endereço':s.wifi.ip||'-','Sinal':s.wifi.rssi?s.wifi.rssi+' dBm':'-','MQTT':s.mqtt,'Link':s.link,'Ligado há':Math.floor(s.uptime/3600)+' h '+Math.floor(s.uptime/60%60)+' min','Última partida':s.reset,'Memória livre':s.heap+T(' KB (mínimo ')+s.heap_min+')'};
@@ -300,7 +451,11 @@ function live(l){const g=l.game,k=l.link,N=$('#ra-now'),U=$('#ra-last');$('#ra-l
  N.textContent='';N.style.cursor=g?'pointer':'';N.onclick=g?()=>go('conquistas/'+g.id):null;
  N.append(g?cell(g.icon,g.title,g.unlocked+T(' de ')+g.total+T(' conquistas · ')+g.points+T(' pontos')+(g.presence?' · '+g.presence:'')):cell('',l.disc.file||'Sem jogo',PHASE[l.phase]||l.state));
  U.hidden=!l.unlock;U.textContent='';if(l.unlock)U.append(cell(l.unlock.badge,T('Destravou: ')+l.unlock.title,l.unlock.text,l.unlock.points+' pts'));
- $('#ra-link').textContent=l.playing?T('Agente no console ativo · ')+k.watched+T(' bytes vigiados · ')+(k.frames?Math.round(100*k.whole/k.frames):0)+T('% dos quadros avaliados')+(k.full?T(' · o jogo pede mais memória do que cabe: algumas conquistas ficam de fora'):''):(g?T('O console parou de responder (desligado, no menu ou reiniciado). ')+(PHASE[l.phase]||''):PHASE[l.phase]||l.state)}
+ $('#ra-link').textContent=l.playing?T('Agente no console ativo · ')+k.watched+T(' bytes vigiados · ')+(k.frames?Math.round(100*k.whole/k.frames):0)+T('% dos quadros avaliados')+(k.full?T(' · o jogo pede mais memória do que cabe: algumas conquistas ficam de fora'):''):(g?T('O console parou de responder (desligado, no menu ou reiniciado). ')+(PHASE[l.phase]||''):PHASE[l.phase]||l.state);
+ // the first screen: the game as its title, and the last unlock on the TV as the balloon the console drew
+ $('#h-title').textContent=g?g.title:T(l.disc.file||'Sem jogo');$('#h-text').textContent=g?g.unlocked+T(' de ')+g.total+T(' conquistas · ')+g.points+T(' pontos')+(g.presence?' · '+g.presence:''):(PHASE[l.phase]||l.state);
+ $('#h-link').textContent=l.playing?$('#ra-link').textContent:'';$('#c-ra').textContent=l.user||'-';
+ const O=$('#osd');O.hidden=!l.unlock;if(l.unlock){O.querySelector('img').src=l.unlock.badge;O.querySelector('b').textContent=T('CONQUISTA DESBLOQUEADA')+' +'+l.unlock.points;O.querySelector('span').textContent=l.unlock.title}}
 const form=(id,url)=>$(id).onsubmit=async e=>{e.preventDefault();sys('Salvando...');
  try{const r=await post(url,new FormData(e.target));sys(r.ok?'Salvo. O Link está reiniciando.':(r.error||'Não foi possível salvar.'))}catch(x){sys('O Link reiniciou.')}};
 form('#f-wifi','/api/wifi');form('#f-mqtt','/api/mqtt');
@@ -431,6 +586,7 @@ async function raGame(id,job){const L=$('#ra-achs');L.textContent='';$('#ra-titl
 $('#ra-login').onsubmit=async e=>{e.preventDefault();raSay('Entrando...');
  try{const r=await post('/api/ra/login',new FormData(e.target));$('#ra-pass').value='';if(!r.ok)return raSay(r.error||'Não foi possível entrar.');raMe=null;raShow()}catch(x){raSay('Sem resposta do Link.')}};
 $('#lang').innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'">'+LANGS[k]+'</option>').join('');$('#lang').value=LANG;$('#lang').onchange=async e=>{const v=e.target.value;try{localStorage.setItem('lang',v)}catch(x){}try{await post('/api/lang',{lang:v})}catch(x){}location.reload()};
+$('#logo').src=getComputedStyle(document.documentElement).getPropertyValue('--px-logo').trim().slice(4,-1);
 route();tick();setInterval(tick,3000);
 </script>
 </body>

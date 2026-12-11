@@ -27,7 +27,7 @@ node test/test_mc.js                                                # the memory
 | `src/link_core.h` | the protocol with the agent: mirror, table of watched ranges, balloon picture and icon |
 | `src/live.cpp` | rcheevos (`rc_client`), unlocks, balloons, badge icons, the history of sessions |
 | `src/ra.cpp` | the RetroAchievements account and the achievement lists shown on the page |
-| `web/index.html` | the web interface, one file, written in Portuguese, in the pixel art of the project's page (`tools/pixel_art.py` draws its frames and icons) |
+| `web/index.html` | the web interface, one file, written in Portuguese. Its stylesheet between the `kit` marks is the project page's, word for word (`tools/pixel_art.py --check` holds the two together, and draws the frames and icons) |
 | `web/*.woff2` | its two pixel fonts, Jersey 15 and VT323 (SIL Open Font License); `scripts/ui_page.py` puts them into the page |
 | `web/lang/*.json` | each of its texts in seven more languages; `scripts/ui_page.py` puts them into the page when it is packed |
 

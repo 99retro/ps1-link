@@ -6,7 +6,8 @@ Link's page, the pad's four buttons and the logo. Python alone, no image library
     python3 tools/pixel_art.py --check    fails if what is on disk is not what this draws
 
 sprites.css holds the small ones as data: URLs in custom properties; the same block is pasted in
-docs/index.html and firmware/web/index.html between /*<sprites>*/ and /*</sprites>*/.
+docs/index.html and firmware/web/index.html between /*<sprites>*/ and /*</sprites>*/, and --check
+also holds the two pages to the same kit (their CSS between /*<kit>*/ and /*</kit>*/).
 """
 import base64, os, struct, sys, zlib
 
@@ -262,7 +263,7 @@ SPRITES = {"console": console, "tv-scene": tv_scene, "card": icon_card, "trophy"
            "plastic": lambda: frame(G2, G0, G4), "key": lambda: frame(G1, G0, G4, deep=2), "key-down": lambda: frame(G3, G5, G1),
            "screen": lambda: frame("#0c0c14", "#000000", "#34344a"), "field": lambda: frame(G0, G4, "#ffffff"),
            "dark": lambda: frame("#33333f", "#58586c", "#1c1c26", deep=2)}
-INLINE = ("card", "trophy", "system", "phone", "cap", "sky", "tri", "cir", "crs", "sqr", "logo", "console",
+INLINE = ("card", "trophy", "system", "phone", "cap", "sky", "tri", "cir", "crs", "sqr", "logo", "console", "tv-scene",
           "plastic", "key", "key-down", "screen", "field", "dark")
 
 
@@ -285,6 +286,14 @@ if __name__ == "__main__":
         else:
             os.makedirs(OUT, exist_ok=True)
             open(path, "wb").write(data)
+    if "--check" in sys.argv:                                  # the two pages wear the same sprites and the same kit
+        cut = lambda text, name: text[text.index("/*<%s>*/" % name):text.index("/*</%s>*/" % name)]
+        site = open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8").read()
+        link = open(os.path.join(ROOT, "firmware", "web", "index.html"), encoding="utf-8").read()
+        sprites = cut(made["sprites.css"].decode(), "sprites")
+        stale += [where + ": sprites" for where, page in (("docs/index.html", site), ("firmware/web/index.html", link)) if cut(page, "sprites") != sprites]
+        if cut(site, "kit") != cut(link, "kit"):
+            stale.append("the kit of docs/index.html and of firmware/web/index.html differ")
     if stale:
         sys.exit("not what tools/pixel_art.py draws: " + ", ".join(stale))
     print(len(made), "files,", sum(map(len, made.values())), "bytes")

@@ -23,7 +23,7 @@
 #include "ra.h"
 #include "ui.h"
 
-static const char *FW_VERSION = "0.14.0";
+static const char *FW_VERSION = "0.15.0";
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);   // the web requests to RetroAchievements do a TLS handshake on the loop task
 static const uint32_t POLL_MS = 8000;
@@ -481,12 +481,27 @@ static void api_cards() {
 static void api_card() {
     std::string name = web.arg("name").c_str();
     int channel = web.arg("channel").toInt();
-    std::string command = card::select_command(name, channel);
-    if (command.empty()) return fail("Esse cartão só troca pelos botões do próprio cartão.");
-    bool ok;
+    std::string command = card::select_command(name), then = card::channel_command(channel);
+    if (command.empty() || then.empty()) return fail("Esse cartão só troca pelos botões do próprio cartão.");
+    bool ok, told;
     std::string text = card_command(command, ok, 2500);
     if (!ok) return fail("O cartão está ocupado e não respondeu. Tente de novo.");
     if (text.find("Invalid") != std::string::npos) return fail("O cartão recusou esse nome.");
+    // The card takes one change at a time: the channel goes once the folder is the one asked for
+    // (a card without the link firmware does not say where it is: it gets a moment instead).
+    bool there = false, tells = false;
+    for (int tries = 0; tries < 12 && !there; tries++) {
+        delay(250);
+        std::string status = card_command("status", told, 1500);
+        std::string folder = card::field(status, "Folder");
+        tells = tells || folder.size();
+        there = folder == name;
+        if (!tells && tries >= 5) break;
+    }
+    // (a game's folder may be spelt another way than its ID was typed, so only CardN is held to it)
+    if (tells && !there && name.compare(0, 4, "Card") == 0) return fail("O cartão não trocou. Tente de novo.");
+    card_command(then, ok, 2500);
+    if (!ok) return fail("O cartão está ocupado e não respondeu. Tente de novo.");
     xSemaphoreTake(state_lock, portMAX_DELAY);
     selected_name = name.c_str();
     selected_channel = channel;

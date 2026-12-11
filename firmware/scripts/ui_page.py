@@ -14,7 +14,7 @@ def page(root):
     assert html.count(mark) == 1, "web/index.html must have one /*LANGS*/{} for the languages"
     for name in sorted(os.listdir(os.path.join(root, "web"))):
         if name.endswith(".woff2"):
-            use = "url(%s)" % name
+            use = "url(fonts/%s)" % name
             assert html.count(use) == 1, "web/index.html must use %s once" % name
             html = html.replace(use, "url(data:font/woff2;base64,%s)" % base64.b64encode(open(os.path.join(root, "web", name), "rb").read()).decode())
     return html.replace(mark, json.dumps(langs, ensure_ascii=False, separators=(",", ":")))

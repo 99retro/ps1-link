@@ -27,15 +27,16 @@ int main() {
     assert(card::channel_of("BOOT", "BootCard.ini") == 0);
     assert(card::channel_of("Card1", "._Card1-1.mcd") == 0);
 
-    assert(card::select_command("Card1", 1) == "set card 1 channel 1");
-    assert(card::select_command("Card12", 8) == "set card 12 channel 8");
-    assert(card::select_command("SLUS-00594", 2) == "set game SLUS-00594 channel 2");
-    assert(card::select_command("SLUS_005.94", 1) == "set game SLUS_005.94 channel 1");
-    assert(card::select_command("BOOT", 1) == "");
-    assert(card::select_command("Card0", 1) == "");
-    assert(card::select_command("Card1", 9) == "");
-    assert(card::select_command("Card1 ; set mode ps2", 1) == "");   // nothing but the two shapes gets through
-    assert(card::select_command("RPGs", 1) == "");
+    // the folder and the channel are two commands: in one line the card would only take the channel
+    assert(card::select_command("Card1") == "set card 1");
+    assert(card::select_command("Card12") == "set card 12");
+    assert(card::select_command("SLUS-00594") == "set game SLUS-00594");
+    assert(card::select_command("SLUS_005.94") == "set game SLUS_005.94");
+    assert(card::select_command("BOOT") == "");
+    assert(card::select_command("Card0") == "");
+    assert(card::select_command("Card1 ; set mode ps2") == "");      // nothing but the two shapes gets through
+    assert(card::select_command("RPGs") == "");
+    assert(card::channel_command(8) == "set channel 8" && card::channel_command(9) == "" && card::channel_command(0) == "");
     // the save manager's paths and answers
     assert(card::save_path("Card1/Card1-1.mcd") == "MemoryCards/PS1/Card1/Card1-1.mcd");
     assert(card::save_path("SLUS-00594/SLUS-00594-8.mcd") == "MemoryCards/PS1/SLUS-00594/SLUS-00594-8.mcd");

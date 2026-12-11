@@ -25,7 +25,6 @@
  "Usuário": "用户名",
  "Senha (vazio mantém)": "密码（留空则不变）",
  "As mudanças de Wi-Fi e MQTT reiniciam o Link.": "更改 Wi-Fi 或 MQTT 会重启 Link。",
- "Idioma": "语言",
  "Escolha um cartão.": "请选择一张记忆卡。",
  "Nenhum cartão encontrado.": "未找到记忆卡。",
  " · canal ": " · 通道 ",
@@ -177,5 +176,8 @@
  "Cartão inválido.": "记忆卡无效。",
  "O console acabou de gravar neste cartão. Tente de novo em instantes.": "主机刚刚写入了这张记忆卡，请稍后再试。",
  "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "有游戏正在运行。请先关闭游戏再操作存档。",
- "Gravando no cartão... ": "正在写入记忆卡... "
+ "Gravando no cartão... ": "正在写入记忆卡... ",
+ "O cartão não trocou. Tente de novo.": "记忆卡没有切换。请再试一次。",
+ "Início": "首页",
+ "CONQUISTA DESBLOQUEADA": "ACHIEVEMENT UNLOCKED"
 }

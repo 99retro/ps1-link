@@ -25,7 +25,6 @@
  "Usuário": "ユーザー名",
  "Senha (vazio mantém)": "パスワード (空欄で変更なし)",
  "As mudanças de Wi-Fi e MQTT reiniciam o Link.": "Wi-Fi または MQTT を変更すると Link が再起動します。",
- "Idioma": "言語",
  "Escolha um cartão.": "メモリーカードを選んでください。",
  "Nenhum cartão encontrado.": "メモリーカードが見つかりません。",
  " · canal ": " · チャンネル ",
@@ -177,5 +176,8 @@
  "Cartão inválido.": "カードが正しくありません。",
  "O console acabou de gravar neste cartão. Tente de novo em instantes.": "本体がこのカードに書き込んだところです。少し待ってからもう一度お試しください。",
  "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "ゲームが動作中です。セーブを操作する前にゲームを終了してください。",
- "Gravando no cartão... ": "カードに書き込み中... "
+ "Gravando no cartão... ": "カードに書き込み中... ",
+ "O cartão não trocou. Tente de novo.": "カードが切り替わりませんでした。もう一度お試しください。",
+ "Início": "ホーム",
+ "CONQUISTA DESBLOQUEADA": "ACHIEVEMENT UNLOCKED"
 }

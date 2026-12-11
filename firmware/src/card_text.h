@@ -72,12 +72,12 @@ inline int channel_of(const std::string &folder, const std::string &file) {
     return v >= 1 && v <= 8 ? v : 0;
 }
 
-// The command that makes the card use this folder and channel, "" when the name is not one the
-// serial console can select (BOOT and free-named folders only change with the card's own buttons).
-inline std::string select_command(const std::string &name, int channel) {
-    if (channel < 1 || channel > 8) return "";
-    char tail[24];
-    snprintf(tail, sizeof tail, " channel %d", channel);
+// The command that makes the card use this folder, "" when the name is not one the serial console
+// can select (BOOT and free-named folders only change with the card's own buttons). The channel is
+// a second command, channel_command, sent once the card has taken this one: sd2psXtd 1.5.2 keeps
+// one pending change, so its "set card N channel M" in one line changes the channel and not the card.
+inline std::string select_command(const std::string &name) {
+    const char *tail = "";
     if (name.size() >= 5 && name.size() <= 9 && name.compare(0, 4, "Card") == 0) {
         for (size_t i = 4; i < name.size(); i++) if (name[i] < '0' || name[i] > '9') return "";
         if (name[4] == '0') return "";
@@ -89,6 +89,9 @@ inline std::string select_command(const std::string &name, int channel) {
     if (name[4] != '-' && name[4] != '_') return "";
     for (size_t i = 5; i < name.size(); i++) if (!((name[i] >= '0' && name[i] <= '9') || name[i] == '.')) return "";
     return "set game " + name + tail;
+}
+inline std::string channel_command(int channel) {
+    return channel < 1 || channel > 8 ? "" : "set channel " + std::to_string(channel);
 }
 
 // ---- the save manager: card images read and replaced through the card's console (get, put, adopt,
