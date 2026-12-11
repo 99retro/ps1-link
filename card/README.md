@@ -32,7 +32,11 @@ The card reports version `1.5.2-link2`.
 2. Put it in update mode. Your card maker's instructions say how; a card that already runs
    sd2psXtd 1.5 or newer also takes the command `reset bl` on its USB serial console (the button on
    the project page sends it).
-3. A drive named `RPI-RP2` appears. Copy the UF2 to it. The card restarts by itself.
+3. A drive named `RPI-RP2` appears (in the Finder's sidebar or in This PC; it may not show on the
+   desktop). Copy the UF2 to it. The card restarts by itself.
+
+The microSD stays inside the card the whole time: what goes on the computer's USB is the card
+itself, not its microSD in a reader.
 
 The microSD is not written. To go back, flash an official
 [sd2psXtd release](https://github.com/sd2psXtd/firmware/releases) the same way.
