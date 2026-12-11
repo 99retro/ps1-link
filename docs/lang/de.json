@@ -127,7 +127,7 @@
  "limits_flag": "PS1 Link ist experimentell und jung. Lies diese Liste, bevor du einen baust.",
  "l1": "Getestet mit",
  "l1v": "[eine Konsole, eine Karte]",
- "l1s": "Eine SCPH-5501 (NTSC) mit PicoStation und einer PSXMemCard Gen2. Ein Spiel wurde gespielt, Castlevania: Symphony of the Night: Sitzungen von zehn Minuten und mehr, ein Erfolg auf der Konsole verdient, die Einblendung über den Testaufruf des Link gesehen, ein Gebietswechsel durch einen Laderaum (wo frühere Versionen des Agenten das Spiel endgültig anhielten). Die anderen vorbereiteten Spiele wurden noch nicht gestartet. PAL-Konsolen sind ungetestet.",
+ "l1s": "Eine SCPH-5501 (NTSC) mit PicoStation und einer PSXMemCard Gen2. Ein Spiel wurde gespielt, Castlevania: Symphony of the Night: Sitzungen von zehn Minuten und mehr, ein Erfolg auf der Konsole verdient, die Einblendung über den Testaufruf des Link gesehen, ein Gebietswechsel durch einen Laderaum (wo frühere Versionen des Agenten das Spiel endgültig anhielten). Die anderen vorbereiteten Spiele wurden noch nicht gestartet. PAL-Konsolen sind ungetestet. Ein zweites Spiel, Resident Evil 3: Nemesis, wurde seitdem gespielt, während der Link ihm folgte, und zeigte den Test-Ballon auf dem Fernseher.",
  "l2": "RetroAchievements",
  "l2v": "[softcore]",
  "l2s": "Nur softcore: Von außen lässt sich die Konsole nicht auf die hardcore-Regeln festlegen. Bestenlisten brauchen hardcore, also werden keine gesendet.",

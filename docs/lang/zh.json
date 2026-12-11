@@ -127,7 +127,7 @@
  "limits_flag": "PS1 Link 是一个实验性的新项目。动手制作之前请先读完这份清单。",
  "l1": "测试环境",
  "l1v": "[一台主机，一张记忆卡]",
- "l1s": "一台 SCPH-5501（NTSC），配 PicoStation 和 PSXMemCard Gen2。实际玩过一个游戏，Castlevania: Symphony of the Night：多次十分钟以上的游玩，在主机上获得了一个成就，通过 Link 的测试调用看到了弹窗，经过一个读盘房间完成了一次区域切换（早期版本的代理程序会在这里让游戏彻底卡死）。其他准备好的游戏还没有打开过。PAL 主机未经测试。",
+ "l1s": "一台 SCPH-5501（NTSC），配 PicoStation 和 PSXMemCard Gen2。实际玩过一个游戏，Castlevania: Symphony of the Night：多次十分钟以上的游玩，在主机上获得了一个成就，通过 Link 的测试调用看到了弹窗，经过一个读盘房间完成了一次区域切换（早期版本的代理程序会在这里让游戏彻底卡死）。其他准备好的游戏还没有打开过。PAL 主机未经测试。之后又玩了第二款游戏 Resident Evil 3: Nemesis，Link 全程跟随，测试气泡也显示在了电视上。",
  "l2": "RetroAchievements",
  "l2v": "[softcore]",
  "l2s": "仅支持 softcore：无法从外部约束主机遵守 hardcore 规则。排行榜需要 hardcore，因此不会提交排行榜成绩。",

@@ -127,7 +127,7 @@
  "limits_flag": "PS1 Link es experimental y joven. Lee esta lista antes de montar uno.",
  "l1": "Probado en",
  "l1v": "[una consola, una tarjeta]",
- "l1s": "Una SCPH-5501 (NTSC) con un PicoStation y una PSXMemCard Gen2. Se ha jugado un juego, Castlevania: Symphony of the Night: sesiones de diez minutos o más, un logro ganado en la consola, el globo visto mediante la llamada de prueba del Link, un cambio de zona a través de una sala de carga (donde versiones anteriores del agente detenían el juego definitivamente). Los demás juegos preparados aún no se han abierto. Las consolas PAL no se han probado.",
+ "l1s": "Una SCPH-5501 (NTSC) con un PicoStation y una PSXMemCard Gen2. Se ha jugado un juego, Castlevania: Symphony of the Night: sesiones de diez minutos o más, un logro ganado en la consola, el globo visto mediante la llamada de prueba del Link, un cambio de zona a través de una sala de carga (donde versiones anteriores del agente detenían el juego definitivamente). Los demás juegos preparados aún no se han abierto. Las consolas PAL no se han probado. Un segundo juego, Resident Evil 3: Nemesis, se jugó después con el Link siguiéndolo, y mostró el globo de prueba en la tele.",
  "l2": "RetroAchievements",
  "l2v": "[softcore]",
  "l2s": "Solo softcore: desde fuera no se puede obligar a la consola a cumplir las reglas de hardcore. Las tablas de clasificación requieren hardcore, así que no se envía ninguna.",

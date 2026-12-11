@@ -126,8 +126,9 @@ PS1 Link is experimental and young.
 - **Tested on one console and one card**: an SCPH-5501 (NTSC) with a PicoStation and a PSXMemCard
   Gen2. One game has been played, Castlevania: Symphony of the Night: sessions of ten minutes and
   more, one achievement earned on the console, the balloon seen through the Link's test call
-  (`/api/live/popup?title=...`), one change of area through a loading room. The other prepared
-  games have not been opened. PAL is untested.
+  (`/api/live/popup?title=...`), one change of area through a loading room. A second game,
+  Resident Evil 3: Nemesis, was played with the Link following it and showed the test balloon on
+  the TV (firmware 0.14.0). The other prepared games have not been opened. PAL is untested.
 - **Patch again after updating.** Games prepared before 11 December 2026 carry an agent that held
   the game's interrupts back for two milliseconds a frame; Castlevania: Symphony of the Night never
   left its loading rooms with it. The agent now gives way to any interrupt the game has enabled.
