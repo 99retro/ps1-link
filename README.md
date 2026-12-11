@@ -40,10 +40,13 @@ memory card. So:
 - **The balloon on the TV**: 208 by 18 pixels, the achievement's badge in 16 colours, drawn two rows
   per frame so that the game never waits for it. It reaches the console about 0.7 s after the unlock
   (measured on Castlevania: Symphony of the Night; the badges are fetched when the game starts).
-- **A web interface** at `http://ps1link.local/` in the look of the console's boot menu, in eight
+- **A web interface** at `http://ps1link.local/` in pixel art, like the project's page, in eight
   languages (the balloon's headline follows the choice): what is
   being played, the last unlock, the history of sessions (with where a game stopped when it did not
   work), every PlayStation achievement list, and the card's folders and channels to switch.
+- **Saves from the browser**: the saves of each card with their icons; download one or the whole
+  card, upload a save (`.mcs`) or a card, delete. The card keeps what it had as a copy on the
+  microSD (`.bak`), and nothing changes while a game runs.
 - **MQTT** with Home Assistant discovery: console on or off, game, last unlock.
 
 ## Build one
@@ -127,6 +130,10 @@ PS1 Link is experimental and young.
 - **Patch again after updating.** Games prepared before 11 December 2026 carry an agent that held
   the game's interrupts back for two milliseconds a frame; Castlevania: Symphony of the Night never
   left its loading rooms with it. The agent now gives way to any interrupt the game has enabled.
+- **The save manager is new.** Tried on a PSXMemCard Gen2 with test cards, through the Link with
+  the console on. Changing the card in use while the console reads it has not been tried: download
+  the card first when it matters. It needs card firmware `1.5.2-link3` and Link firmware 0.13.0 or
+  newer.
 - **Softcore only.** The console cannot be held to hardcore rules from the outside.
 - **PicoStation only.** A console that reads real discs cannot run a prepared game.
 - **Kernel memory**: the agent borrows `0x8000C400`-`0x8000DF80`, which the games seen so far leave

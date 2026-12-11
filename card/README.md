@@ -20,7 +20,7 @@ addition to [sd2psXtd](https://github.com/sd2psXtd/firmware) 1.5.2, kept here as
   `1.5.2-link3`. **Run on a PSXMemCard Gen2: every command from a computer's USB against a backup of
   the microSD, then through a Link with the card in a console that was on (a test card written,
   read back, changed and removed). Changing the card in use while the console reads it has not
-  been tried. Not in the ready-made files below yet.**
+  been tried.**
 
 ## Ready-made files
 
@@ -34,7 +34,7 @@ addition to [sd2psXtd](https://github.com/sd2psXtd/firmware) 1.5.2, kept here as
 | `sd2psxlite-link.uf2` | sd2psxlite | builds, never run |
 | `pmczero-link.uf2` | PMCZero | builds, never run |
 
-The card reports version `1.5.2-link2`.
+The card reports version `1.5.2-link3`.
 
 ## Flashing
 

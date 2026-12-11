@@ -274,6 +274,8 @@ footer.panel .pad{margin-top:16px}
       <small data-i="web3s">Search the PlayStation games on RetroAchievements and see each one's achievements with what your account has unlocked.</small></li>
     <li class="row"><b data-i="web4">Memory cards</b><span class="v" data-i="web4v">[switch from the sofa]</span>
       <small data-i="web4s">Lists the cards and channels on the microSD and switches the one in use, like the buttons on the card.</small></li>
+    <li class="row"><b data-i="web6">Saves</b><span class="v" data-i="web6v">[download, upload, delete]</span>
+      <small data-i="web6s">Shows the saves of each card with their icons. Download one save or the whole card, upload a save or a card, delete. The card keeps what it had as a copy on the microSD, and nothing changes while a game runs.</small></li>
     <li class="row"><b data-i="web5">Home Assistant</b><span class="v" data-i="web5v">[MQTT]</span>
       <small data-i="web5s">Console on or off, the game and the last unlock arrive by MQTT with discovery, so an automation can react to an achievement.</small></li>
   </ul>
@@ -301,7 +303,7 @@ footer.panel .pad{margin-top:16px}
       <small data-i="s2p">Or with PlatformIO, from the repository:</small>
       <pre><code>cd firmware
 pio run -e ps1link -t upload</code></pre></li>
-    <li id="card"><b data-i="s3">Flash the memory card.</b><small data-i="s3s">The card needs sd2psXtd 1.5.2 with two additions: the relay, and room for more of what the Link sends it at a time. Take the file for your card, put the card in update mode (out of the console, on the computer's USB) and copy the file to the <code>RPI-RP2</code> drive that appears (in the Finder's sidebar or in This PC; it may not show on the desktop). The card restarts by itself. The microSD stays inside the card and your saves are not touched.</small>
+    <li id="card"><b data-i="s3">Flash the memory card.</b><small data-i="s3s">The card needs sd2psXtd 1.5.2 with three additions: the relay, room for more of what the Link sends it at a time, and the commands of the save manager. Take the file for your card, put the card in update mode (out of the console, on the computer's USB) and copy the file to the <code>RPI-RP2</code> drive that appears (in the Finder's sidebar or in This PC; it may not show on the desktop). The card restarts by itself. The microSD stays inside the card and your saves are not touched.</small>
       <div class="install">
         <a class="btn" href="card/sd2psx-link.uf2" download data-i="s3a"><i class="o" aria-hidden="true">&#9675;</i>sd2psx, PSXMemCard Gen2</a>
         <a class="btn" href="card/pmcplus-link.uf2" download>PMC+</a>
@@ -390,6 +392,8 @@ python3 patch.py patch --marks "Game (USA).cue"      # paint a square per boot s
       <small data-i="l4s">The agent lives in a part of the kernel's memory that games were seen leaving alone. A game that uses it would misbehave: unpatch that game and tell us.</small></li>
     <li class="row"><b data-i="l5">Security</b><span class="v" data-i="l5v">[home network]</span>
       <small data-i="l5s">The Link's page has no password and HTTP is not encrypted. Keep it on a network you trust.</small></li>
+    <li class="row"><b data-i="l7">Save manager</b><span class="v" data-i="l7v">[new]</span>
+      <small data-i="l7s">Tried on a PSXMemCard Gen2, with test cards. Changing the card in use while the console is reading it has not been tried: use Download card to keep a copy before you change one that matters.</small></li>
     <li class="row"><b data-i="l6">Wi-Fi</b><span class="v" data-i="l6v">[2.4 GHz only]</span></li>
   </ul>
 </section>
