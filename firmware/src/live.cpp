@@ -34,7 +34,11 @@ static rc_client_t *rc;
 static const char *version;
 static ps1link::Mirror mirror;
 static ps1link::Popups popups;              // only the live task touches it
-static const char *POPUP_HEADING = "CONQUISTA DESBLOQUEADA";
+// The language of the popup's headline and of the web page: "pt", "en", or "" while nobody has
+// chosen (the page of the first browser to come along then says which, and until then it is the
+// Portuguese this was born with). Kept in the "live" preferences.
+static char ui_lang[3] = "";
+static const char *popup_heading() { return ui_lang[0] == 'e' ? "ACHIEVEMENT UNLOCKED" : "CONQUISTA DESBLOQUEADA"; }
 static bool in_frame;
 static jmp_buf frame_abort;
 static uint32_t judged, abandoned, seen_resets;
@@ -418,7 +422,7 @@ static void on_event(const rc_client_event_t *event, rc_client_t *) {
         }
         xSemaphoreGive(shown_lock);
         if (wanted.size() < 4)
-            wanted.push_back({std::string(POPUP_HEADING) + " +" + std::to_string(event->achievement->points), event->achievement->title, image, event->achievement->id});
+            wanted.push_back({std::string(popup_heading()) + " +" + std::to_string(event->achievement->points), event->achievement->title, image, event->achievement->id});
         Serial.printf("live: UNLOCKED %s (%lu)\n", event->achievement->title, (unsigned long)event->achievement->points);
     } else if (event->type == RC_CLIENT_EVENT_SERVER_ERROR) {
         Serial.printf("live: server error in %s: %s\n", event->server_error->api, event->server_error->error_message);
@@ -612,7 +616,7 @@ static void task(void *) {
         // (someone else was talking to it) is kept and offered again, never dropped.
         if (xSemaphoreTake(shown_lock, 0)) {
             if (popup_request.length()) {
-                if (wanted.size() < 4) wanted.push_back({std::string(POPUP_HEADING) + " +5", popup_request.c_str(), popup_badge.c_str(), 0});
+                if (wanted.size() < 4) wanted.push_back({std::string(popup_heading()) + " +5", popup_request.c_str(), popup_badge.c_str(), 0});
                 popup_request = "";
             }
             xSemaphoreGive(shown_lock);
@@ -703,9 +707,25 @@ String live_brief_json() {
 }
 
 uint32_t live_unlock_count() { return unlock_count; }
+const char *live_lang() { return ui_lang; }
 void live_account_changed() { account_changed = true; }
 
 void live_begin(WebServer &web, const char *fw_version) {
+    {
+        Preferences prefs;
+        prefs.begin("live", true);
+        prefs.getString("lang", "").toCharArray(ui_lang, sizeof ui_lang);
+    }
+    // The page says which language it is shown in: lang=pt or lang=en.
+    web.on("/api/lang", HTTP_POST, [&web]() {
+        String lang = web.arg("lang");
+        if (lang != "pt" && lang != "en") return web.send(400, "application/json", "{\"ok\":false}");
+        lang.toCharArray(ui_lang, sizeof ui_lang);
+        Preferences prefs;
+        prefs.begin("live");
+        prefs.putString("lang", lang);
+        web.send(200, "application/json", "{\"ok\":true}");
+    });
     version = fw_version;
     shown_lock = xSemaphoreCreateMutex();
     http_lock = xSemaphoreCreateMutex();

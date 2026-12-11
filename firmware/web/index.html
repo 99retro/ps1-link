@@ -71,7 +71,7 @@ main{position:relative;z-index:1;min-height:100vh;padding:5vh 5vw 4vh}
 .panel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.35em 1em;font:700 15px/1.3 Arial,Helvetica,sans-serif}
 .panel dt{color:#b9baff}.panel dd{margin:0;color:#fff;text-align:right;overflow-wrap:anywhere}
 .panel label{display:block;margin:.55em 0 .2em;font:700 13px Arial,Helvetica,sans-serif;color:#b9baff}
-.panel input{width:100%;padding:.6em .7em;border-radius:6px;border:2px solid #7a7af0;background:#0b0b40;color:#fff;font:700 16px Arial,Helvetica,sans-serif}
+.panel input,.panel select{width:100%;padding:.6em .7em;border-radius:6px;border:2px solid #7a7af0;background:#0b0b40;color:#fff;font:700 16px Arial,Helvetica,sans-serif}
 .panel input:focus{outline:2px solid var(--pink)}
 .panel .row{display:flex;justify-content:flex-end;margin-top:1em}
 /* achievements screen */
@@ -156,6 +156,7 @@ button.rowi{cursor:pointer}button.rowi:hover,button.rowi:focus-visible{outline:2
   <header class="top"><button class="item sm" data-back data-pal="4"><canvas></canvas><span class="chrome">&#9664; Voltar</span></button><div class="tag">Sistema</div></header>
   <div class="panels">
    <div class="panel"><h2 class="chrome">Estado</h2><dl id="facts"></dl>
+    <label for="lang">Idioma</label><select id="lang"><option value="pt">Português</option><option value="en">English</option></select>
     <div id="other" hidden><label>Outro firmware nesta placa</label><dl><dt id="o-what"></dt><dd></dd></dl>
      <div class="row"><button class="item sm" id="swap" data-pal="7" type="button"><canvas></canvas><span class="chrome">Trocar</span></button></div></div></div>
    <form class="panel" id="f-wifi"><h2 class="chrome">Wi-Fi</h2>
@@ -174,6 +175,13 @@ button.rowi{cursor:pointer}button.rowi:hover,button.rowi:focus-visible{outline:2
 </main>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// Two languages. The page is written in Portuguese; EN gives the English of each text, whole or in
+// the pieces it is put together from, and of what the firmware answers. The choice is kept on the
+// Link (the balloon on the TV follows it) and remembered here so the page opens in it at once.
+let LANG='pt';try{LANG=localStorage.getItem('lang')||((navigator.language||'pt').toLowerCase().startsWith('pt')?'pt':'en')}catch(e){}
+const EN={"◀ Voltar":"◀ Back","Conquistas":"Achievements","Sistema":"System","Cartões":"Cards","Canais":"Channels","Usar":"Use","Próximo":"Next","Anterior":"Previous","Atualizar":"Refresh","Entrar":"Sign in","Usuário do RetroAchievements":"RetroAchievements user","Senha (vai só até o Link, que guarda apenas o token)":"Password (goes only as far as the Link, which keeps just the token)","Jogando agora":"Playing now","Histórico":"History","Buscar jogo de PlayStation...":"Search a PlayStation game...","Estado":"State","Outro firmware nesta placa":"Other firmware on this board","Trocar":"Switch","Rede (2,4 GHz)":"Network (2.4 GHz)","Senha":"Password","Salvar":"Save","Broker (vazio desliga)":"Broker (empty turns it off)","Porta":"Port","Usuário":"User","Senha (vazio mantém)":"Password (empty keeps it)","As mudanças de Wi-Fi e MQTT reiniciam o Link.":"Changing Wi-Fi or MQTT restarts the Link.","Idioma":"Language","Escolha um cartão.":"Pick a card.","Nenhum cartão encontrado.":"No card found."," · canal ":" · channel "," (será criado)":" (will be created)"," · este só troca pelo botão do cartão":" · this one is only switched with the card's own button","Lendo o cartão...":"Reading the card...","Cartão não respondeu.":"The card did not answer.","O cartão está ocupado. Tente de novo em instantes.":"The card is busy. Try again in a moment.","Sem resposta do Link.":"No answer from the Link.","Trocando...":"Switching...","Em uso: ":"In use: ","O cartão recusou.":"The card refused.","Próximo cartão.":"Next card.","Cartão anterior.":"Previous card."," Confira na tela do cartão.":" Check the card's screen.","Link sem resposta":"No answer from the Link","Console ligado":"Console on","Console desligado":"Console off","Cartão ":"Card ","Cartão":"Card","Modo do cartão":"Card mode","Em uso":"In use","Conquistas no cartão":"Achievements on the card","Rede":"Network","Endereço":"Address","Sinal":"Signal","Ligado há":"Up for","Última partida":"Last start","Memória livre":"Free memory","ligado":"on","desligado":"off","não conectado":"not connected","não informado pelo cartão":"not told by the card","firmware com Link":"firmware with the Link relay","firmware sem Link (não destrava jogando)":"firmware without the Link relay (no unlocks while playing)"," KB (mínimo ":" KB (lowest ","conectado":"connected","sem conexão":"no connection","ligada na energia":"powered on","reinício pedido":"restart requested","pane":"crash","queda de energia":"power dip","O console anunciou o jogo, mas o agente não respondeu: o jogo não abriu ou travou no começo.":"The console announced the game, but the agent never answered: the game did not open or stopped at the start.","Abriu. O RetroAchievements não conhece este disco.":"It opened. RetroAchievements does not know this disc.","Abriu. Não deu para carregar as conquistas.":"It opened. The achievements could not be loaded.","Abriu. As conquistas não chegaram a carregar.":"It opened. The achievements never got to load."," de ":" of "," conquistas":" achievements"," · destravou ":" · unlocked "," balões":" balloons"," balão":" balloon"," na tela":" on screen"," · algumas conquistas não couberam na memória do agente":" · some achievements did not fit in the agent's memory"," · sem espaço para o balão neste jogo":" · no room for the balloon in this game","data não registrada":"date not recorded","jogando agora":"playing now","O Link acabou de ligar.":"The Link has just started.","Entre com a conta do RetroAchievements para destravar conquistas.":"Sign in to RetroAchievements to unlock achievements.","O RetroAchievements não aceitou o login salvo. Entre de novo.":"RetroAchievements did not accept the saved login. Sign in again.","Nenhum jogo com o PS1 Link aberto no console.":"No game with PS1 Link running on the console.","Carregando as conquistas do jogo...":"Loading the game's achievements...","O RetroAchievements não conhece este disco.":"RetroAchievements does not know this disc.","Não deu para carregar as conquistas deste jogo. O Link tenta de novo.":"This game's achievements could not be loaded. The Link will try again."," conquistas · ":" achievements · "," pontos":" points","Sem jogo":"No game","Destravou: ":"Unlocked: ","Agente no console ativo · ":"Agent on the console active · "," bytes vigiados · ":" bytes watched · ","% dos quadros avaliados":"% of the frames judged"," · o jogo pede mais memória do que cabe: algumas conquistas ficam de fora":" · the game asks for more memory than fits: some achievements are left out","O console parou de responder (desligado, no menu ou reiniciado). ":"The console stopped answering (off, in its menu or restarted). ","Salvando...":"Saving...","Salvo. O Link está reiniciando.":"Saved. The Link is restarting.","Não foi possível salvar.":"Could not save.","O Link reiniciou.":"The Link restarted.","o que estava aqui antes do PS1 Link (":"what was here before PS1 Link (","Reiniciar a placa no outro firmware (o que estava nela antes do PS1 Link)?":"Restart the board into the other firmware (the one it had before PS1 Link)?","Reiniciando no outro firmware. Esta página deixa de responder.":"Restarting into the other firmware. This page will stop answering.","Não foi possível trocar.":"Could not switch.","A placa reiniciou.":"The board restarted."," pontos (softcore) · ":" points (softcore) · ","Nenhuma conta do RetroAchievements neste Link.":"No RetroAchievements account on this Link.","Sair da conta":"Sign out","Tirar a conta do RetroAchievements deste Link?":"Remove the RetroAchievements account from this Link?","Falando com o RetroAchievements...":"Talking to RetroAchievements...","Entre com a sua conta para ver as conquistas.":"Sign in with your account to see the achievements.","Baixando a lista de jogos de PlayStation...":"Fetching the list of PlayStation games...","O RetroAchievements não respondeu.":"RetroAchievements did not answer."," jogos de PlayStation têm conquistas. Digite pelo menos 2 letras do nome.":" PlayStation games have achievements. Type at least 2 letters of the name.","Nenhum jogo com esse nome.":"No game by that name.","Mostrando 40 de ":"Showing 40 of "," jogos. Digite mais para afinar.":" games. Type more to narrow it down."," jogos encontrados.":" games found.","Jogo inválido.":"Not a game.","Baixando as conquistas...":"Fetching the achievements...","Jogo não encontrado.":"Game not found."," pontos. Para destravar jogando, abra o jogo preparado no PicoStation.":" points. To unlock while playing, open the prepared game on the PicoStation.","Este jogo ainda não tem conquistas publicadas.":"This game has no published achievements yet.","Entrando...":"Signing in...","Não foi possível entrar.":"Could not sign in.","Cartão não conectado (console desligado?).":"No card connected (is the console off?).","Esse cartão só troca pelos botões do próprio cartão.":"That card is only switched with the card's own buttons.","O cartão está ocupado e não respondeu. Tente de novo.":"The card is busy and did not answer. Try again.","O cartão recusou esse nome.":"The card refused that name.","direção inválida":"not a direction","Rede inválida.":"Not a valid network.","Broker inválido.":"Not a valid broker.","Não há outro firmware gravado nesta placa.":"There is no other firmware on this board.","O outro firmware não é válido.":"The other firmware is not valid.","sem conta":"no account","O RetroAchievements recusou a conta salva. Entre de novo.":"RetroAchievements refused the saved account. Sign in again.","Usuário ou senha inválidos.":"Not a valid user or password.","Usuário ou senha não aceitos.":"User or password not accepted.","jogo inválido":"not a game"};
+const T=s=>LANG==='en'&&typeof s==='string'&&EN[s]!==undefined?EN[s]:s;
+if(LANG==='en'){document.documentElement.lang='en';$$('.chrome,.tag,label,h2,.bar').forEach(e=>{if(!e.children.length){const k=e.textContent.trim();if(EN[k])e.textContent=EN[k]}});$$('[placeholder]').forEach(e=>e.placeholder=T(e.placeholder))}
 // paint splashes: low-resolution blotches in the console's rainbow, different for every button
 const INKS=[['#ff2a2a','#ff7a00','#ffd800','#b8ff00','#3cff3c','#ff3ad0'],['#ff3ad0','#ff00a0','#ff7a00','#ffd800','#ffe800','#ff4a2a'],
  ['#3cff3c','#00e0ff','#3a6aff','#ff3ad0','#ffd800'],['#ffd800','#ff7a00','#ff2a2a','#ff3ad0','#8a5cff'],
@@ -206,7 +214,7 @@ $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $$('[data-back]').forEach(b=>b.onclick=back);
 const api=(p,o)=>fetch(p,o).then(r=>r.json());
 const post=(p,d)=>api(p,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(d)});
-const say=t=>$('#info').textContent=t;
+const say=t=>$('#info').textContent=T(t),sys=t=>$('#sysinfo').textContent=T(t);
 const label=n=>{let m;return(m=/^Card(\d+)$/.exec(n))?['CARD',m[1]]:n==='BOOT'?['BOOT','B']:(m=/^([A-Z]{4})[-_](\d+)$/.exec(n))?[m[1],m[2]]:[n.slice(0,6),n.slice(6,11)||'*']};
 const tile=(cls,a,b)=>{const e=document.createElement('button');e.className='slot '+cls;e.innerHTML='<i><small></small><b></b></i>';e.querySelector('small').textContent=a;const t=e.querySelector('b');t.textContent=b;if((''+b).length>3)t.className='long';return e};
 
@@ -225,7 +233,7 @@ function draw(){
 }
 function describe(){
  const c=cards.find(x=>x.name===sel);if(!c)return say(cards.length?'Escolha um cartão.':'Nenhum cartão encontrado.');
- say(c.name+' · canal '+selCh+(c.channels.includes(selCh)?'':' (será criado)')+($('#use').disabled?' · este só troca pelo botão do cartão':''));
+ say(c.name+T(' · canal ')+selCh+(c.channels.includes(selCh)?'':T(' (será criado)'))+($('#use').disabled?T(' · este só troca pelo botão do cartão'):''));
 }
 let loading=0;
 async function loadCards(tries=0){
@@ -239,58 +247,60 @@ async function loadCards(tries=0){
  }catch(e){say('Sem resposta do Link.')}
 }
 $('#use').onclick=async()=>{const c=cards.find(x=>x.name===sel);if(!c)return;say('Trocando...');
- try{const r=await post('/api/card',{name:c.name,channel:selCh});say(r.ok?'Em uso: '+c.name+' · canal '+selCh:(r.error||'O cartão recusou.'));await tick();draw();if(r.ok)setTimeout(()=>loadCards(1),1500)}catch(e){say('Sem resposta do Link.')}};
+ try{const r=await post('/api/card',{name:c.name,channel:selCh});say(r.ok?T('Em uso: ')+c.name+T(' · canal ')+selCh:(r.error||'O cartão recusou.'));await tick();draw();if(r.ok)setTimeout(()=>loadCards(1),1500)}catch(e){say('Sem resposta do Link.')}};
 $('#reread').onclick=()=>{say('Lendo o cartão...');loadCards()};
 $$('[data-step]').forEach(b=>b.onclick=async()=>{say('Trocando...');
- try{const r=await post('/api/step',{dir:b.dataset.step});say(r.ok?(b.dataset.step==='up'?'Próximo cartão.':'Cartão anterior.')+' Confira na tela do cartão.':(r.error||'O cartão recusou.'));await tick();draw()}catch(e){say('Sem resposta do Link.')}});
+ try{const r=await post('/api/step',{dir:b.dataset.step});say(r.ok?(b.dataset.step==='up'?T('Próximo cartão.'):T('Cartão anterior.'))+T(' Confira na tela do cartão.'):(r.error||'O cartão recusou.'));await tick();draw()}catch(e){say('Sem resposta do Link.')}});
 
 async function tick(){
- try{state=await api('/api/status')}catch(e){$('#m-console').textContent='Link sem resposta';return}
+ try{state=await api('/api/status')}catch(e){$('#m-console').textContent=T('Link sem resposta');return}
  const s=state,on=s.console==='on';
- $('#m-console').textContent=on?'Console ligado':'Console desligado';
- $('#m-card').textContent=s.card.present?'Cartão '+s.card.version+' · '+s.card.mode:'';
+ if(s.lang===''&&!tick.told){tick.told=1;post('/api/lang',{lang:LANG}).catch(()=>{})}
+ else if(s.lang&&s.lang!==LANG){try{localStorage.setItem('lang',s.lang)}catch(e){}if(!tick.turned){tick.turned=1;location.reload()}}
+ $('#m-console').textContent=on?T('Console ligado'):T('Console desligado');
+ $('#m-card').textContent=s.card.present?T('Cartão ')+s.card.version+' · '+s.card.mode:'';
  const f={'Console':on?'ligado':'desligado','Cartão':s.card.present?s.card.variant+' '+s.card.version:'não conectado','Modo do cartão':s.card.mode||'-',
-  'Em uso':s.selected?s.selected.name+' · canal '+s.selected.channel:'não informado pelo cartão','Conquistas no cartão':s.card.present?(s.card.link?'firmware com Link':'firmware sem Link (não destrava jogando)'):'-','Rede':s.wifi.ssid||'-','Endereço':s.wifi.ip||'-','Sinal':s.wifi.rssi?s.wifi.rssi+' dBm':'-','MQTT':s.mqtt,'Link':s.link,'Ligado há':Math.floor(s.uptime/3600)+' h '+Math.floor(s.uptime/60%60)+' min','Última partida':s.reset,'Memória livre':s.heap+' KB (mínimo '+s.heap_min+')'};
- const dl=$('#facts');dl.textContent='';for(const k in f){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=f[k];dl.append(a,b)}
+  'Em uso':s.selected?s.selected.name+T(' · canal ')+s.selected.channel:'não informado pelo cartão','Conquistas no cartão':s.card.present?(s.card.link?'firmware com Link':'firmware sem Link (não destrava jogando)'):'-','Rede':s.wifi.ssid||'-','Endereço':s.wifi.ip||'-','Sinal':s.wifi.rssi?s.wifi.rssi+' dBm':'-','MQTT':s.mqtt,'Link':s.link,'Ligado há':Math.floor(s.uptime/3600)+' h '+Math.floor(s.uptime/60%60)+' min','Última partida':s.reset,'Memória livre':s.heap+T(' KB (mínimo ')+s.heap_min+')'};
+ const dl=$('#facts');dl.textContent='';for(const k in f){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=T(k);b.textContent=T(f[k]);dl.append(a,b)}
  try{live(await api('/api/live'))}catch(e){}
  if(!$('#v-ra').hidden&&$('#ra-game').hidden)try{hist(await api('/api/history'))}catch(e){}
 }
 // What was played on the console lately: did the agent start, did RetroAchievements know the disc, what was unlocked
 function histText(h){
- if(!h.agent)return'O console anunciou o jogo, mas o agente não respondeu: o jogo não abriu ou travou no começo.';
- if(h.status===1)return'Abriu. O RetroAchievements não conhece este disco.';
- if(h.status===2)return'Abriu. Não deu para carregar as conquistas.';
- if(h.status===0)return'Abriu. As conquistas não chegaram a carregar.';
- return h.after+' de '+h.total+' conquistas'+(h.unlocks?' · destravou '+h.unlocks:'')+(h.popups?' · '+h.popups+(h.popups>1?' balões':' balão')+' na tela':'')+
-  (h.full?' · algumas conquistas não couberam na memória do agente':'')+(h.no_popup?' · sem espaço para o balão neste jogo':'')}
+ if(!h.agent)returnT('O console anunciou o jogo, mas o agente não respondeu: o jogo não abriu ou travou no começo.');
+ if(h.status===1)returnT('Abriu. O RetroAchievements não conhece este disco.');
+ if(h.status===2)returnT('Abriu. Não deu para carregar as conquistas.');
+ if(h.status===0)returnT('Abriu. As conquistas não chegaram a carregar.');
+ return h.after+T(' de ')+h.total+T(' conquistas')+(h.unlocks?T(' · destravou ')+h.unlocks:'')+(h.popups?' · '+h.popups+(h.popups>1?T(' balões'):T(' balão'))+T(' na tela'):'')+
+  (h.full?T(' · algumas conquistas não couberam na memória do agente'):'')+(h.no_popup?T(' · sem espaço para o balão neste jogo'):'')}
 function hist(list){const L=$('#ra-played');$('#ra-hist').hidden=!list.length;L.textContent='';
  for(const h of list){const r=document.createElement(h.id?'button':'div');r.className='rowi';if(h.id)r.onclick=()=>go('conquistas/'+h.id);
-  const when=h.started?new Date(h.started*1000).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'data não registrada';
-  r.append(cell('',h.title||h.file,when+' · '+(h.open?'jogando agora':h.minutes+' min')+' · '+histText(h),h.unlocks?'+'+h.unlocks:''));L.append(r)}}
+  const when=h.started?new Date(h.started*1000).toLocaleString(LANG==='pt'?'pt-BR':'en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):T('data não registrada');
+  r.append(cell('',h.title||h.file,when+' · '+(h.open?T('jogando agora'):h.minutes+' min')+' · '+histText(h),h.unlocks?'+'+h.unlocks:''));L.append(r)}}
 // What the Link is following on the console right now (the agent the PS1 Link disc leaves with the game)
-const PHASE={starting:'O Link acabou de ligar.',no_account:'Entre com a conta do RetroAchievements para destravar conquistas.',login_failed:'O RetroAchievements não aceitou o login salvo. Entre de novo.',idle:'Nenhum jogo com o PS1 Link aberto no console.',loading:'Carregando as conquistas do jogo...',unknown_disc:'O RetroAchievements não conhece este disco.',load_failed:'Não deu para carregar as conquistas deste jogo. O Link tenta de novo.',following:''};
+const PHASE={starting:T('O Link acabou de ligar.'),no_account:T('Entre com a conta do RetroAchievements para destravar conquistas.'),login_failed:T('O RetroAchievements não aceitou o login salvo. Entre de novo.'),idle:T('Nenhum jogo com o PS1 Link aberto no console.'),loading:T('Carregando as conquistas do jogo...'),unknown_disc:T('O RetroAchievements não conhece este disco.'),load_failed:T('Não deu para carregar as conquistas deste jogo. O Link tenta de novo.'),following:''};
 function cell(img,title,sub,pts){const f=document.createDocumentFragment(),tx=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small');
- if(img){const im=document.createElement('img');im.alt='';im.src=img;f.append(im)}b.textContent=title;sm.textContent=sub;tx.append(b,sm);f.append(tx);
+ if(img){const im=document.createElement('img');im.alt='';im.src=img;f.append(im)}b.textContent=T(title);sm.textContent=T(sub);tx.append(b,sm);f.append(tx);
  if(pts){const p=document.createElement('b');p.className='pts';p.textContent=pts;f.append(p)}return f}
 function live(l){const g=l.game,k=l.link,N=$('#ra-now'),U=$('#ra-last');$('#ra-live').hidden=!(g||l.playing||l.disc.file);
  N.textContent='';N.style.cursor=g?'pointer':'';N.onclick=g?()=>go('conquistas/'+g.id):null;
- N.append(g?cell(g.icon,g.title,g.unlocked+' de '+g.total+' conquistas · '+g.points+' pontos'+(g.presence?' · '+g.presence:'')):cell('',l.disc.file||'Sem jogo',PHASE[l.phase]||l.state));
- U.hidden=!l.unlock;U.textContent='';if(l.unlock)U.append(cell(l.unlock.badge,'Destravou: '+l.unlock.title,l.unlock.text,l.unlock.points+' pts'));
- $('#ra-link').textContent=l.playing?'Agente no console ativo · '+k.watched+' bytes vigiados · '+(k.frames?Math.round(100*k.whole/k.frames):0)+'% dos quadros avaliados'+(k.full?' · o jogo pede mais memória do que cabe: algumas conquistas ficam de fora':''):(g?'O console parou de responder (desligado, no menu ou reiniciado). '+(PHASE[l.phase]||''):PHASE[l.phase]||l.state)}
-const form=(id,url)=>$(id).onsubmit=async e=>{e.preventDefault();$('#sysinfo').textContent='Salvando...';
- try{const r=await post(url,new FormData(e.target));$('#sysinfo').textContent=r.ok?'Salvo. O Link está reiniciando.':(r.error||'Não foi possível salvar.')}catch(x){$('#sysinfo').textContent='O Link reiniciou.'}};
+ N.append(g?cell(g.icon,g.title,g.unlocked+T(' de ')+g.total+T(' conquistas · ')+g.points+T(' pontos')+(g.presence?' · '+g.presence:'')):cell('',l.disc.file||'Sem jogo',PHASE[l.phase]||l.state));
+ U.hidden=!l.unlock;U.textContent='';if(l.unlock)U.append(cell(l.unlock.badge,T('Destravou: ')+l.unlock.title,l.unlock.text,l.unlock.points+' pts'));
+ $('#ra-link').textContent=l.playing?T('Agente no console ativo · ')+k.watched+T(' bytes vigiados · ')+(k.frames?Math.round(100*k.whole/k.frames):0)+T('% dos quadros avaliados')+(k.full?T(' · o jogo pede mais memória do que cabe: algumas conquistas ficam de fora'):''):(g?T('O console parou de responder (desligado, no menu ou reiniciado). ')+(PHASE[l.phase]||''):PHASE[l.phase]||l.state)}
+const form=(id,url)=>$(id).onsubmit=async e=>{e.preventDefault();sys('Salvando...');
+ try{const r=await post(url,new FormData(e.target));sys(r.ok?'Salvo. O Link está reiniciando.':(r.error||'Não foi possível salvar.'))}catch(x){sys('O Link reiniciou.')}};
 form('#f-wifi','/api/wifi');form('#f-mqtt','/api/mqtt');
-api('/api/other').then(r=>{if(!r.ok)return;$('#other').hidden=false;$('#o-what').textContent='o que estava aqui antes do PS1 Link ('+r.slot+')';
- $('#swap').onclick=async()=>{if(!confirm('Reiniciar a placa no outro firmware (o que estava nela antes do PS1 Link)?'))return;
-  try{const x=await post('/api/other',{});$('#sysinfo').textContent=x.ok?'Reiniciando no outro firmware. Esta página deixa de responder.':(x.error||'Não foi possível trocar.')}catch(e){$('#sysinfo').textContent='A placa reiniciou.'}}}).catch(()=>{});
+api('/api/other').then(r=>{if(!r.ok)return;$('#other').hidden=false;$('#o-what').textContent=T('o que estava aqui antes do PS1 Link (')+r.slot+')';
+ $('#swap').onclick=async()=>{if(!confirm(T('Reiniciar a placa no outro firmware (o que estava nela antes do PS1 Link)?')))return;
+  try{const x=await post('/api/other',{});sys(x.ok?'Reiniciando no outro firmware. Esta página deixa de responder.':(x.error||'Não foi possível trocar.'))}catch(e){sys('A placa reiniciou.')}}}).catch(()=>{});
 
 // RetroAchievements: the account, a search over the PlayStation games and each game's set with what is unlocked
 let raMe=null,raGames=null,raJob=0;
-const raSay=t=>$('#ra-info').textContent=t;
+const raSay=t=>$('#ra-info').textContent=T(t);
 function raAccount(){const A=$('#ra-acct');A.textContent='';$('#ra-login').hidden=raMe.linked;
- const t=document.createElement('span');t.textContent=raMe.linked?raMe.user+' · '+raMe.softcore+' pontos (softcore) · '+raMe.hardcore+' (hardcore)':(raMe.error||'Nenhuma conta do RetroAchievements neste Link.');A.append(t);
- if(raMe.linked){const b=document.createElement('button');b.className='rowi';b.style.width='auto';b.textContent='Sair da conta';
-  b.onclick=async()=>{if(!confirm('Tirar a conta do RetroAchievements deste Link?'))return;await post('/api/ra/logout',{});raMe=null;raShow()};A.append(b)}}
+ const t=document.createElement('span');t.textContent=raMe.linked?raMe.user+' · '+raMe.softcore+T(' pontos (softcore) · ')+raMe.hardcore+' (hardcore)':T(raMe.error||'Nenhuma conta do RetroAchievements neste Link.');A.append(t);
+ if(raMe.linked){const b=document.createElement('button');b.className='rowi';b.style.width='auto';b.textContent=T('Sair da conta');
+  b.onclick=async()=>{if(!confirm(T('Tirar a conta do RetroAchievements deste Link?')))return;await post('/api/ra/logout',{});raMe=null;raShow()};A.append(b)}}
 async function raShow(id){const job=++raJob;$('#ra-list').hidden=!!id;$('#ra-game').hidden=!id;if(id)$('#ra-hist').hidden=true;
  if(!raMe){raSay('Falando com o RetroAchievements...');try{raMe=await api('/api/ra')}catch(e){return raSay('Sem resposta do Link.')}}
  if(job!==raJob)return;raAccount();
@@ -302,7 +312,7 @@ async function raShow(id){const job=++raJob;$('#ra-list').hidden=!!id;$('#ra-gam
 function raFilter(){if(!raGames)return;const q=$('#ra-q').value.trim().toLowerCase(),L=$('#ra-games');L.textContent='';
  const all=q.length<2?[]:raGames.filter(g=>g.k.includes(q)),hits=all.slice(0,40);
  for(const g of hits){const b=document.createElement('button');b.className='rowi';b.textContent=g.t;b.onclick=()=>go('conquistas/'+g.i);L.append(b)}
- raSay(q.length<2?raGames.length+' jogos de PlayStation têm conquistas. Digite pelo menos 2 letras do nome.':!all.length?'Nenhum jogo com esse nome.':all.length>40?'Mostrando 40 de '+all.length+' jogos. Digite mais para afinar.':all.length+' jogos encontrados.')}
+ raSay(q.length<2?raGames.length+T(' jogos de PlayStation têm conquistas. Digite pelo menos 2 letras do nome.'):!all.length?'Nenhum jogo com esse nome.':all.length>40?T('Mostrando 40 de ')+all.length+T(' jogos. Digite mais para afinar.'):all.length+T(' jogos encontrados.'))}
 $('#ra-q').oninput=raFilter;
 async function raGame(id,job){const L=$('#ra-achs');L.textContent='';$('#ra-title').textContent='';
  if(!/^\d{1,7}$/.test(id))return raSay('Jogo inválido.');raSay('Baixando as conquistas...');
@@ -313,10 +323,11 @@ async function raGame(id,job){const L=$('#ra-achs');L.textContent='';$('#ra-titl
   for(const a of A){const on=got.has(a.ID);if(on){n++;pts+=a.Points}tot+=a.Points;
    const r=document.createElement('div'),im=document.createElement('img'),tx=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small'),pt=document.createElement('b');
    r.className='rowi'+(on?'':' off');im.loading='lazy';im.alt='';im.src=on?a.BadgeURL:a.BadgeLockedURL;b.textContent=a.Title;sm.textContent=a.Description;tx.append(b,sm);pt.className='pts';pt.textContent=a.Points+' pts';r.append(im,tx,pt);L.append(r)}
-  raSay(A.length?n+' de '+A.length+' conquistas · '+pts+' de '+tot+' pontos. Para destravar jogando, abra o disco PS1 Link no PicoStation e troque para o jogo.':'Este jogo ainda não tem conquistas publicadas.')
+  raSay(A.length?n+T(' de ')+A.length+T(' conquistas · ')+pts+T(' de ')+tot+T(' pontos. Para destravar jogando, abra o jogo preparado no PicoStation.'):'Este jogo ainda não tem conquistas publicadas.')
  }catch(e){raSay('O RetroAchievements não respondeu.')}}
 $('#ra-login').onsubmit=async e=>{e.preventDefault();raSay('Entrando...');
  try{const r=await post('/api/ra/login',new FormData(e.target));$('#ra-pass').value='';if(!r.ok)return raSay(r.error||'Não foi possível entrar.');raMe=null;raShow()}catch(x){raSay('Sem resposta do Link.')}};
+$('#lang').value=LANG;$('#lang').onchange=async e=>{const v=e.target.value;try{localStorage.setItem('lang',v)}catch(x){}try{await post('/api/lang',{lang:v})}catch(x){}location.reload()};
 route();tick();setInterval(tick,3000);
 </script>
 </body>

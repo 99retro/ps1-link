@@ -28,7 +28,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/":
             return self.send(open(os.path.join(ROOT, "index.html"), "rb").read(), "text/html; charset=utf-8")
         if path == "/api/status":
-            return self.send({"link": "dev", "console": "on", "uptime": 321, "mqtt": "conectado",
+            return self.send({"link": "dev", "lang": STATE.get("lang", ""), "console": "on", "uptime": 321, "mqtt": "conectado",
                               "card": {"present": True, "version": "1.5.2", "variant": "SD2PSX", "mode": "PS1", "link": True}, "reset": "ligado", "heap": 180, "heap_min": 99,
                               "selected": STATE["selected"], "wifi": {"ssid": "Casa", "ip": "192.168.1.50", "rssi": -52}})
         if path == "/api/live":
@@ -69,6 +69,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         form = urllib.parse.parse_qs(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode())
+        if self.path == "/api/lang":
+            STATE["lang"] = form.get("lang", [""])[0]
+            return self.send({"ok": True})
         if self.path == "/api/card":
             STATE["selected"] = {"name": form["name"][0], "channel": int(form["channel"][0])}
         self.send({"ok": True})

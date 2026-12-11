@@ -23,7 +23,7 @@
 #include "ra.h"
 #include "ui.h"
 
-static const char *FW_VERSION = "0.10.6";
+static const char *FW_VERSION = "0.11.0";
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);   // the web requests to RetroAchievements do a TLS handshake on the loop task
 static const uint32_t POLL_MS = 8000;
@@ -440,7 +440,7 @@ static void api_status() {
     String body = state_json();
     body.remove(body.length() - 1);
     bool sta = WiFi.status() == WL_CONNECTED;
-    body += String(",\"link\":\"") + FW_VERSION + "\",\"id\":\"" + device_id + "\",\"uptime\":" + (millis() / 1000) + ",\"reset\":\"" + reset_reason() + "\",\"heap\":" + (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024) +
+    body += String(",\"lang\":\"") + live_lang() + "\",\"link\":\"" + FW_VERSION + "\",\"id\":\"" + device_id + "\",\"uptime\":" + (millis() / 1000) + ",\"reset\":\"" + reset_reason() + "\",\"heap\":" + (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024) +
             ",\"heap_min\":" + (heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024) + ",\"psram\":" + (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024) + ",\"mqtt\":\"" +
             (!mqtt ? "desligado" : mqtt_up ? "conectado" : "sem conexão") + "\",\"wifi\":{\"ssid\":" + json(sta ? WiFi.SSID() : String("")) +
             ",\"ip\":" + json(sta ? WiFi.localIP().toString() : WiFi.softAPIP().toString()) + ",\"rssi\":" + (sta ? WiFi.RSSI() : 0) + "}}";
