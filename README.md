@@ -142,6 +142,7 @@ PS1 Link is experimental and young.
 | `patcher/` | the tool that puts the installer into disc images, and takes it out |
 | [`card/`](card/README.md) | the relay, as a patch on sd2psXtd, and its build |
 | `docs/` | the project page, with what its installers hand out; the logo is in `docs/brand/` |
+| `tools/pixel_art.py` | draws the pixel art of the page and of the Link's interface: the console, the icons, the frames, the logo |
 | `tools/` | `release.sh` fills `docs/` from the sources; `check_lang.py` and `check_ui_lang.py` check the translations of the page (`docs/lang/`) and of the Link (`firmware/web/lang/`) |
 
 Everything the page hands out is built from here: `tools/release.sh` (PlatformIO and Docker).

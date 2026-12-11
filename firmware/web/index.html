@@ -3,137 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a0a3c">
+<meta name="theme-color" content="#232a7a">
 <title>PS1 Link</title>
 <style>
-:root{--line:#9a9aff;--deep:#101050;--pink:#ff6ad5}
+/* Pixel art, in the PlayStation's own colours, the same kit as the project's page (docs/index.html):
+   the grey plastic of the console for what is held or pressed, the black of a TV for what the
+   system says, the pad's four colours. The frames and icons are drawn by tools/pixel_art.py
+   (the block between the sprites marks is its output); the two fonts are put in by
+   scripts/ui_page.py. One art pixel is --u. */
+/*<sprites>*/:root{--px-card:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAT0lEQVR42mNggAJxcfn/pGAGdAASXLlyB1EYpwENDf1EYbwGhIWl4MUEDRh1AcSAjx+/wnH+iv9wTLQByJoGxoBhEAv/L9nhpPEaQE52BgDvRKLpfXmfaAAAAABJRU5ErkJggg==);--px-trophy:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYUlEQVR42mNgQALi4vL/icEM6AAm8f+SHVEYxSCYRrgBXw7g1PhhgcJ/ZPWDxACMMCDCAKwBiewafJoZCAFshhCtGZshJGtGN4QszRQbQLYXyMoH6AaAbMSFiTKAIheQAwCkkD7JckIF/wAAAABJRU5ErkJggg==);--px-system:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAX0lEQVR42mNgGPpAXFz+PyUYbMDHj1/JwnADjh27gIEbGvqxYmQ1OA0AKbxz5wlWjGwIdQ0IC0v5H/S/iigvgNTidQGxGG4AxdG4cuUOMNbSMkHBhMQxDCAVU8cLAw4AbmivmZfbJ5sAAAAASUVORK5CYII=);--px-phone:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAV0lEQVR42mNgQALi4vL/icEMuABIMiwsBS8maICAhAFeTJQB+Sv+Y8X0M4BiL6xcuQMrHjgXkGwAxS74f8kOjskygCIXUJyUkRUfO3YBjMk2gCwXkJqdAfmhGPktju5VAAAAAElFTkSuQmCC);--px-cap:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAQElEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RCsmonBcM2kakQxYFQzPTVTFM8Ua6YobZObqwANjRsv1+iLJAAAAABJRU5ErkJggg==);--px-sky:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAADwCAYAAAAn8sVxAAAA8ElEQVR42sWPQQoCMRRD5wIDs1ARxI3u5hAewkN4iLm80sKHQEnafj/tIpvw8iDLcz++mMVR3B+fxomR3MGJCIeTwIPakUrtGExY6o5cSAcnIhydBB7TjmIyu7je3o0TI7mDExEOJ4EHtSOV2jGYsNQduZAOTkQ4Ogk8ph3FZHZxOr8aJ0ZyByciHE4CD2pHKrVjMGGpO3IhHZyIcHQSeEw7isnsYtv2xomR3MGJCIeTwIPakUrtGExY6o5cSAcnIhydBB7TjmIyu1jXS+PESO7gRITDSeBB7UildgwmLHVHLqSDExGOTgKPaUcx+aP4Adnvfpp/ZqrJAAAAAElFTkSuQmCC);--px-tri:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAW0lEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RCsmpGx/rVFOF2AVyM+zXADCNmK13aqa0bXgM0A6mvG5Ux0cZyacWGSowtvPFOsmaK0TW6uAgAzjC++LpbstQAAAABJRU5ErkJggg==);--px-cir:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAU0lEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RCsmkH4f1Q8BkZ3AU6N2JyM1QBkzbg0YpMf1UxOaFMUz9g0E8JYkyhZaZvcXAUAcBQ2vwaNyWwAAAAASUVORK5CYII=);--px-crs:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAZUlEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RAMzfkr/uO1GSYP14zuVFwGoIuDDcDmT3SF2AzEqRlZAy6X4NVMKAxoYzPZfiYptCmKZ2xxTQhjTaJkpW1ycxUAIBI08/2fKrYAAAAASUVORK5CYII=);--px-sqr:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAATklEQVR42mNgQAOsrFz/cWEGXACmQFfXAifGagiyJi+vCJwY2RAMzf+rbhLEKJqRbYVJ4sLI8mADRjXTUzNF8Ywe18RgrEmUrLRNbq4CAEmJUy+sFF7wAAAAAElFTkSuQmCC);--px-logo:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA/UlEQVR42mNggAJxcfn/9MQMyAAmeOzYBbpgFEcgW/7x41e6YBRHIFtOrxBYuXIHGFPVAf+rbmLFdHEALotwyVHVAcgW5K/4j4JxOYImUYBsITYxZEdQ3QHIFulfWwTG+BxGkxCAWY6Nje4IohxAasmGki6i4rE6hGQHwBQSwsgOAFkOwxSVAyDxhoZ+ojC+EKDYAWFhKXgxNgdQpSSkJASo6oDREBjwEABZglyXI5f1dHMAeiWDzwGwohhWAGErF4aeA0hJA1R3wJDLBegNEmzNM5Id8P+SHU6apg4gpzqmmgOGXLN8aDsA5ghiW0CUYpz9Q3o5AG8Pmd7dcwCV+kLRzhiLIQAAAABJRU5ErkJggg==);--px-console:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABKCAYAAABjAdCAAAADk0lEQVR42u2dsW4UMRCG06WhSAMpr48ikQJRpKAhVRokigiloaGHOlXegD5lKvIGPEFqRIGElJIXSEG9aE4ycizv7dieWY/tf6Rfq1vd2l5/N7bH9u7t7cFgMBgMBtva4eFmguyKBfDx8W9zur7+Wizr95gE8P7+R1OSAGj5/u7uvvcNkAO45fJ3DZDjXQ8Pf5r2wq4AxuBIySrQ5gFygdGNpooLFAALwHFh5VYOB2pNkM0BnANXCisHqgWQzQCMgVsLWirMNUE2AXAOnLXRYAzk8ABj8KzHZWtCNA2wNXg1IJoF6MOz2GSmNqlaEE0CbNXzaniiGMCLi0//Je19mqNHiXiRC9EkQAfNn5koAakFjzvDogFTE2IRQIJECYRNHn2m8zkQNQAuQdsFEwArA8yFp1UGkwAdRCd3DgCNA/T7QL/vsNQHAuDKo1AAbDwOxCAGABFGWJqJQSCPqTRMpWEyG5PZT0RpvZ+utkcsJxkC6M+L7gopKK3NzekiwNEXdDn1KQIwnMwOt91JxoYjbKlIqU+RmZilPZlSEEfY1JRan8Vzodwd0BIQe99WmFOfKqsRscxyJ7dH2tibU58qqxFhm12yOjHS1vqc+hTpA8Mb9zPRhNfjwy2p9Sk2Co1lXLq0NOrjZSn1qRIHSm5wGvkBT059Dv+EbusCQACEmgGYMxSH9MUGCDX+oh/JuCqm3MJrl8u6qjah/hA5Jw+6xk9Ds3wSqtqEagE8Onq1FeWR+hYlusZdrwXQpV+qYQB+/jaxBIBGAPpNqAPov8xtCSCaUCNhRK4HIoyoADD268ztAzV+6dKep+mJ1QCGfUTpIEayr5Hs+7T7wqoAz87ebUHQMTcOdNeTpAH65Ss9SpbPFMAlnZ9/mI6PX7O+qwFQUt0B5MgBXLOJ6rIJlXh9cfgiBI4cwJRr1ixfjiTrsgrAFDmAtfK3LvOrEQ5gT6sH09XvJ1JfjXC2v/9sWvvoANbKX/pIwMLzdC4nvSxb+6YdwN7g+bNKu+CqQFzTfA9s7Z9o5vJ30GKfnTd2Y1oANzeXqpoD6MN6+et2Is2BBUAmwIODF4ty351+vmEdlwYXPriuIUoBjMVjPsCTk9NZ+QBLPTAEtuscAAYAw9mWEGAszooBXPJSjgdu+7vLjxOp67++I4AS0gBIz/oD4IKR90nIogfCKjWhpX0grPFBDKyDMAJWCPD5l7eqAkBlgCaeWVCyf+tUwz3stCEaAAAAAElFTkSuQmCC);--px-plastic:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMUlEQVR42mNgAAJxcfn/uDADTMHHj19xYrBCmKJjxy5g4IaG/sGvCCSADaMEA75wAgBkjcYs9zCwDgAAAABJRU5ErkJggg==);--px-key:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMUlEQVR42mNgAAJxcfn/uDADTMHHj19xYrBCmKI7d55g4IaG/gFVBBLAholXREw4AQCP3ccr/L138wAAAABJRU5ErkJggg==);--px-key-down:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMUlEQVR42mNgAAJxcfn/uDADTEFYWApODFYIU7Ry5Q4MfOfOk8GvCCSADaMEA75wAgB51rKeMPWQVwAAAABJRU5ErkJggg==);--px-screen:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAALklEQVR42mNgAAJxcfn/uDADTAGQwonB8jBFPDwiGNjExGvwKwIJYMMowYAvnAC5xGES2c9AzQAAAABJRU5ErkJggg==);--px-field:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAALUlEQVR42mNgAAJxcfn/uDADTEFDQz9ODFYIU/Tx41cMDAKDXhEugBIM+MIJAM8x0UFUz9FFAAAAAElFTkSuQmCC);--px-dark:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMElEQVR42mNgAAJxcfn/uDADTEFERA5ODFYIU2RsbI+BZWTUBlQRSAAbJl4RMeEEACD3dlClRCqYAAAAAElFTkSuQmCC);}/*</sprites>*/
+@font-face{font-family:"Jersey 15";src:url(jersey15.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"VT323";src:url(vt323.woff2) format("woff2");font-display:swap}
+:root{--ink:#17171f;--soft:#45455a;--shelf:#0d0d16;--paper:#f4f4f8;--g0:#f1f1f5;--g1:#dcdce4;--g2:#c6c6d0;--g3:#a9a9b8;--g4:#80808f;--g5:#565664;
+ --tri:#2fd6a2;--cir:#ff5a5f;--crs:#6fa8ff;--sqr:#ff7ad9;--gold:#ffd23e;--link:#1a3aa8;--u:3px;
+ --px:"Jersey 15","Arial Narrow",system-ui,sans-serif;--tx:"VT323",ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:#020214;color:#fff;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
-/* the console's boot menu: navy glow with glossy spheres */
-.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(115% 90% at 56% 50%,#7676f4 0%,#4c4cd0 13%,#2a2a98 32%,#14145e 54%,#08082c 76%,#020212 100%)}
-.bg:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,20,.10) 0 1px,transparent 1px 3px);pointer-events:none}
-.orb{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 30%,#b4b4ff 0%,#7474f2 20%,#3c3cc4 48%,#1c1c82 74%,#0c0c50 100%);box-shadow:inset -.8vmax -1.1vmax 2.4vmax rgba(0,0,40,.6),0 0 3vmax rgba(70,70,220,.25)}
-.o1{left:17%;top:3%;width:13vmax;opacity:.75}
-.o2{left:28%;top:13%;width:11vmax}
-.o3{left:37%;top:64%;width:17vmax}
-main{position:relative;z-index:1;min-height:100vh;padding:5vh 5vw 4vh}
-.view{min-height:91vh}
+html{background:var(--shelf);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--paper);font:400 21px/1.25 var(--tx);font-synthesis:none;font-variant-ligatures:none;overflow-x:hidden;-webkit-tap-highlight-color:transparent;
+ background:var(--px-sky) 0 0/12px 720px repeat-x var(--shelf);image-rendering:pixelated}
 [hidden]{display:none!important}
-/* embossed silver lettering */
-.chrome{display:inline-block;text-transform:uppercase;letter-spacing:.03em;background:linear-gradient(180deg,#fff 0%,#f2f2fa 30%,#a6a6c0 52%,#e2e2f0 70%,#b6b6d0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(.07em .07em 0 rgba(16,16,50,.95)) drop-shadow(-.03em -.03em 0 rgba(255,255,255,.3))}
-/* boxed title, like MAIN MENU on the console */
-.tag{display:inline-block;padding:.34em 1.1em;background:linear-gradient(#3838ac,#22227a);border:2px solid var(--line);box-shadow:0 0 0 2px #14145c,3px 3px 0 2px rgba(0,0,30,.5);color:#fff;font-size:clamp(15px,2.3vw,26px);letter-spacing:.07em;text-shadow:2px 2px 0 var(--deep);text-transform:uppercase;white-space:nowrap}
-/* paint-splash buttons */
-.item{position:relative;display:flex;align-items:center;justify-content:center;width:min(80vw,440px);height:clamp(62px,10.5vw,98px);margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
-.item canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.item .chrome{position:relative;font-size:clamp(22px,4.3vw,40px);white-space:nowrap}
-.item.sm{width:min(44vw,230px);height:clamp(44px,6.4vw,62px)}
-.item.sm .chrome{font-size:clamp(15px,2.5vw,24px)}
-.item:after{content:"";position:absolute;right:12%;bottom:-2%;width:1.9em;height:1.5em;font-size:clamp(14px,2.2vw,20px);background:linear-gradient(135deg,#ff9be6 0%,#ff4ccd 35%,#b3169a 70%,#6a0a66 100%);clip-path:polygon(0 0,100% 42%,56% 58%,40% 100%);filter:drop-shadow(2px 2px 0 #2a002a);opacity:0;transform:translate(8px,8px);transition:opacity .12s,transform .12s;z-index:2}
-.item:hover:after,.item:focus-visible:after,.item.on:after{opacity:1;transform:none}
-.item:focus{outline:0}
-.item:active{transform:translate(1px,2px)}
-.item[disabled]{opacity:.45;cursor:default}
-.item.lbl{cursor:default}.item.lbl:after{display:none}
+:focus-visible{outline:var(--u) solid var(--sqr);outline-offset:var(--u)}
+main{max-width:1000px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 30px}
+.view{display:flex;flex-direction:column;gap:18px}
+
+/* a key: the console's buttons, with the pad's symbols or an icon on them */
+.key{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:3px 12px;
+ border:calc(4*var(--u)) solid transparent;border-image:var(--px-key) 4 fill/calc(4*var(--u));background:none;color:var(--ink);
+ font:400 24px/1.15 var(--px);letter-spacing:.02em;text-shadow:0 2px 0 var(--g0);white-space:nowrap;cursor:pointer;filter:drop-shadow(var(--u) var(--u) 0 rgba(0,0,0,.5))}
+.key:hover{transform:translateY(calc(-1*var(--u)))}
+.key:active{transform:translate(var(--u),var(--u));border-image-source:var(--px-key-down);filter:none;text-shadow:none}
+.key[disabled]{opacity:.5;cursor:default;transform:none}
+.key i{flex:none;width:30px;height:30px;margin:-2px 0;background:var(--px-crs) 0 0/30px 30px}
+.key i.t{background-image:var(--px-tri)}.key i.o{background-image:var(--px-cir)}.key i.s{background-image:var(--px-sqr)}
+.key.big{justify-content:flex-start;gap:16px;width:100%;padding:8px 14px;font-size:clamp(30px,5vw,40px)}
+.key.big i{width:48px;height:48px;background:var(--px-card) 0 0/48px 48px}
+.key.big i.trophy{background-image:var(--px-trophy)}.key.big i.system{background-image:var(--px-system)}
+
+/* the name of the screen: a black plate with the pad's four colours */
+.tag{display:inline-flex;align-items:center;gap:12px;padding:8px 14px;background:var(--ink);border:var(--u) solid #000;box-shadow:var(--u) var(--u) 0 rgba(0,0,0,.5);color:var(--paper);font:400 clamp(22px,3.4vw,28px)/1 var(--px);letter-spacing:.03em;white-space:nowrap}
+.tag:before,.panel>h2:before{content:"";flex:none;width:18px;height:18px;background:linear-gradient(var(--tri),var(--tri)) 0 0/9px 9px no-repeat,linear-gradient(var(--cir),var(--cir)) 9px 0/9px 9px no-repeat,
+ linear-gradient(var(--crs),var(--crs)) 0 9px/9px 9px no-repeat,linear-gradient(var(--sqr),var(--sqr)) 9px 9px/9px 9px no-repeat}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font:400 clamp(32px,6vw,44px)/1 var(--px);text-shadow:var(--u) var(--u) 0 #000}
+.brand:before{content:"";width:64px;height:64px;background:var(--px-logo) 0 0/64px 64px}
+
+/* what the system says: a line of the TV */
+.bar{padding:4px 10px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-screen) 4 fill/calc(4*var(--u));color:var(--g0);min-height:2.4em;text-align:center}
+
 /* main menu */
-#v-main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:2vh 4vw}
-#v-main .tag{grid-column:2;justify-self:end;align-self:start}
-.menu{grid-column:1;display:flex;flex-direction:column;gap:4.5vh;justify-content:center;align-items:flex-start;padding-left:3vw}
-.side{grid-column:2;grid-row:2;align-self:center;justify-self:center;text-align:left}
-.side .big{font-size:clamp(34px,6.4vw,76px);font-family:"Helvetica Neue",Arial,sans-serif;font-weight:500;letter-spacing:0;text-transform:none;line-height:1.05}
-.side .chrome{display:block}
-.side p{margin:.6em 0 0;font-size:clamp(13px,1.7vw,19px)}
-/* memory card screen */
-/* inner screens: the way back on the left, the screen's name on the right */
-.top{display:flex;justify-content:space-between;align-items:center;gap:3vw;margin-bottom:3vh}
-.mc{display:grid;grid-template-columns:1fr auto 1fr;gap:2.5vh 3vw;align-items:start;margin-bottom:3vh}
-.mc .hd{display:flex;justify-content:center}
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,2vw,22px);justify-self:center;width:min(100%,300px)}
-.slot{position:relative;aspect-ratio:1;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
-.slot:before{content:"";position:absolute;left:-9%;top:-9%;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c0c0ff,#5c5ce0 55%,#1c1c80)}
-.slot i{position:absolute;inset:14%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;border-radius:12%;line-height:1.05}
-.slot.full i{background:linear-gradient(160deg,#6a6ae0,#2c2c94 70%);border:2px solid var(--line);box-shadow:2px 2px 0 rgba(0,0,30,.6)}
-.slot.ghost i{border:2px dashed rgba(154,154,255,.35)}
-.slot small{font-size:clamp(7px,1vw,10px);letter-spacing:.04em;color:#cfd0ff}
-.slot b{font-size:clamp(13px,2vw,22px);color:#fff;text-shadow:1px 1px 0 var(--deep)}
-.slot b.long{font-size:clamp(9px,1.25vw,13px);letter-spacing:0}
-.slot.sel i{outline:3px solid var(--pink);outline-offset:2px;box-shadow:0 0 14px rgba(255,106,213,.8)}
-.slot.live:after{content:"";position:absolute;right:6%;top:6%;width:18%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8ffd0,#38e038 55%,#0c7a0c);box-shadow:0 0 8px #38e038}
-.acts{display:flex;flex-direction:column;gap:2.2vh;align-items:center}
-.bar{position:relative;margin:0 2vw;padding:.9em 2.2em;min-height:3.2em;border-radius:1.6em;background:rgba(44,44,160,.55);border:2px solid #7a7af0;box-shadow:inset 0 0 18px rgba(0,0,60,.6);font:700 clamp(13px,1.7vw,17px)/1.35 Arial,Helvetica,sans-serif;color:#eef;text-align:center}
-.bar:before,.bar:after{content:"";position:absolute;top:50%;width:1.1em;aspect-ratio:1;margin-top:-.55em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c0c0ff,#5c5ce0 55%,#1c1c80)}
-.bar:before{left:.5em}.bar:after{right:.5em}
-/* system screen */
-.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2.4vh 2.4vw}
-.panel{padding:1.1em 1.3em 1.3em;border-radius:14px;background:rgba(36,36,140,.6);border:2px solid #7a7af0;box-shadow:inset 0 0 22px rgba(0,0,60,.6),3px 3px 0 rgba(0,0,30,.4)}
-.panel h2{margin:0 0 .7em;font-size:clamp(15px,2vw,20px)}
-.panel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.35em 1em;font:700 15px/1.3 Arial,Helvetica,sans-serif}
-.panel dt{color:#b9baff}.panel dd{margin:0;color:#fff;text-align:right;overflow-wrap:anywhere}
-.panel label{display:block;margin:.55em 0 .2em;font:700 13px Arial,Helvetica,sans-serif;color:#b9baff}
-.panel input,.panel select{width:100%;padding:.6em .7em;border-radius:6px;border:2px solid #7a7af0;background:#0b0b40;color:#fff;font:700 16px Arial,Helvetica,sans-serif}
-.panel input:focus{outline:2px solid var(--pink)}
-.panel .row{display:flex;justify-content:flex-end;margin-top:1em}
-/* achievements screen */
-.q{width:100%;margin:2.4vh 0 0;padding:.75em .9em;border-radius:8px;border:2px solid #7a7af0;background:#0b0b40;color:#fff;font:700 17px Arial,Helvetica,sans-serif}
-.q:focus{outline:2px solid var(--pink)}
-.rows{display:grid;gap:.6em;margin:2.4vh 0}
-.rowi{display:flex;gap:.9em;align-items:center;width:100%;padding:.6em .9em;border-radius:10px;background:rgba(36,36,140,.62);border:2px solid #7a7af0;box-shadow:2px 2px 0 rgba(0,0,30,.4);color:#fff;font:700 15px/1.3 Arial,Helvetica,sans-serif;text-align:left}
-button.rowi{cursor:pointer}button.rowi:hover,button.rowi:focus-visible{outline:2px solid var(--pink);background:rgba(60,60,190,.7)}
-.rowi img{flex:none;width:48px;height:48px;border:2px solid var(--line);background:#0b0b40}
+#v-main .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 5vw;align-items:center;margin-top:3vh}
+.menu{display:flex;flex-direction:column;gap:18px}
+.side{display:flex;flex-direction:column;align-items:center;gap:14px}
+.side .art{width:min(100%,336px);aspect-ratio:112/74;background:var(--px-console) 0 0/100% 100%}
+.side .bar{width:100%}
+.side p{margin:0}
+
+/* a slab of the console's plastic */
+.panel{padding:10px 14px 14px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-plastic) 4 fill/calc(4*var(--u));color:var(--ink);filter:drop-shadow(calc(2*var(--u)) calc(2*var(--u)) 0 rgba(0,0,0,.5))}
+.panel>h2{display:flex;align-items:center;gap:12px;margin:-10px -14px 14px;padding:9px 14px;background:var(--ink);color:var(--paper);font:400 26px/1.1 var(--px)}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start}
+.panel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px}
+.panel dt{color:var(--soft)}.panel dd{margin:0;text-align:right;overflow-wrap:break-word;min-width:0}
+.panel label{display:block;margin:10px 0 2px;color:var(--soft)}
+.panel input,.panel select,.q{width:100%;padding:2px 6px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-field) 4 fill/calc(4*var(--u));border-radius:0;background:none;color:var(--ink);font:400 22px/1.2 var(--tx)}
+.panel input:focus,.panel select:focus,.q:focus{outline:var(--u) solid var(--sqr);outline-offset:0}
+.q::placeholder{color:var(--g4)}
+.panel .row{display:flex;justify-content:flex-end;margin-top:14px}
+.acct{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.rows+.acct{margin-top:10px}
+
+/* memory card screen: fifteen places a side, as on the console */
+.mc{display:grid;grid-template-columns:1fr auto 1fr;gap:14px 3vw;align-items:start}
+.mc h2{margin:0;justify-self:center;font:400 28px/1 var(--px);letter-spacing:.03em}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;justify-self:center;width:min(100%,312px)}
+.slot{position:relative;aspect-ratio:1;margin:0;padding:0;border:calc(4*var(--u)) solid transparent;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.slot.full{border-image:var(--px-key) 4 fill/calc(4*var(--u))}
+.slot.ghost{border-image:var(--px-screen) 4 fill/calc(4*var(--u));color:var(--g4)}
+.slot i{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;line-height:1}
+.slot small{font:400 clamp(13px,2vw,17px)/1 var(--tx);color:var(--soft)}
+.slot b{font:400 clamp(24px,4vw,34px)/1 var(--px)}
+.slot b.long{font-size:clamp(14px,2.2vw,19px)}
+.slot.sel{outline:var(--u) solid var(--sqr);outline-offset:0}
+.slot.sel:before{content:"";position:absolute;left:-9px;top:-9px;width:15px;height:15px;background:var(--sqr);clip-path:polygon(0 0,100% 0,100% 20%,20% 20%,20% 100%,0 100%)}
+.slot.live:after{content:"";position:absolute;z-index:1;right:-3px;top:-3px;width:9px;height:9px;background:#52ff7a;box-shadow:0 0 0 var(--u) var(--ink)}
+.acts{display:flex;flex-direction:column;gap:12px;align-items:stretch;align-self:center}
+.acts .key{font-size:22px}
+
+/* rows: games, achievements, sessions, saves */
+.rows{display:grid;gap:10px}
+.rowi{display:flex;gap:12px;align-items:center;width:100%;margin:0;padding:3px 8px;border:calc(4*var(--u)) solid transparent;border-image:var(--px-key) 4 fill/calc(4*var(--u));border-radius:0;background:none;color:var(--ink);font:400 21px/1.2 var(--tx);text-align:left}
+button.rowi{cursor:pointer;font:400 23px/1.2 var(--px)}
+button.rowi:hover,button.rowi:focus-visible{transform:translateY(calc(-1*var(--u)))}
+button.rowi:active{transform:translate(var(--u),var(--u));border-image-source:var(--px-key-down)}
+.rowi img,.rowi canvas{flex:none;width:48px;height:48px;border:var(--u) solid var(--ink);background:var(--shelf)}
+.rowi img{image-rendering:auto}
 .rowi span{min-width:0}
-.rowi small{display:block;color:#c5c6ff;font-weight:700}
-.rowi .pts{margin-left:auto;white-space:nowrap;color:#ffe45c}
-.rowi.off{opacity:.6}.rowi.off .pts{color:#b9baff}
-#ra-title{margin:2.4vh 0 0;font-size:clamp(18px,2.8vw,30px)}
-.svb{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.9em}.svb .rowi,.rowi .rowi{width:auto;cursor:pointer}.rowi canvas{flex:none;width:48px;height:48px;image-rendering:pixelated;border:2px solid var(--line);background:#0b0b40}.rowi .do{margin-left:auto;display:flex;gap:.5em;flex:none}
-.acct{display:flex;flex-wrap:wrap;gap:.6em 1.4em;align-items:center;justify-content:space-between;font:700 15px/1.3 Arial,Helvetica,sans-serif}
+.rowi span>b{display:block;font:400 23px/1.15 var(--px)}
+.rowi small{display:block;color:var(--soft);font:400 19px/1.15 var(--tx)}
+.rowi .pts{margin-left:auto;white-space:nowrap;font:400 23px/1 var(--px);color:#8a5200}
+.rowi.off{opacity:.62}.rowi.off .pts{color:var(--soft)}
+#ra-title{margin:6px 0 0;font:400 clamp(28px,4.4vw,38px)/1 var(--px);text-shadow:var(--u) var(--u) 0 #000}
+#ra-list,#ra-game{display:flex;flex-direction:column;gap:14px}
+.svb{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.svb .rowi,.rowi .rowi{width:auto;white-space:nowrap}
+.rowi .do{margin-left:auto;display:flex;gap:8px;flex:none}
 @media (max-width:720px){
- main{padding:3vh 5vw}
- #v-main{grid-template-columns:1fr;grid-template-rows:auto auto auto;align-content:start}
- #v-main .tag{grid-column:1}
- .menu{grid-column:1;align-items:center;padding:0;gap:4vh;margin:5vh 0}
- .side{grid-column:1;grid-row:3;text-align:center}
+ #v-main .cols{grid-template-columns:1fr;margin-top:0}
  .mc{grid-template-columns:1fr 1fr}
  .mc .gap{display:none}
- .mc .hd{grid-row:1}
+ .mc h2{grid-row:1}
  #cards,#chans{grid-row:2}
- .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:1.4vh 3vw;grid-row:3}
- .top{flex-wrap:wrap}
- .o1{left:4%;width:22vmax}.o2{left:30%;top:16%;width:16vmax}.o3{left:30%;top:70%;width:26vmax}
+ .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;justify-content:center;grid-row:3}
+ .rowi{flex-wrap:wrap}.rowi .do{margin-left:0;flex-basis:100%}
+ .key.big{font-size:32px}
 }
+@media(prefers-reduced-motion:reduce){.key:hover,button.rowi:hover{transform:none}}
 </style>
 </head>
 <body>
-<div class="bg"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
 <main>
  <section id="v-main" class="view">
-  <div class="tag">Main Menu</div>
-  <nav class="menu">
-   <button class="item" data-go="memory-card" data-pal="0"><canvas></canvas><span class="chrome">Memory Card</span></button>
-   <button class="item" data-go="conquistas" data-pal="3"><canvas></canvas><span class="chrome">Conquistas</span></button>
-   <button class="item" data-go="sistema" data-pal="1"><canvas></canvas><span class="chrome">Sistema</span></button>
-  </nav>
-  <div class="side">
-   <div class="chrome big">PS1 Link</div>
-   <p class="chrome" id="m-console">...</p>
-   <p class="chrome" id="m-card"></p>
+  <header class="top"><div class="brand">PS1 Link</div><div class="tag">Main Menu</div></header>
+  <div class="cols">
+   <nav class="menu">
+    <button class="key big" data-go="memory-card"><i></i><span class="tx">Memory Card</span></button>
+    <button class="key big" data-go="conquistas"><i class="trophy"></i><span class="tx">Conquistas</span></button>
+    <button class="key big" data-go="sistema"><i class="system"></i><span class="tx">Sistema</span></button>
+   </nav>
+   <div class="side"><div class="art"></div><div class="bar"><p id="m-console">...</p><p id="m-card"></p></div></div>
   </div>
  </section>
 
  <section id="v-cards" class="view" hidden>
-  <header class="top"><button class="item sm" data-back data-pal="4"><canvas></canvas><span class="chrome">&#9664; Voltar</span></button><div class="tag">Memory Card</div></header>
+  <header class="top"><button class="key" data-back><i class="t"></i><span class="tx">Voltar</span></button><div class="tag">Memory Card</div></header>
   <div class="mc">
-   <div class="hd"><div class="item sm lbl" data-pal="2"><canvas></canvas><span class="chrome">Cartões</span></div></div>
+   <h2>Cartões</h2>
    <div class="gap"></div>
-   <div class="hd"><div class="item sm lbl" data-pal="3"><canvas></canvas><span class="chrome">Canais</span></div></div>
+   <h2>Canais</h2>
    <div class="slots" id="cards"></div>
    <div class="acts">
-    <button class="item sm" id="use" data-pal="5"><canvas></canvas><span class="chrome">Usar</span></button>
-    <button class="item sm" data-step="up" data-pal="6"><canvas></canvas><span class="chrome">Próximo</span></button>
-    <button class="item sm" data-step="down" data-pal="7"><canvas></canvas><span class="chrome">Anterior</span></button>
-    <button class="item sm" id="reread" data-pal="0"><canvas></canvas><span class="chrome">Atualizar</span></button>
-    <button class="item sm" id="saves" data-pal="2"><canvas></canvas><span class="chrome">Saves</span></button>
+    <button class="key" id="use"><i></i><span class="tx">Usar</span></button>
+    <button class="key" data-step="up"><span class="tx">Próximo</span></button>
+    <button class="key" data-step="down"><span class="tx">Anterior</span></button>
+    <button class="key" id="reread"><i class="o"></i><span class="tx">Atualizar</span></button>
+    <button class="key" id="saves"><i class="s"></i><span class="tx">Saves</span></button>
    </div>
    <div class="slots" id="chans"></div>
   </div>
@@ -141,7 +154,7 @@ button.rowi{cursor:pointer}button.rowi:hover,button.rowi:focus-visible{outline:2
  </section>
 
  <section id="v-saves" class="view" hidden>
-  <header class="top"><button class="item sm" data-back data-pal="4"><canvas></canvas><span class="chrome">&#9664; Voltar</span></button><div class="tag">Saves</div></header>
+  <header class="top"><button class="key" data-back><i class="t"></i><span class="tx">Voltar</span></button><div class="tag">Saves</div></header>
   <div class="panel"><div class="acct"><span id="sv-name"></span><span id="sv-free"></span></div>
    <div class="svb"><button class="rowi tr" id="sv-dl">Baixar cartão</button><button class="rowi tr" id="sv-up">Enviar cartão</button><button class="rowi tr" id="sv-add">Enviar save</button><button class="rowi tr" id="sv-rm">Apagar cartão</button></div></div>
   <div class="rows" id="sv-list"></div>
@@ -150,38 +163,38 @@ button.rowi{cursor:pointer}button.rowi:hover,button.rowi:focus-visible{outline:2
  </section>
 
  <section id="v-ra" class="view" hidden>
-  <header class="top"><button class="item sm" data-back data-pal="4"><canvas></canvas><span class="chrome">&#9664; Voltar</span></button><div class="tag">Conquistas</div></header>
+  <header class="top"><button class="key" data-back><i class="t"></i><span class="tx">Voltar</span></button><div class="tag">Conquistas</div></header>
   <div class="panel"><div class="acct" id="ra-acct">RetroAchievements</div>
    <form id="ra-login" hidden>
     <label for="ra-user">Usuário do RetroAchievements</label><input id="ra-user" name="user" maxlength="32" required autocomplete="username">
     <label for="ra-pass">Senha (vai só até o Link, que guarda apenas o token)</label><input id="ra-pass" name="pass" type="password" maxlength="64" required autocomplete="current-password">
-    <div class="row"><button class="item sm" data-pal="5"><canvas></canvas><span class="chrome">Entrar</span></button></div></form></div>
-  <div class="panel" id="ra-live" hidden><h2 class="chrome">Jogando agora</h2><div class="rows"><div class="rowi" id="ra-now"></div><div class="rowi" id="ra-last" hidden></div></div><div class="acct" id="ra-link"></div></div>
-  <div class="panel" id="ra-hist" hidden><h2 class="chrome">Histórico</h2><div class="rows" id="ra-played"></div></div>
+    <div class="row"><button class="key"><i></i><span class="tx">Entrar</span></button></div></form></div>
+  <div class="panel" id="ra-live" hidden><h2>Jogando agora</h2><div class="rows"><div class="rowi" id="ra-now"></div><div class="rowi" id="ra-last" hidden></div></div><div class="acct" id="ra-link"></div></div>
+  <div class="panel" id="ra-hist" hidden><h2>Histórico</h2><div class="rows" id="ra-played"></div></div>
   <div id="ra-list"><input class="q" id="ra-q" type="search" placeholder="Buscar jogo de PlayStation..." autocomplete="off"><div class="rows" id="ra-games"></div></div>
-  <div id="ra-game" hidden><h2 class="chrome" id="ra-title"></h2><div class="rows" id="ra-achs"></div></div>
+  <div id="ra-game" hidden><h2 id="ra-title"></h2><div class="rows" id="ra-achs"></div></div>
   <div class="bar" id="ra-info">...</div>
  </section>
 
  <section id="v-system" class="view" hidden>
-  <header class="top"><button class="item sm" data-back data-pal="4"><canvas></canvas><span class="chrome">&#9664; Voltar</span></button><div class="tag">Sistema</div></header>
+  <header class="top"><button class="key" data-back><i class="t"></i><span class="tx">Voltar</span></button><div class="tag">Sistema</div></header>
   <div class="panels">
-   <div class="panel"><h2 class="chrome">Estado</h2><dl id="facts"></dl>
+   <div class="panel"><h2>Estado</h2><dl id="facts"></dl>
     <label for="lang">Idioma</label><select id="lang"></select>
     <div id="other" hidden><label>Outro firmware nesta placa</label><dl><dt id="o-what"></dt><dd></dd></dl>
-     <div class="row"><button class="item sm" id="swap" data-pal="7" type="button"><canvas></canvas><span class="chrome">Trocar</span></button></div></div></div>
-   <form class="panel" id="f-wifi"><h2 class="chrome">Wi-Fi</h2>
+     <div class="row"><button class="key" id="swap" type="button"><i class="s"></i><span class="tx">Trocar</span></button></div></div></div>
+   <form class="panel" id="f-wifi"><h2>Wi-Fi</h2>
     <label for="ssid">Rede (2,4 GHz)</label><input id="ssid" name="ssid" maxlength="32" required autocomplete="off">
     <label for="wpass">Senha</label><input id="wpass" name="pass" type="password" maxlength="64">
-    <div class="row"><button class="item sm" data-pal="5"><canvas></canvas><span class="chrome">Salvar</span></button></div></form>
-   <form class="panel" id="f-mqtt"><h2 class="chrome">MQTT</h2>
+    <div class="row"><button class="key"><i></i><span class="tx">Salvar</span></button></div></form>
+   <form class="panel" id="f-mqtt"><h2>MQTT</h2>
     <label for="mhost">Broker (vazio desliga)</label><input id="mhost" name="host" maxlength="64" autocomplete="off">
     <label for="mport">Porta</label><input id="mport" name="port" type="number" min="1" max="65535" value="1883">
     <label for="muser">Usuário</label><input id="muser" name="user" maxlength="64" autocomplete="off">
     <label for="mpass">Senha (vazio mantém)</label><input id="mpass" name="pass" type="password" maxlength="64">
-    <div class="row"><button class="item sm" data-pal="6"><canvas></canvas><span class="chrome">Salvar</span></button></div></form>
+    <div class="row"><button class="key"><i></i><span class="tx">Salvar</span></button></div></form>
   </div>
-  <div class="bar" id="sysinfo" style="margin-top:3vh">As mudanças de Wi-Fi e MQTT reiniciam o Link.</div>
+  <div class="bar" id="sysinfo">As mudanças de Wi-Fi e MQTT reiniciam o Link.</div>
  </section>
 </main>
 <script>
@@ -195,24 +208,7 @@ const L=/*LANGS*/{};
 let LANG='';try{LANG=localStorage.getItem('lang')||''}catch(e){}
 if(!LANGS[LANG])LANG=(navigator.languages||[navigator.language||'en']).map(l=>l.toLowerCase().slice(0,2)).find(l=>LANGS[l])||'en';
 const D=L[LANG]||{},T=s=>typeof s==='string'&&D[s]!==undefined?D[s]:s;
-if(LANG!=='pt'){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;$$('.chrome,.tag,label,h2,.bar,.tr').forEach(e=>{if(!e.children.length){const k=e.textContent.trim();if(D[k])e.textContent=D[k]}});$$('[placeholder]').forEach(e=>e.placeholder=T(e.placeholder))}
-// paint splashes: low-resolution blotches in the console's rainbow, different for every button
-const INKS=[['#ff2a2a','#ff7a00','#ffd800','#b8ff00','#3cff3c','#ff3ad0'],['#ff3ad0','#ff00a0','#ff7a00','#ffd800','#ffe800','#ff4a2a'],
- ['#3cff3c','#00e0ff','#3a6aff','#ff3ad0','#ffd800'],['#ffd800','#ff7a00','#ff2a2a','#ff3ad0','#8a5cff'],
- ['#3cff3c','#ffd800','#ff3ad0','#3a6aff','#ff2a2a'],['#ff2a2a','#ff7a00','#ff3ad0','#8a5cff','#3a6aff'],
- ['#00e0ff','#3cff3c','#b8ff00','#ff3ad0','#3a6aff'],['#ff7a00','#ff2a2a','#3cff3c','#3a6aff','#ff3ad0']];
-function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function splash(c,pal){
- const W=c.width=72,H=c.height=20,r=rng(1234+pal*977),g=c.getContext('2d'),ink=INKS[pal%INKS.length];
- const gw=10,gh=5,grid=Array.from({length:(gw+1)*(gh+1)},()=>r());
- const low=(x,y)=>{const fx=x/W*gw,fy=y/H*gh,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,p=(i,j)=>grid[j*(gw+1)+i];
-  return p(ix,iy)*(1-tx)*(1-ty)+p(ix+1,iy)*tx*(1-ty)+p(ix,iy+1)*(1-tx)*ty+p(ix+1,iy+1)*tx*ty};
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  const nx=(x+.5)/W*2-1,ny=(y+.5)/H*2-1,n=low(x,y);
-  if(1-(nx*nx*.9+ny*ny*1.15)+n*.75+r()*.5-.62<=.18)continue;
-  g.fillStyle=ink[Math.floor((x/W*2.2+n*3.4+low(W-x,y)*1.3))%ink.length];g.fillRect(x,y,1,1)}
-}
-$$('.item').forEach(b=>splash(b.querySelector('canvas'),+b.dataset.pal||0));
+if(LANG!=='pt'){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;$$('.tx,.tag,label,h2,.bar,.tr').forEach(e=>{if(!e.children.length){const k=e.textContent.trim();if(D[k])e.textContent=D[k]}});$$('[placeholder]').forEach(e=>e.placeholder=T(e.placeholder))}
 
 let state=null,cards=[],sel=null,selCh=1;
 // every screen has an address (#/memory-card, #/conquistas/11240...), so the browser's back and forward work too
@@ -269,7 +265,9 @@ $$('[data-step]').forEach(b=>b.onclick=async()=>{say('Trocando...');
  try{const r=await post('/api/step',{dir:b.dataset.step});say(r.ok?(b.dataset.step==='up'?T('Próximo cartão.'):T('Cartão anterior.'))+T(' Confira na tela do cartão.'):(r.error||'O cartão recusou.'));await tick();draw()}catch(e){say('Sem resposta do Link.')}});
 
 async function tick(){
+ const was=JSON.stringify(state&&state.selected);
  try{state=await api('/api/status')}catch(e){$('#m-console').textContent=T('Link sem resposta');return}
+ if(JSON.stringify(state.selected)!==was&&!$('#v-cards').hidden)draw();   // the light of the card in use
  const s=state,on=s.console==='on';
  if(s.lang===''&&!tick.told){tick.told=1;post('/api/lang',{lang:LANG}).catch(()=>{})}
  else if(s.lang&&s.lang!==LANG){try{localStorage.setItem('lang',s.lang)}catch(e){}if(!tick.turned){tick.turned=1;location.reload()}}
