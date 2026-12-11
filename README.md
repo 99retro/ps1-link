@@ -141,6 +141,11 @@ PS1 Link is experimental and young.
 - **Kernel memory**: the agent borrows `0x8000C400`-`0x8000DF80`, which the games seen so far leave
   alone. A game that uses it would misbehave: unpatch it and open an issue.
 - **The Link's page has no password** and HTTP is not encrypted: home network only. Wi-Fi is 2.4 GHz.
+- **Networks with several access points.** After a restart on another access point of the same
+  name, such a network took about three minutes to reach the Link again (measured here: 4 s on the
+  same one, 189 s on the other). From 0.15.2 the Link goes back to the access point it was on, so
+  it answers within seconds; the first start on a network, or the loss of that access point, can
+  still cost those minutes. The board is not dead: wait, or look at `wifi` in `/api/status`.
 - **Translations.** English and Portuguese are the author's. Spanish, French, German, Italian,
   Japanese and Chinese were made by machine and no native speaker has read them. Each sentence is
   one line of `docs/lang/<code>.json` (the page) or `firmware/web/lang/<code>.json` (the Link):

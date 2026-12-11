@@ -11,6 +11,7 @@
 
 #include "esp_heap_caps.h"
 #include "esp_ota_ops.h"
+#include "esp_wifi.h"
 #include "mbedtls/platform.h"
 #include "mqtt_client.h"
 #include "usb/usb_host.h"
@@ -23,7 +24,7 @@
 #include "ra.h"
 #include "ui.h"
 
-static const char *FW_VERSION = "0.15.0";
+static const char *FW_VERSION = "0.15.2";
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);   // the web requests to RetroAchievements do a TLS handshake on the loop task
 static const uint32_t POLL_MS = 8000;
@@ -460,7 +461,8 @@ static void api_status() {
     body += String(",\"lang\":\"") + live_lang() + "\",\"link\":\"" + FW_VERSION + "\",\"id\":\"" + device_id + "\",\"uptime\":" + (millis() / 1000) + ",\"reset\":\"" + reset_reason() + "\",\"heap\":" + (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024) +
             ",\"heap_min\":" + (heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024) + ",\"psram\":" + (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024) + ",\"mqtt\":\"" +
             (!mqtt ? "desligado" : mqtt_up ? "conectado" : "sem conexão") + "\",\"wifi\":{\"ssid\":" + json(sta ? WiFi.SSID() : String("")) +
-            ",\"ip\":" + json(sta ? WiFi.localIP().toString() : WiFi.softAPIP().toString()) + ",\"rssi\":" + (sta ? WiFi.RSSI() : 0) + "}}";
+            ",\"ip\":" + json(sta ? WiFi.localIP().toString() : WiFi.softAPIP().toString()) + ",\"rssi\":" + (sta ? WiFi.RSSI() : 0) +
+            ",\"bssid\":" + json(sta ? WiFi.BSSIDstr() : String("")) + ",\"channel\":" + (sta ? WiFi.channel() : 0) + "}}";
     send_json(body);
 }
 
@@ -592,6 +594,10 @@ static void api_wifi() {
     if (!ssid.length() || ssid.length() > 32 || pass.length() > 64) return fail("Rede inválida.");
     send_json("{\"ok\":true}");
     delay(300);
+    Preferences prefs;               // another network: the access point of the old one means nothing there
+    prefs.begin("wifi", false);
+    prefs.remove("ap");
+    prefs.end();
     WiFi.persistent(true);
     WiFi.begin(ssid.c_str(), pass.c_str());
     delay(1500);
@@ -630,6 +636,64 @@ static void api_other() {
 }
 
 // ---------------------------------------------------------------- setup
+
+// ---------------------------------------------------------------- Wi-Fi: back to the same access point
+// A network with several access points under one name (a mesh) takes about three minutes to notice
+// that this board came back on another of them, and until then nothing reaches it: it looks dead
+// after every restart. Seen on hardware: same access point, it answers in 4 s; the other one, in
+// 189 s. So the board asks for the one it was on (kept in the preferences), and takes any of them
+// only when that one does not answer, at start or later.
+static bool wifi_pinned = false;
+static uint32_t wifi_lost_at = 0;
+
+static void wifi_pin(const uint8_t *bssid) {
+    wifi_config_t conf;
+    if (esp_wifi_get_config(WIFI_IF_STA, &conf) != ESP_OK) return;
+    conf.sta.bssid_set = bssid != nullptr;
+    if (bssid) memcpy(conf.sta.bssid, bssid, 6);
+    esp_wifi_set_config(WIFI_IF_STA, &conf);
+    wifi_pinned = bssid != nullptr;
+}
+
+static bool wifi_join() {
+    Preferences prefs;
+    uint8_t last[6];
+    bool known = prefs.begin("wifi", true) && prefs.getBytes("ap", last, 6) == 6;
+    prefs.end();
+    if (known) {
+        wifi_pin(last);
+        WiFi.begin();
+        for (int i = 0; i < 16 && WiFi.status() != WL_CONNECTED; i++) delay(500);
+        if (WiFi.status() != WL_CONNECTED) {
+            WiFi.disconnect();
+            wifi_pin(nullptr);
+        }
+    }
+    if (WiFi.status() != WL_CONNECTED) {
+        WiFi.begin();   // the network this board already knows (saved by /api/wifi or by the SC64 Link firmware)
+        for (int i = 0; i < 30 && WiFi.status() != WL_CONNECTED; i++) delay(500);
+    }
+    if (WiFi.status() != WL_CONNECTED) return false;
+    if (!known || memcmp(last, WiFi.BSSID(), 6)) {
+        prefs.begin("wifi", false);
+        prefs.putBytes("ap", WiFi.BSSID(), 6);
+        prefs.end();
+    }
+    return true;
+}
+
+// The access point it was held to went away while it ran: any of them will do.
+static void wifi_loop() {
+    if (!wifi_pinned) return;
+    if (WiFi.status() == WL_CONNECTED) {
+        wifi_lost_at = 0;
+    } else if (!wifi_lost_at) {
+        wifi_lost_at = millis() | 1;
+    } else if (millis() - wifi_lost_at > 20000) {
+        wifi_pin(nullptr);
+        WiFi.reconnect();
+    }
+}
 
 void setup() {
     Serial.begin(115200);
@@ -674,14 +738,12 @@ void setup() {
     WiFi.mode(WIFI_STA);
     WiFi.setHostname("ps1link");
     WiFi.setSleep(false);   // modem sleep made every request wait for the next beacon (pings of 150 to 650 ms)
-    WiFi.begin();   // the network this board already knows (saved by /api/wifi or by the SC64 Link firmware)
-    for (int i = 0; i < 30 && WiFi.status() != WL_CONNECTED; i++) delay(500);
-    if (WiFi.status() != WL_CONNECTED) {
+    if (!wifi_join()) {
         WiFi.mode(WIFI_AP_STA);
         WiFi.softAP("PS1-Link");
         Serial.println("wifi: no network, access point PS1-Link at http://192.168.4.1");
     } else {
-        Serial.printf("wifi: http://%s  http://ps1link.local\n", WiFi.localIP().toString().c_str());
+        Serial.printf("wifi: http://%s  http://ps1link.local  (access point %s, channel %d, %d dBm)\n", WiFi.localIP().toString().c_str(), WiFi.BSSIDstr().c_str(), WiFi.channel(), WiFi.RSSI());
         MDNS.begin("ps1link");
         MDNS.addService("http", "tcp", 80);
         mqtt_start();
@@ -714,6 +776,7 @@ void loop() {
     web.handleClient();
     ArduinoOTA.handle();
     mqtt_loop();
+    wifi_loop();
     if (restart_soon) {
         delay(600);
         ESP.restart();
