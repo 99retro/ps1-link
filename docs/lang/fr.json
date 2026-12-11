@@ -142,7 +142,7 @@
  "l5s": "La page du Link n'a pas de mot de passe et le HTTP n'est pas chiffré. Gardez-le sur un réseau de confiance.",
  "l7": "Gestionnaire de sauvegardes",
  "l7v": "[nouveau]",
- "l7s": "Essayé sur une PSXMemCard Gen2, avec des cartes de test. Modifier la carte en cours d'utilisation pendant que la console la lit n'a pas été essayé : utilisez Télécharger la carte pour garder une copie avant de toucher à une carte qui compte.",
+ "l7s": "Essayé sur une PSXMemCard Gen2 avec des cartes de test, y compris la carte en cours d'utilisation, console allumée. C'est tout de même nouveau : utilisez Télécharger la carte pour garder une copie avant de toucher à une carte qui compte.",
  "l6": "Wi-Fi",
  "l6v": "[2,4 GHz uniquement]",
  "l8": "Traductions",

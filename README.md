@@ -133,8 +133,8 @@ PS1 Link is experimental and young.
   the game's interrupts back for two milliseconds a frame; Castlevania: Symphony of the Night never
   left its loading rooms with it. The agent now gives way to any interrupt the game has enabled.
 - **The save manager is new.** Tried on a PSXMemCard Gen2 with test cards, through the Link with
-  the console on. Changing the card in use while the console reads it has not been tried: download
-  the card first when it matters. It needs card firmware `1.5.2-link3` and Link firmware 0.13.0 or
+  the console on, the card in use included (a save added and one deleted while the console had the
+  card). Download the card first when it matters. It needs card firmware `1.5.2-link3` and Link firmware 0.13.0 or
   newer.
 - **Softcore only.** The console cannot be held to hardcore rules from the outside.
 - **PicoStation only.** A console that reads real discs cannot run a prepared game.

@@ -158,7 +158,7 @@
  "l5s": "The Link's page has no password and HTTP is not encrypted. Keep it on a network you trust.",
  "l7": "Save manager",
  "l7v": "[new]",
- "l7s": "Tried on a PSXMemCard Gen2, with test cards. Changing the card in use while the console is reading it has not been tried: use Download card to keep a copy before you change one that matters.",
+ "l7s": "Tried on a PSXMemCard Gen2 with test cards, the card in use included, with the console on. It is new all the same: use Download card to keep a copy before you change one that matters.",
  "l6": "Wi-Fi",
  "l6v": "[2.4 GHz only]",
  "l8": "Translations",

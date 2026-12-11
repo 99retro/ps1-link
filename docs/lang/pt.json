@@ -142,7 +142,7 @@
  "l5s": "A página do Link não tem senha e o HTTP não é criptografado. Mantenha numa rede em que você confia.",
  "l7": "Gerenciador de saves",
  "l7v": "[novo]",
- "l7s": "Testado num PSXMemCard Gen2, com cartões de teste. Mudar o cartão em uso enquanto o console o lê ainda não foi testado: use Baixar cartão para guardar uma cópia antes de mexer num que importa.",
+ "l7s": "Testado num PSXMemCard Gen2 com cartões de teste, inclusive no cartão em uso, com o console ligado. Mesmo assim é novo: use Baixar cartão para guardar uma cópia antes de mexer num que importa.",
  "l6": "Wi-Fi",
  "l6v": "[só 2,4 GHz]",
  "l8": "Traduções",

@@ -142,7 +142,7 @@
  "l5s": "Die Seite des Link hat kein Passwort und HTTP ist nicht verschlüsselt. Lass ihn in einem Netzwerk, dem du vertraust.",
  "l7": "Spielstandverwaltung",
  "l7v": "[neu]",
- "l7s": "Auf einer PSXMemCard Gen2 mit Testkarten ausprobiert. Die Karte in Benutzung zu ändern, während die Konsole sie liest, wurde nicht ausprobiert: Nimm Karte laden, um eine Kopie zu behalten, bevor du eine wichtige änderst.",
+ "l7s": "Auf einer PSXMemCard Gen2 mit Testkarten ausprobiert, auch mit der Karte in Benutzung bei eingeschalteter Konsole. Neu ist es trotzdem: Nimm Karte laden, um eine Kopie zu behalten, bevor du eine wichtige änderst.",
  "l6": "WLAN",
  "l6v": "[nur 2,4 GHz]",
  "l8": "Übersetzungen",
