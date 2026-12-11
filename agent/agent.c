@@ -2,15 +2,19 @@
 // into the game or the BIOS: it runs inside the game's vertical blank interrupt, on its own stack.
 #include "agent.h"
 
-// The disc comes first. All of this runs with interrupts off, about two milliseconds of it talking
-// to the card, and a game loading at double speed gets a sector every 6.7 ms that it must fetch
-// before the next one: on the console a game stopped for good in its loading room. So an exchange
-// is not begun while the CD-ROM's interrupt is waiting, and one in progress is dropped the moment
-// it arrives (the card takes nothing from an exchange that is not clocked to its end, and the
-// same report goes again next frame). Only when the game has that interrupt switched on: one that
-// polls its drive instead leaves it waiting for ever, and would never hear from us.
-#define CD_IRQ 0x04u
-#define YIELD (I_STAT & I_MASK & CD_IRQ)
+// The game's interrupts come first. All of this runs with interrupts off, about two milliseconds of
+// it talking to the card, and a game that is loading counts on hearing of things in the order they
+// happen. Seen on the console: Castlevania: Symphony of the Night never left its loading rooms. It
+// sends each sector of a sound bank to the sound chip and, when the next sector arrives, wants that
+// transfer already known to be over; held back together, the two interrupts are served disc first,
+// the game calls it a DMA error, starts the disc again and tries for ever.
+// So an exchange is not begun while any interrupt the game has enabled is waiting, and one in
+// progress is dropped between bytes the moment one arrives (the card takes nothing from an exchange
+// that is not clocked to its end, and the same report goes again next frame). Any but two: the
+// vertical blank, which is what brought us here, and the controller port's, which is our own bytes
+// being acknowledged.
+#define OTHERS 0x077Eu                   // every interrupt but the vertical blank (bit 0) and the controller port (bit 7)
+#define YIELD (I_STAT & I_MASK & OTHERS)
 #include "sio.h"
 
 #define TABLE ((uint8_t *)AGENT_TABLE)
