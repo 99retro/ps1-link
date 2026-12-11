@@ -133,7 +133,7 @@
  "h5s": "The installer announced the game and then nothing came: the game did not open, or stopped at once. See the black logo screen above.",
  "h6": "A game misbehaves or freezes",
  "h6v": "[unpatch]",
- "h6s": "<code>python3 patch.py unpatch</code> on it gives back the original, and the game then runs without PS1 Link. Please <a href=\"https://github.com/99retro/ps1-link/issues\">tell us</a> which game and what the history said.",
+ "h6s": "<code>python3 patch.py unpatch</code> on it gives back the original, and the game then runs without PS1 Link. <code>python3 patch.py patch --bare</code> keeps the installer and leaves the agent out: that tells whether the changed image or the agent is to blame. Please <a href=\"https://github.com/99retro/ps1-link/issues\">tell us</a> which game and what the history said.",
  "h7": "See the balloon without an unlock",
  "h7v": "[a test call]",
  "h7s": "With a prepared game running, open <code>http://ps1link.local/api/live/popup?title=Hello</code> in a browser.",

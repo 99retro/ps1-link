@@ -396,7 +396,7 @@ python3 patch.py patch --marks "Game (USA).cue"      # paint a square per boot s
     <li class="row"><b data-i="h5">The history says the agent did not answer</b><span class="v" data-i="h5v">[the game did not start]</span>
       <small data-i="h5s">The installer announced the game and then nothing came: the game did not open, or stopped at once. See the black logo screen above.</small></li>
     <li class="row"><b data-i="h6">A game misbehaves or freezes</b><span class="v" data-i="h6v">[unpatch]</span>
-      <small data-i="h6s"><code>python3 patch.py unpatch</code> on it gives back the original, and the game then runs without PS1 Link. Please <a href="https://github.com/99retro/ps1-link/issues">tell us</a> which game and what the history said.</small></li>
+      <small data-i="h6s"><code>python3 patch.py unpatch</code> on it gives back the original, and the game then runs without PS1 Link. <code>python3 patch.py patch --bare</code> keeps the installer and leaves the agent out: that tells whether the changed image or the agent is to blame. Please <a href="https://github.com/99retro/ps1-link/issues">tell us</a> which game and what the history said.</small></li>
     <li class="row"><b data-i="h7">See the balloon without an unlock</b><span class="v" data-i="h7v">[a test call]</span>
       <small data-i="h7s">With a prepared game running, open <code>http://ps1link.local/api/live/popup?title=Hello</code> in a browser.</small></li>
   </ul>

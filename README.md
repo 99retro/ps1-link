@@ -81,6 +81,7 @@ python3 patcher/patch.py status  /Volumes/PICOSTATION     # which games have the
 python3 patcher/patch.py patch   /Volumes/PICOSTATION     # add it, or bring it up to date
 python3 patcher/patch.py unpatch "Game (USA).cue"         # back to the original, bit for bit
 python3 patcher/patch.py patch --marks "Game (USA).cue"   # a coloured square per boot step, to see where a boot stops
+python3 patcher/patch.py patch --bare "Game (USA).cue"    # the installer without the agent: is it the image or the agent?
 ```
 
 Images are `.cue` + `.bin`, raw MODE2/2352. A game is left alone, and the line says why, when its
@@ -104,8 +105,9 @@ could not read the game.
 - **The history says the disc is unknown**: the game runs, but RetroAchievements does not list this
   copy.
 - **The history says the agent did not answer**: the game did not start after the installer.
-- **A game misbehaves or freezes**: `patch.py unpatch` gives the original back. Open an issue with
-  the game and what the history said.
+- **A game misbehaves or freezes**: `patch.py unpatch` gives the original back. `patch.py patch
+  --bare` keeps the installer but leaves the agent out, which tells whether the changed image or the
+  agent is to blame. Open an issue with the game, what the history said and which of the two it was.
 - **See the balloon without an unlock**: `http://ps1link.local/api/live/popup?title=Hello` with a
   prepared game running.
 

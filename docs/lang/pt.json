@@ -176,7 +176,7 @@
  "h5s": "O instalador apresentou o jogo e depois não veio mais nada: o jogo não abriu, ou parou logo. Veja a tela preta do logo, acima.",
  "h6": "Um jogo se comporta mal ou trava",
  "h6v": "[desfaça]",
- "h6s": "<code>python3 patch.py unpatch</code> nele devolve o original, e o jogo passa a rodar sem o PS1 Link. Por favor <a href=\"https://github.com/99retro/ps1-link/issues\">conte pra gente</a> qual jogo e o que o histórico dizia.",
+ "h6s": "<code>python3 patch.py unpatch</code> nele devolve o original, e o jogo passa a rodar sem o PS1 Link. <code>python3 patch.py patch --bare</code> mantém o instalador e deixa o agente de fora: isso diz se a culpa é da imagem alterada ou do agente. Por favor <a href=\"https://github.com/99retro/ps1-link/issues\">conte pra gente</a> qual jogo e o que o histórico dizia.",
  "h7": "Ver o balão sem destravar nada",
  "h7v": "[uma chamada de teste]",
  "h7s": "Com um jogo preparado rodando, abra <code>http://ps1link.local/api/live/popup?title=Oi</code> num navegador.",
