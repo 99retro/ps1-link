@@ -118,7 +118,11 @@ PS1 Link is experimental and young.
 - **Tested on one console and one card**: an SCPH-5501 (NTSC) with a PicoStation and a PSXMemCard
   Gen2. One game has been played, Castlevania: Symphony of the Night: sessions of ten minutes and
   more, one achievement earned on the console, the balloon seen through the Link's test call
-  (`/api/live/popup?title=...`). The other prepared games have not been opened. PAL is untested.
+  (`/api/live/popup?title=...`), one change of area through a loading room. The other prepared
+  games have not been opened. PAL is untested.
+- **Patch again after updating.** Games prepared before 11 December 2026 carry an agent that held
+  the game's interrupts back for two milliseconds a frame; Castlevania: Symphony of the Night never
+  left its loading rooms with it. The agent now gives way to any interrupt the game has enabled.
 - **Softcore only.** The console cannot be held to hardcore rules from the outside.
 - **PicoStation only.** A console that reads real discs cannot run a prepared game.
 - **Kernel memory**: the agent borrows `0x8000C400`-`0x8000DF80`, which the games seen so far leave
