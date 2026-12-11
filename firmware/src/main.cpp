@@ -139,7 +139,7 @@ static std::string card_command(const std::string &command, bool &ok, uint32_t m
     return ok ? card::reply(raw) : "";
 }
 
-// One command of the save manager (get, put, adopt, retire): true and what followed "!F ", or false
+// One command of the save manager (get, put, stage, adopt, retire): true and what followed "!F ", or false
 // and the card's reason ("" when it did not answer, or does not know the command). No reading of
 // leftovers first, which costs a tenth of a second: a card image is hundreds of these in a row, and
 // the answer is found by its mark wherever it is.
@@ -561,6 +561,7 @@ static void api_save_write() {
     send_json("{\"ok\":true}");
 }
 
+// POST /api/save/stage path= : the upload starts as a copy of the card, for a change to some of it.
 // POST /api/save/adopt path= : the upload takes the card's place (the old image stays as .bak).
 // POST /api/save/retire path= : the card image goes to its .bak.
 static void api_save_swap(const char *verb) {
@@ -678,6 +679,7 @@ void setup() {
     web.on("/api/cards", api_cards);
     web.on("/api/save/read", api_save_read);
     web.on("/api/save/write", HTTP_POST, api_save_write);
+    web.on("/api/save/stage", HTTP_POST, []() { api_save_swap("stage"); });
     web.on("/api/save/adopt", HTTP_POST, []() { api_save_swap("adopt"); });
     web.on("/api/save/retire", HTTP_POST, []() { api_save_swap("retire"); });
     web.on("/api/card", HTTP_POST, api_card);

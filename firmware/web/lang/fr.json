@@ -176,5 +176,6 @@
  "Trecho inválido.": "Plage non valide.",
  "Cartão inválido.": "Carte non valide.",
  "O console acabou de gravar neste cartão. Tente de novo em instantes.": "La console vient d'écrire sur cette carte. Réessayez dans un instant.",
- "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "Un jeu est en cours. Fermez le jeu avant de toucher aux sauvegardes."
+ "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "Un jeu est en cours. Fermez le jeu avant de toucher aux sauvegardes.",
+ "Gravando no cartão... ": "Écriture sur la carte... "
 }

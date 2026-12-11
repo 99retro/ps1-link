@@ -176,5 +176,6 @@
  "Trecho inválido.": "Not a valid range.",
  "Cartão inválido.": "Not a valid card.",
  "O console acabou de gravar neste cartão. Tente de novo em instantes.": "The console has just written to this card. Try again in a moment.",
- "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "A game is running. Close the game before touching the saves."
+ "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "A game is running. Close the game before touching the saves.",
+ "Gravando no cartão... ": "Writing to the card... "
 }

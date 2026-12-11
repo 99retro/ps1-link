@@ -13,11 +13,12 @@ addition to [sd2psXtd](https://github.com/sd2psXtd/firmware) 1.5.2, kept here as
   balloon 120 bytes at a time, before that 48.
 - `0003-feat-ps1-card-images-read-and-replaced-…patch`: the console commands the Link's save manager
   uses. `get <path> <offset> <count>` answers `!F <offset> <hex>` with a piece of a card image;
-  `put <image>.new <offset> <hex>` writes a piece of a new one; `adopt <image>` puts the `.new` in
+  `put <image>.new <offset> <hex>` writes a piece of a new one, which `stage <image>` can start as
+  a copy of the image so that only what changes has to travel; `adopt <image>` puts the `.new` in
   the place of the image and `retire <image>` takes the image away, both keeping what was there as
   `<image>.bak`. For the card in use the change waits for the console to let go of it. Version
-  `1.5.2-link3`. **Builds and passes its checks on a computer; never run on a card yet, and not in
-  the ready-made files below.**
+  `1.5.2-link3`. **Run on a PSXMemCard Gen2 from a computer's USB (every command, against a backup
+  of the microSD); not yet with a console and a Link on it, and not in the ready-made files below.**
 
 ## Ready-made files
 

@@ -40,6 +40,6 @@ The API, briefly: `GET /api/status`, `/api/live`, `/api/history`, `/api/cards`;
 `GET /api/live/popup?title=Hello` shows a balloon without an unlock, to see it on the TV.
 
 Saves (needs card firmware `1.5.2-link3`; refused while a game runs): `GET /api/save/read?path=Card1/Card1-1.mcd&off=0&n=2048`
-answers the bytes; `POST /api/save/write` (`path`, `off`, `data` in hex) fills a new image,
-`POST /api/save/adopt` puts it in place and `POST /api/save/retire` removes a card. The card keeps
+answers the bytes; `POST /api/save/write` (`path`, `off`, `data` in hex) fills a new image, which
+`POST /api/save/stage` starts as a copy of the card; `POST /api/save/adopt` puts it in place and `POST /api/save/retire` removes a card. The card keeps
 what was there as `.bak` on the microSD. The page reads and rewrites the image itself.

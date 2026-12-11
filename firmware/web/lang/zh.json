@@ -176,5 +176,6 @@
  "Trecho inválido.": "范围无效。",
  "Cartão inválido.": "记忆卡无效。",
  "O console acabou de gravar neste cartão. Tente de novo em instantes.": "主机刚刚写入了这张记忆卡，请稍后再试。",
- "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "有游戏正在运行。请先关闭游戏再操作存档。"
+ "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "有游戏正在运行。请先关闭游戏再操作存档。",
+ "Gravando no cartão... ": "正在写入记忆卡... "
 }

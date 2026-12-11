@@ -122,6 +122,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path == "/api/save/write":
             new, off, data = SAVES.setdefault(form["path"][0] + ".new", bytearray(131072)), int(form["off"][0]), bytes.fromhex(form["data"][0])
             new[off:off + len(data)] = data
+        if self.path == "/api/save/stage":
+            SAVES[form["path"][0] + ".new"] = bytearray(card_image(form["path"][0]))
         if self.path == "/api/save/adopt":
             SAVES[form["path"][0]] = SAVES.pop(form["path"][0] + ".new")
         if self.path == "/api/save/retire":

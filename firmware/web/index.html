@@ -357,11 +357,16 @@ async function svGet(off,n){for(let tries=0;;tries++){
   const j=await r.json();if(j.busy&&tries<8)await new Promise(f=>setTimeout(f,400));else throw new Error(T(j.error||'Sem resposta do Link.'))}}
 async function svAll(){const img=new Uint8Array(131072);
  for(let off=0;off<131072;off+=2048){svSay(T('Baixando o cartão... ')+Math.round(off/1310.72)+'%');img.set(await svGet(off,2048),off)}return img}
-async function svPut(img){
- for(let off=0;off<131072;off+=2048){svSay(T('Enviando o cartão... ')+Math.round(off/1310.72)+'%');let hex='';
-  for(let i=0;i<2048;i++)hex+=(img[off+i]>>4).toString(16)+(img[off+i]&15).toString(16);
-  const r=await post('/api/save/write',{path:SV.path,off,data:hex});if(!r.ok)throw new Error(T(r.error||'Sem resposta do Link.'))}
- const r=await post('/api/save/adopt',{path:SV.path});if(!r.ok)throw new Error(T(r.error||'Sem resposta do Link.'))}
+async function svPost(what,more){const r=await post('/api/save/'+what,{path:SV.path,...more});if(!r.ok)throw new Error(T(r.error||'Sem resposta do Link.'))}
+async function svWrite(img,off){let hex='';for(let i=0;i<2048;i++)hex+=(img[off+i]>>4).toString(16)+(img[off+i]&15).toString(16);await svPost('write',{off,data:hex})}
+async function svPut(img){for(let off=0;off<131072;off+=2048){svSay(T('Enviando o cartão... ')+Math.round(off/1310.72)+'%');await svWrite(img,off)}await svPost('adopt')}
+// A change to some of a card (a save deleted or added): the card starts from a copy of its image
+// and takes only the directory and the blocks that change(img) names. What change returns that is
+// not a list of blocks is why it did nothing.
+async function svPatch(change){const img=new Uint8Array(131072);img.set(await svGet(0,2048));const blocks=change(img);if(!Array.isArray(blocks))return blocks;
+ await svPost('stage');const parts=[0];for(const b of blocks)for(let o=0;o<8192;o+=2048)parts.push(b*8192+o);
+ for(let i=0;i<parts.length;i++){svSay(T('Gravando no cartão... ')+Math.round(i*100/parts.length)+'%');await svWrite(img,parts[i])}
+ await svPost('adopt')}
 function svFile(bytes,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const svPick=accept=>new Promise(done=>{const f=$('#sv-file');f.value='';f.accept=accept;f.onchange=async()=>done(f.files[0]?new Uint8Array(await f.files[0].arrayBuffer()):null);f.click()});
 // Each button: what it does, said in the bar while it runs; an error stays there.
@@ -376,7 +381,7 @@ async function svList(){const L=$('#sv-list');L.textContent='';$('#sv-free').tex
      for(let k=0;k<s.blocks.length;k++)for(let o=0;o<8192;o+=2048){svSay(T('Baixando o save... ')+Math.round((k*8192+o)/(81.92*s.blocks.length))+'%');out.set(await svGet(s.blocks[k]*8192+o,2048),128+k*8192+o)}
      svFile(out,s.name+'.mcs');svSay(saves.length+T(saves.length===1?' save neste cartão.':' saves neste cartão.'));return false}],
     ['Apagar',async()=>{if(!confirm(T('Apagar este save? O cartão de antes fica guardado como cópia no microSD.')))return false;
-     const img=await svAll(),now=mcDir(img).find(x=>x.block===s.block&&x.name===s.name);if(!now)throw new Error(T('O cartão mudou. Atualize a lista.'));mcDelete(img,now);await svPut(img)}]]){
+     await svPatch(img=>{const now=mcDir(img).find(x=>x.block===s.block&&x.name===s.name);if(!now)throw new Error(T('O cartão mudou. Atualize a lista.'));mcDelete(img,now);return[]})}]]){
    const x=document.createElement('button');x.className='rowi';x.textContent=T(label);dd.append(x);
    x.onclick=async()=>{if(SV.busy)return;SV.busy=true;try{if(await act()!==false)await svList()}catch(e){svSay(e.message||'Sem resposta do Link.')}SV.busy=false}}
   r.append(c,tx,dd);L.append(r)}
@@ -387,10 +392,11 @@ svDo('#sv-dl',async()=>{svFile(await svAll(),SV.path.split('/')[1]);svSay('Cart�
 svDo('#sv-up',async()=>{let f=await svPick('.mcd,.mcr,.mc,.gme,.bin,.srm');if(!f)return false;if(f.length===134976)f=f.subarray(3904);
  if(f.length!==131072||!mcIs(f)){svSay('Este arquivo não é um memory card de PlayStation.');return false}
  if(!confirm(T('Trocar este cartão pelo arquivo? O cartão de antes fica guardado como cópia no microSD.')))return false;await svPut(f)});
-svDo('#sv-add',async()=>{const f=await svPick('.mcs');if(!f)return false;const img=await svAll(),why=mcImport(img,f);
- if(why){svSay({format:'Este arquivo não é um save de PlayStation (.mcs).',exists:'Este cartão já tem um save com esse nome.',full:'Não há blocos livres suficientes neste cartão.'}[why]);return false}await svPut(img)});
+svDo('#sv-add',async()=>{const f=await svPick('.mcs');if(!f)return false;
+ const why=await svPatch(img=>{const free=mcFree(img);return mcImport(img,f)||free.slice(0,(f.length-128)/8192)});
+ if(why){svSay({format:'Este arquivo não é um save de PlayStation (.mcs).',exists:'Este cartão já tem um save com esse nome.',full:'Não há blocos livres suficientes neste cartão.'}[why]);return false}});
 svDo('#sv-rm',async()=>{if(!confirm(T('Apagar este cartão inteiro? Ele fica guardado como cópia no microSD.')))return false;
- const r=await post('/api/save/retire',{path:SV.path});if(!r.ok)throw new Error(T(r.error||'Sem resposta do Link.'));cards_gone();return false});
+ await svPost('retire');cards_gone();return false});
 function cards_gone(){cards=[];back()}
 
 // RetroAchievements: the account, a search over the PlayStation games and each game's set with what is unlocked

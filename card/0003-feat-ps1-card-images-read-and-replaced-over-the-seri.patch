@@ -1,4 +1,4 @@
-From f2bfb924efe9b53d46fba953c662d2fa5a713519 Mon Sep 17 00:00:00 2001
+From a535bf5821cc1e16b2d77d31d88458804fd1d0b8 Mon Sep 17 00:00:00 2001
 From: Hudson Brendon <contato.hudsonbrendon@gmail.com>
 Date: Fri, 11 Dec 2026 16:00:00 -0300
 Subject: [PATCH] feat(ps1): card images read and replaced over the serial
@@ -21,18 +21,18 @@ The console's line grows to 448 characters and its buffers leave the
 stack.
 ---
  src/ps1/CMakeLists.txt        |   1 +
- src/ps1/ps1_cardman.c         |  11 +++
+ src/ps1/ps1_cardman.c         |  11 ++
  src/ps1/ps1_cardman.h         |   2 +
  src/ps1/ps1_dirty.c           |   5 +
  src/ps1/ps1_dirty.h           |   1 +
  src/ps1/ps1_mmce.c            |   2 +
- src/ps1/ps1_savefile.c        | 168 ++++++++++++++++++++++++++++++++++
- src/ps1/ps1_savefile.h        |  40 ++++++++
- src/serial_input.c            | 116 ++++++++++++++++++++++-
+ src/ps1/ps1_savefile.c        | 203 ++++++++++++++++++++++++++++++++++
+ src/ps1/ps1_savefile.h        |  44 ++++++++
+ src/serial_input.c            | 122 +++++++++++++++++++-
  tests/ps1/run_tests.sh        |   2 +
- tests/ps1/savefile_stubs/sd.h |  17 ++++
- tests/ps1/test_savefile.c     | 137 +++++++++++++++++++++++++++
- 12 files changed, 499 insertions(+), 3 deletions(-)
+ tests/ps1/savefile_stubs/sd.h |  17 +++
+ tests/ps1/test_savefile.c     | 159 ++++++++++++++++++++++++++
+ 12 files changed, 566 insertions(+), 3 deletions(-)
  create mode 100644 src/ps1/ps1_savefile.c
  create mode 100644 src/ps1/ps1_savefile.h
  create mode 100644 tests/ps1/savefile_stubs/sd.h
@@ -149,10 +149,10 @@ index e38ba59..233f314 100644
  #endif
 diff --git a/src/ps1/ps1_savefile.c b/src/ps1/ps1_savefile.c
 new file mode 100644
-index 0000000..dc4e03b
+index 0000000..854d487
 --- /dev/null
 +++ b/src/ps1/ps1_savefile.c
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,203 @@
 +#include "ps1_savefile.h"
 +
 +#include <stdio.h>
@@ -243,12 +243,14 @@ index 0000000..dc4e03b
 +        return PS1_SAVEFILE_BAD_PATH;
 +    if ((offset > PS1_SAVEFILE_CARD_BYTES) || (count > PS1_SAVEFILE_CARD_BYTES - offset))
 +        return PS1_SAVEFILE_BAD_SIZE;
-+    int fd = sd_open(path, (offset == 0) ? (O_RDWR | O_CREAT | O_TRUNC) : O_RDWR);
++    /* A whole card is there already (staged): pieces go over it, in any order. */
++    bool whole = (size_of(path) == (int)PS1_SAVEFILE_CARD_BYTES);
++    int fd = sd_open(path, ((offset == 0) && !whole) ? (O_RDWR | O_CREAT | O_TRUNC) : O_RDWR);
 +    if (fd < 0)
 +        return (offset == 0) ? PS1_SAVEFILE_IO : PS1_SAVEFILE_NOT_FOUND;
 +    ps1_savefile_result_t result = PS1_SAVEFILE_OK;
-+    /* Pieces arrive in order: one that does not start where the file ends is a lost line. */
-+    if (sd_filesize(fd) != (int)offset)
++    /* Otherwise pieces arrive in order: one that does not start where the file ends is a lost line. */
++    if (!whole && (sd_filesize(fd) != (int)offset))
 +        result = PS1_SAVEFILE_BAD_SIZE;
 +    else if ((sd_seek(fd, (int32_t)offset, SEEK_SET) != 0) || (sd_write(fd, (void*)data, count) != (int)count))
 +        result = PS1_SAVEFILE_IO;
@@ -259,6 +261,39 @@ index 0000000..dc4e03b
 +
 +static void backup_name(const char* path, const char* end, char* out) {
 +    snprintf(out, PATH_MAX_LENGTH + 4, "%s%s", path, end);
++}
++
++ps1_savefile_result_t ps1_savefile_stage(const char* path) {
++    static uint8_t piece[PS1_SAVEFILE_CHUNK];
++    char fresh[PATH_MAX_LENGTH + 4];
++    if (kind_of(path) != KIND_CARD)
++        return PS1_SAVEFILE_BAD_PATH;
++    if (in_use(path) && (ps1_dirty_pending() > 0))
++        return PS1_SAVEFILE_BUSY;
++    int size = size_of(path);
++    if (size < 0)
++        return PS1_SAVEFILE_NOT_FOUND;
++    if ((uint32_t)size != PS1_SAVEFILE_CARD_BYTES)
++        return PS1_SAVEFILE_BAD_SIZE;
++    backup_name(path, ".new", fresh);
++    int from = sd_open(path, O_RDONLY);
++    if (from < 0)
++        return PS1_SAVEFILE_IO;
++    int to = sd_open(fresh, O_RDWR | O_CREAT | O_TRUNC);
++    if (to < 0) {
++        sd_close(from);
++        return PS1_SAVEFILE_IO;
++    }
++    ps1_savefile_result_t result = PS1_SAVEFILE_OK;
++    for (uint32_t at = 0; (at < PS1_SAVEFILE_CARD_BYTES) && (result == PS1_SAVEFILE_OK); at += sizeof(piece))
++        if ((sd_read(from, piece, sizeof(piece)) != (int)sizeof(piece)) || (sd_write(to, piece, sizeof(piece)) != (int)sizeof(piece)))
++            result = PS1_SAVEFILE_IO;
++    sd_flush(to);
++    sd_close(to);
++    sd_close(from);
++    if (result != PS1_SAVEFILE_OK)
++        sd_remove(fresh);              /* half a copy must not pass for a card */
++    return result;
 +}
 +
 +/* The card's place goes to its .new, and what was there to its .bak (one backup, the latest). */
@@ -323,10 +358,10 @@ index 0000000..dc4e03b
 +}
 diff --git a/src/ps1/ps1_savefile.h b/src/ps1/ps1_savefile.h
 new file mode 100644
-index 0000000..c397ded
+index 0000000..9eb788c
 --- /dev/null
 +++ b/src/ps1/ps1_savefile.h
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,44 @@
 +#pragma once
 +
 +#include <stdbool.h>
@@ -337,7 +372,8 @@ index 0000000..c397ded
 + * a bridge on the USB port needs. Only files under MemoryCards/PS1/, and only names that end in
 + * .mcd, .mcd.new or .mcd.bak.
 + *
-+ * Nothing is ever written to an image that exists. An upload goes to <card>.mcd.new; "adopt" then
++ * Nothing is ever written to an image that exists. An upload goes to <card>.mcd.new, from nothing
++ * or from a copy of the card ("stage"); "adopt" then
 + * puts it in the card's place and keeps what was there as <card>.mcd.bak; "retire" moves a card to
 + * its .bak. The image in use is not touched under the console: adopting or retiring it is queued
 + * and done by the card switch, between closing the old image and opening the new one, which is
@@ -360,7 +396,10 @@ index 0000000..c397ded
 +
 +/* Reads up to *count bytes (at most PS1_SAVEFILE_CHUNK) at offset; *count is what was read. */
 +ps1_savefile_result_t ps1_savefile_get(const char* path, uint32_t offset, uint8_t* out, size_t* count);
-+/* Writes into <card>.mcd.new only; offset 0 starts the file over. */
++/* Starts <card>.mcd.new as a copy of the card, for an upload that only changes some of it. */
++ps1_savefile_result_t ps1_savefile_stage(const char* path);
++/* Writes into <card>.mcd.new only; offset 0 starts the file over, unless the file is a whole card
++ * (a staged copy, or a finished upload), where a piece goes over what is there. */
 +ps1_savefile_result_t ps1_savefile_put(const char* path, uint32_t offset, const uint8_t* data, size_t count);
 +ps1_savefile_result_t ps1_savefile_adopt(const char* path);
 +ps1_savefile_result_t ps1_savefile_retire(const char* path);
@@ -368,7 +407,7 @@ index 0000000..c397ded
 +/* For the card switch, with the image closed. */
 +void ps1_savefile_apply_pending(void);
 diff --git a/src/serial_input.c b/src/serial_input.c
-index 446b00f..16808a6 100644
+index 446b00f..79ef67b 100644
 --- a/src/serial_input.c
 +++ b/src/serial_input.c
 @@ -15,6 +15,7 @@
@@ -389,18 +428,19 @@ index 446b00f..16808a6 100644
  #define SERIAL_INPUT_MAX_ARGS   8
  #define SERIAL_INPUT_PATH_SIZE  128
  #define SERIAL_INPUT_LS_MAX     512
-@@ -57,6 +59,10 @@ typedef enum {
+@@ -57,6 +59,11 @@ typedef enum {
      SERIAL_INPUT_CMD_STAT,
      SERIAL_INPUT_CMD_STATUS,
      SERIAL_INPUT_CMD_LINK,
 +    SERIAL_INPUT_CMD_GET,
 +    SERIAL_INPUT_CMD_PUT,
++    SERIAL_INPUT_CMD_STAGE,
 +    SERIAL_INPUT_CMD_ADOPT,
 +    SERIAL_INPUT_CMD_RETIRE,
      SERIAL_INPUT_CMD_HELP
  } serial_input_cmd_t;
  
-@@ -66,6 +72,9 @@ typedef struct {
+@@ -66,6 +73,9 @@ typedef struct {
      int channel;
      char gameid[16];
      char path[SERIAL_INPUT_PATH_SIZE];
@@ -410,18 +450,19 @@ index 446b00f..16808a6 100644
      const char* error;
  } serial_input_cmd_data_t;
  
-@@ -79,6 +88,10 @@ static const char help_text[] =
+@@ -79,6 +89,11 @@ static const char help_text[] =
      "  stat <path>                         - Show whether a path exists, its type and size\n"
      "  status                              - Show the PS1 card in use and the link counters\n"
      "  link <hex>                          - Queue bytes for the program on the PS1 (MMCE command 2Ah)\n"
 +    "  get <card.mcd> <offset> <count>     - Read up to 512 bytes of a PS1 card image, as hex\n"
-+    "  put <card.mcd.new> <offset> <hex>   - Write the next bytes of an upload (offset 0 starts it)\n"
++    "  stage <card.mcd>                    - Start <card.mcd.new> as a copy of the card\n"
++    "  put <card.mcd.new> <offset> <hex>   - Write the next bytes of an upload, or over a staged copy\n"
 +    "  adopt <card.mcd>                    - Put <card.mcd.new> in the card's place; the old one becomes .bak\n"
 +    "  retire <card.mcd>                   - Move a card image to its .bak\n"
      "  reset bl                            - Reset to bootloader\n"
      "  reset dev                           - Reset device\n"
      "  channel up                          - Channel up\n"
-@@ -184,6 +197,19 @@ static bool parse_int_arg(const char* text, int* value) {
+@@ -184,6 +199,19 @@ static bool parse_int_arg(const char* text, int* value) {
      return true;
  }
  
@@ -441,7 +482,7 @@ index 446b00f..16808a6 100644
  static bool parse_optional_channel(int argc, char* argv[], int start_arg, int* channel, const char** error) {
      *channel = -1;
  
-@@ -326,6 +352,63 @@ static void cmd_link(const char* hex) {
+@@ -326,6 +354,66 @@ static void cmd_link(const char* hex) {
          printf("Link: queued %u\n", (unsigned)(length / 2));
  }
  
@@ -489,6 +530,9 @@ index 446b00f..16808a6 100644
 +            result = ps1_savefile_put(cmd_data->path, cmd_data->offset, bytes, length / 2);
 +            break;
 +        }
++        case SERIAL_INPUT_CMD_STAGE:
++            result = ps1_savefile_stage(cmd_data->path);
++            break;
 +        case SERIAL_INPUT_CMD_ADOPT:
 +            result = ps1_savefile_adopt(cmd_data->path);
 +            break;
@@ -505,7 +549,7 @@ index 446b00f..16808a6 100644
  static void parse_command(char* input, serial_input_cmd_data_t* cmd_data) {
      char* argv[SERIAL_INPUT_MAX_ARGS];
      int argc;
-@@ -359,6 +442,27 @@ static void parse_command(char* input, serial_input_cmd_data_t* cmd_data) {
+@@ -359,6 +447,27 @@ static void parse_command(char* input, serial_input_cmd_data_t* cmd_data) {
          if (!copy_path_arg(argv[1], cmd_data)) {
              cmd_data->cmd = SERIAL_INPUT_CMD_INVALID;
          }
@@ -525,20 +569,21 @@ index 446b00f..16808a6 100644
 +        } else {
 +            strcpy(cmd_data->data, argv[3]);
 +        }
-+    } else if ((argc == 2) && ((strcmp(argv[0], "adopt") == 0) || (strcmp(argv[0], "retire") == 0))) {
-+        cmd_data->cmd = (argv[0][0] == 'a') ? SERIAL_INPUT_CMD_ADOPT : SERIAL_INPUT_CMD_RETIRE;
++    } else if ((argc == 2) && ((strcmp(argv[0], "adopt") == 0) || (strcmp(argv[0], "retire") == 0) || (strcmp(argv[0], "stage") == 0))) {
++        cmd_data->cmd = (argv[0][0] == 'a') ? SERIAL_INPUT_CMD_ADOPT : (argv[0][0] == 's') ? SERIAL_INPUT_CMD_STAGE : SERIAL_INPUT_CMD_RETIRE;
 +        if (!copy_path_arg(argv[1], cmd_data)) {
 +            cmd_data->cmd = SERIAL_INPUT_CMD_INVALID;
 +        }
      } else if ((argc == 2) && (strcmp(argv[0], "stat") == 0)) {
          cmd_data->cmd = SERIAL_INPUT_CMD_STAT;
          if (!copy_path_arg(argv[1], cmd_data)) {
-@@ -609,6 +713,12 @@ static void execute_command(const serial_input_cmd_data_t* cmd_data) {
+@@ -609,6 +718,13 @@ static void execute_command(const serial_input_cmd_data_t* cmd_data) {
          case SERIAL_INPUT_CMD_LINK:
              cmd_link(cmd_data->path);
              break;
 +        case SERIAL_INPUT_CMD_GET:
 +        case SERIAL_INPUT_CMD_PUT:
++        case SERIAL_INPUT_CMD_STAGE:
 +        case SERIAL_INPUT_CMD_ADOPT:
 +        case SERIAL_INPUT_CMD_RETIRE:
 +            cmd_savefile(cmd_data);
@@ -546,7 +591,7 @@ index 446b00f..16808a6 100644
          case SERIAL_INPUT_CMD_HELP:
              printf("%s", help_text);
              break;
-@@ -616,8 +726,8 @@ static void execute_command(const serial_input_cmd_data_t* cmd_data) {
+@@ -616,8 +732,8 @@ static void execute_command(const serial_input_cmd_data_t* cmd_data) {
  }
  
  static void submit_line(void) {
@@ -595,10 +640,10 @@ index 0000000..d3e089a
 +int sd_rename(const char* old_path, const char* new_path);
 diff --git a/tests/ps1/test_savefile.c b/tests/ps1/test_savefile.c
 new file mode 100644
-index 0000000..509ae0e
+index 0000000..d1edc46
 --- /dev/null
 +++ b/tests/ps1/test_savefile.c
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,159 @@
 +/* Card images read and replaced over the console (src/ps1/ps1_savefile.c), against a folder of
 + * this computer standing in for the SD card. */
 +#include <assert.h>
@@ -727,6 +772,28 @@ index 0000000..509ae0e
 +    in_use_path = "";
 +    ps1_savefile_apply_pending();
 +    assert(!sd_exists(CARD) && first_byte(CARD ".bak") == 0x44);
++
++    /* a change to part of a card: staged as a copy, a piece written over it, adopted */
++    make(OTHER, 0x55, PS1_SAVEFILE_CARD_BYTES);
++    assert(ps1_savefile_stage(CARD) == PS1_SAVEFILE_NOT_FOUND);                     /* retired above */
++    assert(ps1_savefile_stage(OTHER ".new") == PS1_SAVEFILE_BAD_PATH);
++    assert(ps1_savefile_stage(OTHER) == PS1_SAVEFILE_OK && first_byte(OTHER ".new") == 0x55);
++    memset(bytes, 0x66, sizeof(bytes));
++    assert(ps1_savefile_put(OTHER ".new", 8192, bytes, 128) == PS1_SAVEFILE_OK);    /* not at the end, not in order */
++    assert(ps1_savefile_put(OTHER ".new", 0, bytes, 128) == PS1_SAVEFILE_OK);       /* offset 0 does not start it over */
++    assert(ps1_savefile_put(OTHER ".new", PS1_SAVEFILE_CARD_BYTES - 64, bytes, 128) == PS1_SAVEFILE_BAD_SIZE);
++    assert(ps1_savefile_adopt(OTHER) == PS1_SAVEFILE_OK && first_byte(OTHER) == 0x66 && first_byte(OTHER ".bak") == 0x55);
++    count = 512;
++    assert(ps1_savefile_get(OTHER, 8192 - 256, bytes, &count) == PS1_SAVEFILE_OK && bytes[255] == 0x55 && bytes[256] == 0x66 && bytes[383] == 0x66 && bytes[384] == 0x55);
++    count = 16;
++    assert(ps1_savefile_get(OTHER, PS1_SAVEFILE_CARD_BYTES - 16, bytes, &count) == PS1_SAVEFILE_OK && count == 16 && bytes[15] == 0x55);
++    in_use_path = OTHER;                                                            /* in use with writes on their way: not now */
++    waiting = 1;
++    assert(ps1_savefile_stage(OTHER) == PS1_SAVEFILE_BUSY);
++    waiting = 0;
++    in_use_path = "";
++    make(OTHER, 0x55, 1000);                                                        /* not a card */
++    assert(ps1_savefile_stage(OTHER) == PS1_SAVEFILE_BAD_SIZE);
 +
 +    /* the backup can be read back, which is how a card comes out of it again */
 +    count = 512;

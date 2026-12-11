@@ -176,5 +176,6 @@
  "Trecho inválido.": "Ungültiger Bereich.",
  "Cartão inválido.": "Ungültige Karte.",
  "O console acabou de gravar neste cartão. Tente de novo em instantes.": "Die Konsole hat gerade auf diese Karte geschrieben. Versuch es gleich noch einmal.",
- "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "Ein Spiel läuft. Beende das Spiel, bevor du die Spielstände anfasst."
+ "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "Ein Spiel läuft. Beende das Spiel, bevor du die Spielstände anfasst.",
+ "Gravando no cartão... ": "Karte wird beschrieben... "
 }

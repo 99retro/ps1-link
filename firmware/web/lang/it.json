@@ -176,5 +176,6 @@
  "Trecho inválido.": "Intervallo non valido.",
  "Cartão inválido.": "Card non valida.",
  "O console acabou de gravar neste cartão. Tente de novo em instantes.": "La console ha appena scritto su questa card. Riprova tra un momento.",
- "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "C'è un gioco in esecuzione. Chiudi il gioco prima di toccare i salvataggi."
+ "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "C'è un gioco in esecuzione. Chiudi il gioco prima di toccare i salvataggi.",
+ "Gravando no cartão... ": "Scrittura sulla card... "
 }

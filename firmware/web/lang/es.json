@@ -176,5 +176,6 @@
  "Trecho inválido.": "Tramo no válido.",
  "Cartão inválido.": "Tarjeta no válida.",
  "O console acabou de gravar neste cartão. Tente de novo em instantes.": "La consola acaba de escribir en esta tarjeta. Inténtalo de nuevo en un momento.",
- "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "Hay un juego en marcha. Cierra el juego antes de tocar las partidas."
+ "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "Hay un juego en marcha. Cierra el juego antes de tocar las partidas.",
+ "Gravando no cartão... ": "Escribiendo en la tarjeta... "
 }

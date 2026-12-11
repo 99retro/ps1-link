@@ -176,5 +176,6 @@
  "Trecho inválido.": "範囲が正しくありません。",
  "Cartão inválido.": "カードが正しくありません。",
  "O console acabou de gravar neste cartão. Tente de novo em instantes.": "本体がこのカードに書き込んだところです。少し待ってからもう一度お試しください。",
- "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "ゲームが動作中です。セーブを操作する前にゲームを終了してください。"
+ "Há um jogo rodando. Feche o jogo antes de mexer nos saves.": "ゲームが動作中です。セーブを操作する前にゲームを終了してください。",
+ "Gravando no cartão... ": "カードに書き込み中... "
 }
