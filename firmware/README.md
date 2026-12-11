@@ -18,6 +18,7 @@ Checks that run on a computer:
 c++ -std=c++17 -Isrc test/test_link_core.cpp -o /tmp/l && /tmp/l     # the agent's protocol, with losses
 c++ -std=c++17 -Isrc test/test_card_text.cpp -o /tmp/c && /tmp/c
 c++ -std=c++17 -Isrc test/test_cdc_find.cpp  -o /tmp/d && /tmp/d
+node test/test_mc.js                                                # the memory card format, as the page's save manager handles it
 ```
 
 | File | What it holds |
@@ -37,3 +38,8 @@ cable.
 
 The API, briefly: `GET /api/status`, `/api/live`, `/api/history`, `/api/cards`;
 `GET /api/live/popup?title=Hello` shows a balloon without an unlock, to see it on the TV.
+
+Saves (needs card firmware `1.5.2-link3`; refused while a game runs): `GET /api/save/read?path=Card1/Card1-1.mcd&off=0&n=2048`
+answers the bytes; `POST /api/save/write` (`path`, `off`, `data` in hex) fills a new image,
+`POST /api/save/adopt` puts it in place and `POST /api/save/retire` removes a card. The card keeps
+what was there as `.bak` on the microSD. The page reads and rewrites the image itself.

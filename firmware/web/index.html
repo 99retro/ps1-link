@@ -86,6 +86,7 @@ button.rowi{cursor:pointer}button.rowi:hover,button.rowi:focus-visible{outline:2
 .rowi .pts{margin-left:auto;white-space:nowrap;color:#ffe45c}
 .rowi.off{opacity:.6}.rowi.off .pts{color:#b9baff}
 #ra-title{margin:2.4vh 0 0;font-size:clamp(18px,2.8vw,30px)}
+.svb{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.9em}.svb .rowi,.rowi .rowi{width:auto;cursor:pointer}.rowi canvas{flex:none;width:48px;height:48px;image-rendering:pixelated;border:2px solid var(--line);background:#0b0b40}.rowi .do{margin-left:auto;display:flex;gap:.5em;flex:none}
 .acct{display:flex;flex-wrap:wrap;gap:.6em 1.4em;align-items:center;justify-content:space-between;font:700 15px/1.3 Arial,Helvetica,sans-serif}
 @media (max-width:720px){
  main{padding:3vh 5vw}
@@ -132,10 +133,20 @@ button.rowi{cursor:pointer}button.rowi:hover,button.rowi:focus-visible{outline:2
     <button class="item sm" data-step="up" data-pal="6"><canvas></canvas><span class="chrome">Próximo</span></button>
     <button class="item sm" data-step="down" data-pal="7"><canvas></canvas><span class="chrome">Anterior</span></button>
     <button class="item sm" id="reread" data-pal="0"><canvas></canvas><span class="chrome">Atualizar</span></button>
+    <button class="item sm" id="saves" data-pal="2"><canvas></canvas><span class="chrome">Saves</span></button>
    </div>
    <div class="slots" id="chans"></div>
   </div>
   <div class="bar" id="info">...</div>
+ </section>
+
+ <section id="v-saves" class="view" hidden>
+  <header class="top"><button class="item sm" data-back data-pal="4"><canvas></canvas><span class="chrome">&#9664; Voltar</span></button><div class="tag">Saves</div></header>
+  <div class="panel"><div class="acct"><span id="sv-name"></span><span id="sv-free"></span></div>
+   <div class="svb"><button class="rowi tr" id="sv-dl">Baixar cartão</button><button class="rowi tr" id="sv-up">Enviar cartão</button><button class="rowi tr" id="sv-add">Enviar save</button><button class="rowi tr" id="sv-rm">Apagar cartão</button></div></div>
+  <div class="rows" id="sv-list"></div>
+  <input type="file" id="sv-file" hidden>
+  <div class="bar" id="sv-info">...</div>
  </section>
 
  <section id="v-ra" class="view" hidden>
@@ -184,7 +195,7 @@ const L=/*LANGS*/{};
 let LANG='';try{LANG=localStorage.getItem('lang')||''}catch(e){}
 if(!LANGS[LANG])LANG=(navigator.languages||[navigator.language||'en']).map(l=>l.toLowerCase().slice(0,2)).find(l=>LANGS[l])||'en';
 const D=L[LANG]||{},T=s=>typeof s==='string'&&D[s]!==undefined?D[s]:s;
-if(LANG!=='pt'){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;$$('.chrome,.tag,label,h2,.bar').forEach(e=>{if(!e.children.length){const k=e.textContent.trim();if(D[k])e.textContent=D[k]}});$$('[placeholder]').forEach(e=>e.placeholder=T(e.placeholder))}
+if(LANG!=='pt'){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;$$('.chrome,.tag,label,h2,.bar,.tr').forEach(e=>{if(!e.children.length){const k=e.textContent.trim();if(D[k])e.textContent=D[k]}});$$('[placeholder]').forEach(e=>e.placeholder=T(e.placeholder))}
 // paint splashes: low-resolution blotches in the console's rainbow, different for every button
 const INKS=[['#ff2a2a','#ff7a00','#ffd800','#b8ff00','#3cff3c','#ff3ad0'],['#ff3ad0','#ff00a0','#ff7a00','#ffd800','#ffe800','#ff4a2a'],
  ['#3cff3c','#00e0ff','#3a6aff','#ff3ad0','#ffd800'],['#ffd800','#ff7a00','#ff2a2a','#ff3ad0','#8a5cff'],
@@ -207,8 +218,8 @@ let state=null,cards=[],sel=null,selCh=1;
 // every screen has an address (#/memory-card, #/conquistas/11240...), so the browser's back and forward work too
 const ROUTES={'':'main','memory-card':'cards','conquistas':'ra','sistema':'system'};
 const path=()=>location.hash.replace(/^#\/?/,'');
-function route(){const[a,b]=path().split('/'),v=ROUTES[a]||'main';$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
- if(v==='cards')loadCards();if(v==='ra')raShow(b);scrollTo(0,0)}
+function route(){const[a,b,c]=path().split('/'),v=a==='memory-card'&&b?'saves':ROUTES[a]||'main';$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ if(v==='cards')loadCards();if(v==='ra')raShow(b);if(v==='saves')svShow(decodeURIComponent(b),+c||1);scrollTo(0,0)}
 const go=p=>{if(path()===p)route();else location.hash='#/'+p};
 const back=()=>{const p=path();go(p.includes('/')?p.split('/')[0]:'')};
 addEventListener('hashchange',route);
@@ -233,6 +244,7 @@ function draw(){
   if(c)e.onclick=()=>{selCh=n;draw();describe()};H.append(e)}
  for(let n=8;n<15;n++)H.append(tile('ghost','',''));
  $('#use').disabled=!c||!/^(Card\d+|[A-Z]{4}[-_]\d{3,5}(\.\d\d)?)$/.test(c.name);
+ $('#saves').disabled=!c||!c.channels.includes(selCh);
 }
 function describe(){
  const c=cards.find(x=>x.name===sel);if(!c)return say(cards.length?'Escolha um cartão.':'Nenhum cartão encontrado.');
@@ -252,6 +264,7 @@ async function loadCards(tries=0){
 $('#use').onclick=async()=>{const c=cards.find(x=>x.name===sel);if(!c)return;say('Trocando...');
  try{const r=await post('/api/card',{name:c.name,channel:selCh});say(r.ok?T('Em uso: ')+c.name+T(' · canal ')+selCh:(r.error||'O cartão recusou.'));await tick();draw();if(r.ok)setTimeout(()=>loadCards(1),1500)}catch(e){say('Sem resposta do Link.')}};
 $('#reread').onclick=()=>{say('Lendo o cartão...');loadCards()};
+$('#saves').onclick=()=>{const c=cards.find(x=>x.name===sel);if(c)go('memory-card/'+encodeURIComponent(c.name)+'/'+selCh)};
 $$('[data-step]').forEach(b=>b.onclick=async()=>{say('Trocando...');
  try{const r=await post('/api/step',{dir:b.dataset.step});say(r.ok?(b.dataset.step==='up'?T('Próximo cartão.'):T('Cartão anterior.'))+T(' Confira na tela do cartão.'):(r.error||'O cartão recusou.'));await tick();draw()}catch(e){say('Sem resposta do Link.')}});
 
@@ -296,6 +309,89 @@ form('#f-wifi','/api/wifi');form('#f-mqtt','/api/mqtt');
 api('/api/other').then(r=>{if(!r.ok)return;$('#other').hidden=false;$('#o-what').textContent=T('o que estava aqui antes do PS1 Link (')+r.slot+')';
  $('#swap').onclick=async()=>{if(!confirm(T('Reiniciar a placa no outro firmware (o que estava nela antes do PS1 Link)?')))return;
   try{const x=await post('/api/other',{});sys(x.ok?'Reiniciando no outro firmware. Esta página deixa de responder.':(x.error||'Não foi possível trocar.'))}catch(e){sys('A placa reiniciou.')}}}).catch(()=>{});
+
+//<mc> The PlayStation memory card's format, without the page (test/test_mc.js runs this part alone).
+// An image is 131072 bytes: 16 blocks of 8192. Block 0 is the directory, a frame of 128 bytes per
+// block; the other fifteen hold the saves, whose first block starts with a title and an icon.
+function mcSum(img,at){let x=0;for(let i=0;i<127;i++)x^=img[at+i];return x}
+const mcIs=img=>img.length>=2048&&img[0]===0x4D&&img[1]===0x43;
+function mcDir(img){const out=[];
+ for(let i=1;i<16;i++){const at=i*128;if(img[at]!==0x51)continue;
+  const blocks=[i];let next=img[at+8]|img[at+9]<<8,guard=0;
+  while(next<15&&guard++<15){blocks.push(next+1);const n=(next+1)*128;next=img[n+8]|img[n+9]<<8}
+  let name='';for(let k=0;k<20&&img[at+10+k];k++)name+=String.fromCharCode(img[at+10+k]);
+  out.push({block:i,blocks,name})}
+ return out}
+const mcFree=img=>{const f=[];for(let i=1;i<16;i++)if((img[i*128]&0xF0)===0xA0)f.push(i);return f};
+// The first 256 bytes of a save: its title, and its icon as 16x16 RGBA.
+function mcHead(b){let end=4;while(end<68&&(b[end]||b[end+1]))end+=2;
+ let title='';try{title=new TextDecoder('shift-jis').decode(b.subarray(4,end)).normalize('NFKC').trim()}catch(e){}
+ const icon=new Uint8ClampedArray(1024);
+ for(let p=0;p<256;p++){const n=b[128+(p>>1)]>>(p&1?4:0)&15,c=b[96+2*n]|b[97+2*n]<<8;
+  icon[4*p]=(c&31)*255/31;icon[4*p+1]=(c>>5&31)*255/31;icon[4*p+2]=(c>>10&31)*255/31;icon[4*p+3]=255}
+ return{title,icon}}
+function mcDelete(img,save){for(const b of save.blocks){const at=b*128;img.fill(0,at,at+128);img[at]=0xA0;img[at+8]=img[at+9]=0xFF;img[at+127]=mcSum(img,at)}}
+// A save on its own, as a .mcs file: its directory frame, then its blocks.
+function mcExport(img,save){const out=new Uint8Array(128+save.blocks.length*8192);out.set(img.subarray(save.block*128,save.block*128+128));
+ save.blocks.forEach((b,k)=>out.set(img.subarray(b*8192,b*8192+8192),128+k*8192));return out}
+// Puts a .mcs into a card: '' when done, else why not ('format', 'exists', 'full').
+function mcImport(img,mcs){const n=(mcs.length-128)/8192;if(n<1||n>15||n%1||mcs[0]!==0x51||mcs[128]!==0x53||mcs[129]!==0x43)return'format';
+ let name='';for(let k=0;k<20&&mcs[10+k];k++)name+=String.fromCharCode(mcs[10+k]);
+ if(mcDir(img).some(s=>s.name===name))return'exists';
+ const free=mcFree(img);if(free.length<n)return'full';
+ for(let k=0;k<n;k++){const b=free[k],at=b*128;img.fill(0,at,at+128);img[at]=k===0?0x51:k===n-1?0x53:0x52;
+  if(k===0){const size=n*8192;img[at+4]=size&255;img[at+5]=size>>8&255;img[at+6]=size>>16;img.set(mcs.subarray(10,31),at+10)}
+  const nx=k===n-1?0xFFFF:free[k+1]-1;img[at+8]=nx&255;img[at+9]=nx>>8;img[at+127]=mcSum(img,at);
+  img.set(mcs.subarray(128+k*8192,128+(k+1)*8192),b*8192)}
+ return''}
+//</mc>
+
+// Saves: what is inside a card image, read and sent in pieces through the Link. Anything that
+// changes the card fetches the whole image, changes it here and sends it back; the card keeps what
+// it had as a copy next to it (.bak) and refuses while a game is running.
+let SV=null;
+const svSay=t=>$('#sv-info').textContent=T(t),svPath=(f,c)=>f+'/'+(f==='BOOT'?'BootCard':f)+'-'+c+'.mcd';
+async function svGet(off,n){for(let tries=0;;tries++){
+  const r=await fetch('/api/save/read?path='+encodeURIComponent(SV.path)+'&off='+off+'&n='+n);
+  if((r.headers.get('content-type')||'').startsWith('application/octet-stream'))return new Uint8Array(await r.arrayBuffer());
+  const j=await r.json();if(j.busy&&tries<8)await new Promise(f=>setTimeout(f,400));else throw new Error(T(j.error||'Sem resposta do Link.'))}}
+async function svAll(){const img=new Uint8Array(131072);
+ for(let off=0;off<131072;off+=2048){svSay(T('Baixando o cartão... ')+Math.round(off/1310.72)+'%');img.set(await svGet(off,2048),off)}return img}
+async function svPut(img){
+ for(let off=0;off<131072;off+=2048){svSay(T('Enviando o cartão... ')+Math.round(off/1310.72)+'%');let hex='';
+  for(let i=0;i<2048;i++)hex+=(img[off+i]>>4).toString(16)+(img[off+i]&15).toString(16);
+  const r=await post('/api/save/write',{path:SV.path,off,data:hex});if(!r.ok)throw new Error(T(r.error||'Sem resposta do Link.'))}
+ const r=await post('/api/save/adopt',{path:SV.path});if(!r.ok)throw new Error(T(r.error||'Sem resposta do Link.'))}
+function svFile(bytes,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const svPick=accept=>new Promise(done=>{const f=$('#sv-file');f.value='';f.accept=accept;f.onchange=async()=>done(f.files[0]?new Uint8Array(await f.files[0].arrayBuffer()):null);f.click()});
+// Each button: what it does, said in the bar while it runs; an error stays there.
+const svDo=(id,work)=>$(id).onclick=async()=>{if(SV.busy)return;SV.busy=true;try{if(await work()!==false)await svList()}catch(e){svSay(e.message||'Sem resposta do Link.')}SV.busy=false};
+async function svList(){const L=$('#sv-list');L.textContent='';$('#sv-free').textContent='';svSay('Lendo o cartão...');
+ const dir=await svGet(0,2048);if(!mcIs(dir))return svSay('Este cartão não está formatado como memory card de PlayStation.');
+ const saves=mcDir(dir);$('#sv-free').textContent=mcFree(dir).length+T(' de 15 blocos livres');
+ for(const s of saves){const h=mcHead(await svGet(s.block*8192,256)),r=document.createElement('div'),c=document.createElement('canvas'),tx=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small'),dd=document.createElement('span');
+  r.className='rowi';c.width=c.height=16;c.getContext('2d').putImageData(new ImageData(h.icon,16,16),0,0);b.textContent=h.title||s.name;
+  sm.textContent=s.name+' · '+s.blocks.length+T(s.blocks.length>1?' blocos':' bloco');tx.append(b,sm);dd.className='do';
+  for(const[label,act]of[['Baixar',async()=>{const out=new Uint8Array(128+s.blocks.length*8192);out.set(dir.subarray(s.block*128,s.block*128+128));
+     for(let k=0;k<s.blocks.length;k++)for(let o=0;o<8192;o+=2048){svSay(T('Baixando o save... ')+Math.round((k*8192+o)/(81.92*s.blocks.length))+'%');out.set(await svGet(s.blocks[k]*8192+o,2048),128+k*8192+o)}
+     svFile(out,s.name+'.mcs');svSay(saves.length+T(saves.length===1?' save neste cartão.':' saves neste cartão.'));return false}],
+    ['Apagar',async()=>{if(!confirm(T('Apagar este save? O cartão de antes fica guardado como cópia no microSD.')))return false;
+     const img=await svAll(),now=mcDir(img).find(x=>x.block===s.block&&x.name===s.name);if(!now)throw new Error(T('O cartão mudou. Atualize a lista.'));mcDelete(img,now);await svPut(img)}]]){
+   const x=document.createElement('button');x.className='rowi';x.textContent=T(label);dd.append(x);
+   x.onclick=async()=>{if(SV.busy)return;SV.busy=true;try{if(await act()!==false)await svList()}catch(e){svSay(e.message||'Sem resposta do Link.')}SV.busy=false}}
+  r.append(c,tx,dd);L.append(r)}
+ svSay(saves.length?saves.length+T(saves.length===1?' save neste cartão.':' saves neste cartão.'):'Nenhum save neste cartão.')}
+async function svShow(folder,ch){SV={path:svPath(folder,ch),busy:true};$('#sv-name').textContent=folder+T(' · canal ')+ch;
+ try{await svList()}catch(e){$('#sv-list').textContent='';svSay(e.message||'Sem resposta do Link.')}SV.busy=false}
+svDo('#sv-dl',async()=>{svFile(await svAll(),SV.path.split('/')[1]);svSay('Cartão baixado.');return false});
+svDo('#sv-up',async()=>{let f=await svPick('.mcd,.mcr,.mc,.gme,.bin,.srm');if(!f)return false;if(f.length===134976)f=f.subarray(3904);
+ if(f.length!==131072||!mcIs(f)){svSay('Este arquivo não é um memory card de PlayStation.');return false}
+ if(!confirm(T('Trocar este cartão pelo arquivo? O cartão de antes fica guardado como cópia no microSD.')))return false;await svPut(f)});
+svDo('#sv-add',async()=>{const f=await svPick('.mcs');if(!f)return false;const img=await svAll(),why=mcImport(img,f);
+ if(why){svSay({format:'Este arquivo não é um save de PlayStation (.mcs).',exists:'Este cartão já tem um save com esse nome.',full:'Não há blocos livres suficientes neste cartão.'}[why]);return false}await svPut(img)});
+svDo('#sv-rm',async()=>{if(!confirm(T('Apagar este cartão inteiro? Ele fica guardado como cópia no microSD.')))return false;
+ const r=await post('/api/save/retire',{path:SV.path});if(!r.ok)throw new Error(T(r.error||'Sem resposta do Link.'));cards_gone();return false});
+function cards_gone(){cards=[];back()}
 
 // RetroAchievements: the account, a search over the PlayStation games and each game's set with what is unlocked
 let raMe=null,raGames=null,raJob=0;

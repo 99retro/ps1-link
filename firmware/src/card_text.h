@@ -1,5 +1,6 @@
 // Pure text helpers for the sd2psXtd serial console (no hardware): what to send and how to read the answers.
 #pragma once
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #include <string>
@@ -88,6 +89,42 @@ inline std::string select_command(const std::string &name, int channel) {
     if (name[4] != '-' && name[4] != '_') return "";
     for (size_t i = 5; i < name.size(); i++) if (!((name[i] >= '0' && name[i] <= '9') || name[i] == '.')) return "";
     return "set game " + name + tail;
+}
+
+// ---- the save manager: card images read and replaced through the card's console (get, put, adopt,
+// retire: card firmware 1.5.2-link3 and later)
+
+// "Card1/Card1-1.mcd" as the page names a card image, to the path the card wants; "" when it is
+// anything but a folder and an .mcd file made of plain characters.
+inline std::string save_path(const std::string &name) {
+    size_t slash = name.find('/');
+    if (slash == std::string::npos || slash == 0 || slash > 32 || name.find('/', slash + 1) != std::string::npos) return "";
+    if (name.size() < slash + 6 || name.size() > slash + 48 || name.compare(name.size() - 4, 4, ".mcd") != 0) return "";
+    if (name.find("..") != std::string::npos) return "";
+    for (char ch : name)
+        if (!(isalnum((unsigned char)ch) || ch == '_' || ch == '-' || ch == '.' || ch == '/')) return "";
+    return "MemoryCards/PS1/" + name;
+}
+
+// What the card answered to one of those commands: the text after "!F " (true), or the reason after
+// "!E " (false). A console that does not know the command answers neither: "" and false.
+inline bool file_answer(const std::string &raw, std::string &text) {
+    text.clear();
+    for (size_t at = 0; at < raw.size();) {
+        size_t end = raw.find('\n', at);
+        if (end == std::string::npos) end = raw.size();
+        std::string line = raw.substr(at, end - at);
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+        size_t mark = line.find("!F ");
+        if (mark == std::string::npos) mark = line.find("!E ");
+        // The line itself, not its echo: the echo has the command before it, never the mark at its start.
+        if (mark == 0 || (mark == 2 && line.compare(0, 2, "> ") == 0)) {
+            text = line.substr(mark + 3);
+            return line[mark + 1] == 'F';
+        }
+        at = end + 1;
+    }
+    return false;
 }
 
 }  // namespace card

@@ -36,5 +36,20 @@ int main() {
     assert(card::select_command("Card1", 9) == "");
     assert(card::select_command("Card1 ; set mode ps2", 1) == "");   // nothing but the two shapes gets through
     assert(card::select_command("RPGs", 1) == "");
+    // the save manager's paths and answers
+    assert(card::save_path("Card1/Card1-1.mcd") == "MemoryCards/PS1/Card1/Card1-1.mcd");
+    assert(card::save_path("SLUS-00594/SLUS-00594-8.mcd") == "MemoryCards/PS1/SLUS-00594/SLUS-00594-8.mcd");
+    assert(card::save_path("BOOT/BootCard-1.mcd") == "MemoryCards/PS1/BOOT/BootCard-1.mcd");
+    for (const char *bad : {"", "Card1-1.mcd", "/Card1-1.mcd", "Card1/", "Card1/a/b.mcd", "../x/y.mcd", "Card1/..mcd", "Card1/Card1-1.mcd.new",
+                            "Card1/Card1-1.ini", "Card 1/Card1-1.mcd", "Card1/Card1-1.mcd;rm"})
+        assert(card::save_path(bad).empty());
+    {
+        std::string text;
+        assert(card::file_answer("get MemoryCards/PS1/Card1/Card1-1.mcd 0 4\r\n!F 0 4d430000\r\n> ", text) && text == "0 4d430000");
+        assert(card::file_answer("!L 000000\r\nadopt x\r\n!F queued\r\n> ", text) && text == "queued");
+        assert(!card::file_answer("put x 128 00\r\n!E bad size\r\n> ", text) && text == "bad size");
+        assert(!card::file_answer("get x 0 4\r\nUnknown command. Type 'help' for available commands.\r\n> ", text) && text.empty());
+        assert(card::file_answer("> !F ok\r\n> ", text) && text == "ok");
+    }
     return 0;
 }

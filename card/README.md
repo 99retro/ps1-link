@@ -1,7 +1,7 @@
 # The card firmware
 
-PS1 Link needs the memory card to carry bytes between the console and its USB port. That is one
-addition to [sd2psXtd](https://github.com/sd2psXtd/firmware) 1.5.2, kept here as a patch:
+PS1 Link needs the memory card to carry bytes between the console and its USB port. That is an
+addition to [sd2psXtd](https://github.com/sd2psXtd/firmware) 1.5.2, kept here as patches:
 
 - `0001-feat-ps1-link-relay-…patch`: MMCE command `2Ah` (the console hands the card up to 64 bytes
   and takes up to 64 back, once per frame), `!L <hex>` lines on the USB serial console for what
@@ -11,6 +11,13 @@ addition to [sd2psXtd](https://github.com/sd2psXtd/firmware) 1.5.2, kept here as
   and 512 of transmit, instead of 64 each, so that the Link can hand the card a batch of `link`
   lines at once. The Link looks at the card's version: from `1.5.2-link2` it sends an unlock
   balloon 120 bytes at a time, before that 48.
+- `0003-feat-ps1-card-images-read-and-replaced-…patch`: the console commands the Link's save manager
+  uses. `get <path> <offset> <count>` answers `!F <offset> <hex>` with a piece of a card image;
+  `put <image>.new <offset> <hex>` writes a piece of a new one; `adopt <image>` puts the `.new` in
+  the place of the image and `retire <image>` takes the image away, both keeping what was there as
+  `<image>.bak`. For the card in use the change waits for the console to let go of it. Version
+  `1.5.2-link3`. **Builds and passes its checks on a computer; never run on a card yet, and not in
+  the ready-made files below.**
 
 ## Ready-made files
 
@@ -46,7 +53,7 @@ The microSD is not written. To go back, flash an official
 ## Building
 
 ```sh
-card/build.sh        # needs git and Docker; clones sd2psXtd, applies the patch, builds all five
+card/build.sh        # needs git and Docker; clones sd2psXtd, applies the patches, builds all five
 ```
 
 The sources stay in `card/src`. sd2psXtd is under the GPL-3.0, and so is this patch.

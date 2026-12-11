@@ -16,6 +16,47 @@ CARDS = [{"name": "Card1", "channels": [1, 2]}, {"name": "Card2", "channels": [1
          {"name": "BOOT", "channels": [1]}, {"name": "SLUS-00594", "channels": [1]}, {"name": "SCUS-94900", "channels": [1, 2, 3]}]
 
 
+def fake_card():
+    """A formatted card with two saves, so the save manager has something to show."""
+    img = bytearray(131072)
+    def close(at):
+        x = 0
+        for b in img[at:at + 127]:
+            x ^= b
+        img[at + 127] = x
+    img[0:2] = b"MC"
+    close(0)
+    for i in range(1, 16):
+        img[i * 128] = 0xA0
+        img[i * 128 + 8:i * 128 + 10] = b"\xff\xff"
+    saves = [("BASLUS-00067DRAX00", "ＣＡＳＴＬＥＶＡＮＩＡ　１", [1], 0x001F), ("BASLUS-00594FF7-S01", "ＦＦ７／ＳＡＶＥ０１", [2, 3], 0x7C00)]
+    for name, title, blocks, colour in saves:
+        for k, b in enumerate(blocks):
+            at = b * 128
+            img[at] = 0x51 if k == 0 else 0x53 if k == len(blocks) - 1 else 0x52
+            img[at + 4:at + 8] = (len(blocks) * 8192).to_bytes(4, "little") if k == 0 else bytes(4)
+            img[at + 8:at + 10] = (blocks[k + 1] - 1).to_bytes(2, "little") if k + 1 < len(blocks) else b"\xff\xff"
+            if k == 0:
+                img[at + 10:at + 10 + len(name)] = name.encode()
+        head = blocks[0] * 8192
+        img[head:head + 4] = bytes([0x53, 0x43, 0x11, len(blocks)])
+        text = title.encode("shift_jis")
+        img[head + 4:head + 4 + len(text)] = text
+        img[head + 98:head + 100] = colour.to_bytes(2, "little")
+        for i in range(128):
+            img[head + 128 + i] = 0x11 if (i // 8 + i % 8) % 2 else 0x00
+    for i in range(1, 16):
+        close(i * 128)
+    return img
+
+
+SAVES = {}          # path -> image, and path + ".new" while one is being sent
+
+
+def card_image(path):
+    return SAVES.setdefault(path, fake_card())
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def send(self, body, kind="application/json; charset=utf-8"):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
@@ -26,7 +67,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        path = urllib.parse.urlparse(self.path).path
+        url = urllib.parse.urlparse(self.path)
+        path, query = url.path, urllib.parse.parse_qs(url.query)
+        if path == "/api/save/read":
+            off, n = int(query["off"][0]), int(query["n"][0])
+            return self.send(bytes(card_image(query["path"][0])[off:off + n]), "application/octet-stream")
         if path == "/":
             return self.send(ui_page.page(os.path.join(ROOT, "..")).encode("utf-8"), "text/html; charset=utf-8")
         if path == "/api/status":
@@ -74,6 +119,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path == "/api/lang":
             STATE["lang"] = form.get("lang", [""])[0]
             return self.send({"ok": True})
+        if self.path == "/api/save/write":
+            new, off, data = SAVES.setdefault(form["path"][0] + ".new", bytearray(131072)), int(form["off"][0]), bytes.fromhex(form["data"][0])
+            new[off:off + len(data)] = data
+        if self.path == "/api/save/adopt":
+            SAVES[form["path"][0]] = SAVES.pop(form["path"][0] + ".new")
+        if self.path == "/api/save/retire":
+            SAVES.pop(form["path"][0], None)
         if self.path == "/api/card":
             STATE["selected"] = {"name": form["name"][0], "channel": int(form["channel"][0])}
         self.send({"ok": True})

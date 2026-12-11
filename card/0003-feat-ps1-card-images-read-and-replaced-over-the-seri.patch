@@ -1,0 +1,741 @@
+From f2bfb924efe9b53d46fba953c662d2fa5a713519 Mon Sep 17 00:00:00 2001
+From: Hudson Brendon <contato.hudsonbrendon@gmail.com>
+Date: Fri, 11 Dec 2026 16:00:00 -0300
+Subject: [PATCH] feat(ps1): card images read and replaced over the serial
+ console
+
+For the save manager of a bridge on the USB port: get, put, adopt and
+retire. Only files under MemoryCards/PS1/ that end in .mcd, .mcd.new or
+.mcd.bak.
+
+Nothing is written to an image that exists. An upload goes to
+<card>.mcd.new, a sector per line, each line refused unless it starts
+where the file ends. "adopt" puts a finished upload (exactly the size of
+a card) in the card's place and keeps what was there as <card>.mcd.bak;
+"retire" moves a card to its .bak. The image in use is not touched under
+the console: adopting or retiring it is queued and done by the card
+switch, between closing the old image and opening the new one, and it is
+not read while sectors still wait to be written to the SD card.
+
+The console's line grows to 448 characters and its buffers leave the
+stack.
+---
+ src/ps1/CMakeLists.txt        |   1 +
+ src/ps1/ps1_cardman.c         |  11 +++
+ src/ps1/ps1_cardman.h         |   2 +
+ src/ps1/ps1_dirty.c           |   5 +
+ src/ps1/ps1_dirty.h           |   1 +
+ src/ps1/ps1_mmce.c            |   2 +
+ src/ps1/ps1_savefile.c        | 168 ++++++++++++++++++++++++++++++++++
+ src/ps1/ps1_savefile.h        |  40 ++++++++
+ src/serial_input.c            | 116 ++++++++++++++++++++++-
+ tests/ps1/run_tests.sh        |   2 +
+ tests/ps1/savefile_stubs/sd.h |  17 ++++
+ tests/ps1/test_savefile.c     | 137 +++++++++++++++++++++++++++
+ 12 files changed, 499 insertions(+), 3 deletions(-)
+ create mode 100644 src/ps1/ps1_savefile.c
+ create mode 100644 src/ps1/ps1_savefile.h
+ create mode 100644 tests/ps1/savefile_stubs/sd.h
+ create mode 100644 tests/ps1/test_savefile.c
+
+diff --git a/src/ps1/CMakeLists.txt b/src/ps1/CMakeLists.txt
+index 8a3ef3d..e4a9054 100644
+--- a/src/ps1/CMakeLists.txt
++++ b/src/ps1/CMakeLists.txt
+@@ -7,6 +7,7 @@ add_library(ps1_card STATIC
+             ${CMAKE_CURRENT_SOURCE_DIR}/ps1_mc_data_interface.c
+             ${CMAKE_CURRENT_SOURCE_DIR}/ps1_mmce.c
+             ${CMAKE_CURRENT_SOURCE_DIR}/ps1_link.c
++            ${CMAKE_CURRENT_SOURCE_DIR}/ps1_savefile.c
+             ${CMAKE_CURRENT_SOURCE_DIR}/ps1_card_backend_pio.c
+             ${CMAKE_CURRENT_SOURCE_DIR}/ps1_card_backend_mca.c
+ )
+diff --git a/src/ps1/ps1_cardman.c b/src/ps1/ps1_cardman.c
+index fa41a2a..ba97e7a 100644
+--- a/src/ps1/ps1_cardman.c
++++ b/src/ps1/ps1_cardman.c
+@@ -43,6 +43,7 @@ static int card_chan;
+ static char folder_name[MAX_FOLDER_NAME_LENGTH];
+ static ps1_cardman_state_t cardman_state;
+ static bool needs_update;
++static char open_path[96];   /* the image in use, for whoever must not touch it (ps1_savefile.c) */
+ 
+ static bool try_set_boot_card() {
+     if (!settings_get_ps1_autoboot())
+@@ -215,6 +216,7 @@ void ps1_cardman_open(void) {
+     }
+ 
+     log(LOG_INFO, "Switching to card path = %s\n", path);
++    snprintf(open_path, sizeof(open_path), "%s", path);
+ 
+     if (!sd_exists(path)) {
+         int fd_template = sd_open(PS1_TEMPLATE_PATH, O_RDONLY);
+@@ -290,6 +292,15 @@ bool ps1_cardman_needs_update(void) {
+     return needs_update;
+ }
+ 
++const char* ps1_cardman_get_path(void) {
++    return (fd >= 0) ? open_path : "";
++}
++
++/* The same card again, through a full card switch: the image is closed, then opened afresh. */
++void ps1_cardman_request_reopen(void) {
++    needs_update = true;
++}
++
+ void ps1_cardman_close(void) {
+     if (fd < 0)
+         return;
+diff --git a/src/ps1/ps1_cardman.h b/src/ps1/ps1_cardman.h
+index cebbc08..b144eca 100644
+--- a/src/ps1/ps1_cardman.h
++++ b/src/ps1/ps1_cardman.h
+@@ -18,6 +18,8 @@ int ps1_cardman_write_sector(int sector, void *buf512);
+ void ps1_cardman_flush(void);
+ void ps1_cardman_open(void);
+ bool ps1_cardman_needs_update(void);
++const char* ps1_cardman_get_path(void);   /* "" while no image is open */
++void ps1_cardman_request_reopen(void);
+ void ps1_cardman_close(void);
+ int ps1_cardman_get_idx(void);
+ int ps1_cardman_get_channel(void);
+diff --git a/src/ps1/ps1_dirty.c b/src/ps1/ps1_dirty.c
+index 916691a..565d544 100644
+--- a/src/ps1/ps1_dirty.c
++++ b/src/ps1/ps1_dirty.c
+@@ -63,6 +63,11 @@ static void heapify(int i) {
+     }
+ }
+ 
++/* How many sectors still wait to be written to the SD card. */
++int ps1_dirty_pending(void) {
++    return num_dirty;
++}
++
+ int ps1_dirty_get_marked(void) {
+     if (num_dirty == 0)
+         return -1;
+diff --git a/src/ps1/ps1_dirty.h b/src/ps1/ps1_dirty.h
+index 6d371e3..7ec118f 100644
+--- a/src/ps1/ps1_dirty.h
++++ b/src/ps1/ps1_dirty.h
+@@ -29,6 +29,7 @@ static inline int __time_critical_func(ps1_dirty_lockout_expired)(void) {
+ 
+ void ps1_dirty_init(void);
+ int ps1_dirty_get_marked(void);
++int ps1_dirty_pending(void);
+ void ps1_dirty_mark(uint32_t sector);
+ void ps1_dirty_task(void);
+ 
+diff --git a/src/ps1/ps1_mmce.c b/src/ps1/ps1_mmce.c
+index e38ba59..233f314 100644
+--- a/src/ps1/ps1_mmce.c
++++ b/src/ps1/ps1_mmce.c
+@@ -4,6 +4,7 @@
+ #include "ps1_mc_data_interface.h"
+ #include "ps1_memory_card.h"
+ #include "ps1_cardman.h"
++#include "ps1_savefile.h"
+ #include "ps1_mmce.h"
+ #include "debug.h"
+ #include "game_db/game_db.h"
+@@ -98,6 +99,7 @@ void ps1_mmce_task(void) {
+         ps1_memory_card_exit();
+         ps1_mc_data_interface_flush();
+         ps1_cardman_close();
++        ps1_savefile_apply_pending();   /* a card adopted or retired over the console: now, with no image open */
+ #ifdef WITH_GUI
+         gui_do_ps1_card_switch();
+ #endif
+diff --git a/src/ps1/ps1_savefile.c b/src/ps1/ps1_savefile.c
+new file mode 100644
+index 0000000..dc4e03b
+--- /dev/null
++++ b/src/ps1/ps1_savefile.c
+@@ -0,0 +1,168 @@
++#include "ps1_savefile.h"
++
++#include <stdio.h>
++#include <string.h>
++
++#include "ps1_cardman.h"
++#include "ps1_dirty.h"
++#include "sd.h"
++
++#define ROOT "MemoryCards/PS1/"
++#define PATH_MAX_LENGTH 96
++
++typedef enum { KIND_NONE, KIND_CARD, KIND_NEW, KIND_BAK } kind_t;
++typedef enum { PENDING_NONE, PENDING_ADOPT, PENDING_RETIRE } pending_t;
++
++static pending_t pending;
++static char pending_path[PATH_MAX_LENGTH];
++
++static bool ends_with(const char* text, const char* end) {
++    size_t length = strlen(text), tail = strlen(end);
++    return (length >= tail) && (strcmp(text + length - tail, end) == 0);
++}
++
++static kind_t kind_of(const char* path) {
++    if ((strncmp(path, ROOT, sizeof(ROOT) - 1) != 0) || (strlen(path) >= PATH_MAX_LENGTH - 4))
++        return KIND_NONE;
++    if (strstr(path, "..") || strstr(path, "//") || strchr(path, '\\'))
++        return KIND_NONE;
++    if (ends_with(path, ".mcd.new")) return KIND_NEW;
++    if (ends_with(path, ".mcd.bak")) return KIND_BAK;
++    if (ends_with(path, ".mcd")) return KIND_CARD;
++    return KIND_NONE;
++}
++
++static bool in_use(const char* path) {
++    const char* open = ps1_cardman_get_path();
++    return open && open[0] && (strcmp(open, path) == 0);
++}
++
++static int size_of(const char* path) {
++    int fd = sd_open(path, O_RDONLY);
++    if (fd < 0)
++        return -1;
++    int size = sd_filesize(fd);
++    sd_close(fd);
++    return size;
++}
++
++const char* ps1_savefile_text(ps1_savefile_result_t result) {
++    switch (result) {
++        case PS1_SAVEFILE_OK: return "ok";
++        case PS1_SAVEFILE_QUEUED: return "queued";
++        case PS1_SAVEFILE_BAD_PATH: return "bad path";
++        case PS1_SAVEFILE_NOT_FOUND: return "not found";
++        case PS1_SAVEFILE_BUSY: return "busy";
++        case PS1_SAVEFILE_BAD_SIZE: return "bad size";
++        default: return "io";
++    }
++}
++
++ps1_savefile_result_t ps1_savefile_get(const char* path, uint32_t offset, uint8_t* out, size_t* count) {
++    if (kind_of(path) == KIND_NONE)
++        return PS1_SAVEFILE_BAD_PATH;
++    if (*count > PS1_SAVEFILE_CHUNK)
++        *count = PS1_SAVEFILE_CHUNK;
++    /* What the console wrote a moment ago is still on its way to the file. */
++    if (in_use(path) && (ps1_dirty_pending() > 0))
++        return PS1_SAVEFILE_BUSY;
++    int fd = sd_open(path, O_RDONLY);
++    if (fd < 0)
++        return PS1_SAVEFILE_NOT_FOUND;
++    ps1_savefile_result_t result = PS1_SAVEFILE_OK;
++    int size = sd_filesize(fd);
++    if ((size < 0) || (offset > (uint32_t)size)) {
++        result = PS1_SAVEFILE_BAD_SIZE;
++    } else {
++        if (*count > (uint32_t)size - offset)
++            *count = (uint32_t)size - offset;
++        if (*count && ((sd_seek(fd, (int32_t)offset, SEEK_SET) != 0) || (sd_read(fd, out, *count) != (int)*count)))
++            result = PS1_SAVEFILE_IO;
++    }
++    sd_close(fd);
++    return result;
++}
++
++ps1_savefile_result_t ps1_savefile_put(const char* path, uint32_t offset, const uint8_t* data, size_t count) {
++    if (kind_of(path) != KIND_NEW)
++        return PS1_SAVEFILE_BAD_PATH;
++    if ((offset > PS1_SAVEFILE_CARD_BYTES) || (count > PS1_SAVEFILE_CARD_BYTES - offset))
++        return PS1_SAVEFILE_BAD_SIZE;
++    int fd = sd_open(path, (offset == 0) ? (O_RDWR | O_CREAT | O_TRUNC) : O_RDWR);
++    if (fd < 0)
++        return (offset == 0) ? PS1_SAVEFILE_IO : PS1_SAVEFILE_NOT_FOUND;
++    ps1_savefile_result_t result = PS1_SAVEFILE_OK;
++    /* Pieces arrive in order: one that does not start where the file ends is a lost line. */
++    if (sd_filesize(fd) != (int)offset)
++        result = PS1_SAVEFILE_BAD_SIZE;
++    else if ((sd_seek(fd, (int32_t)offset, SEEK_SET) != 0) || (sd_write(fd, (void*)data, count) != (int)count))
++        result = PS1_SAVEFILE_IO;
++    sd_flush(fd);
++    sd_close(fd);
++    return result;
++}
++
++static void backup_name(const char* path, const char* end, char* out) {
++    snprintf(out, PATH_MAX_LENGTH + 4, "%s%s", path, end);
++}
++
++/* The card's place goes to its .new, and what was there to its .bak (one backup, the latest). */
++static ps1_savefile_result_t do_adopt(const char* path) {
++    char fresh[PATH_MAX_LENGTH + 4], old[PATH_MAX_LENGTH + 4];
++    backup_name(path, ".new", fresh);
++    backup_name(path, ".bak", old);
++    if (sd_exists(path)) {
++        sd_remove(old);
++        if (sd_rename(path, old) != 0)
++            return PS1_SAVEFILE_IO;
++    }
++    if (sd_rename(fresh, path) != 0) {
++        sd_rename(old, path);          /* back to how it was */
++        return PS1_SAVEFILE_IO;
++    }
++    return PS1_SAVEFILE_OK;
++}
++
++static ps1_savefile_result_t do_retire(const char* path) {
++    char old[PATH_MAX_LENGTH + 4];
++    backup_name(path, ".bak", old);
++    sd_remove(old);
++    return (sd_rename(path, old) == 0) ? PS1_SAVEFILE_OK : PS1_SAVEFILE_IO;
++}
++
++static ps1_savefile_result_t queue(pending_t what, const char* path) {
++    pending = what;
++    snprintf(pending_path, sizeof(pending_path), "%s", path);
++    ps1_cardman_request_reopen();
++    return PS1_SAVEFILE_QUEUED;
++}
++
++ps1_savefile_result_t ps1_savefile_adopt(const char* path) {
++    char fresh[PATH_MAX_LENGTH + 4];
++    if (kind_of(path) != KIND_CARD)
++        return PS1_SAVEFILE_BAD_PATH;
++    backup_name(path, ".new", fresh);
++    int size = size_of(fresh);
++    if (size < 0)
++        return PS1_SAVEFILE_NOT_FOUND;
++    if ((uint32_t)size != PS1_SAVEFILE_CARD_BYTES)
++        return PS1_SAVEFILE_BAD_SIZE;
++    return in_use(path) ? queue(PENDING_ADOPT, path) : do_adopt(path);
++}
++
++ps1_savefile_result_t ps1_savefile_retire(const char* path) {
++    if (kind_of(path) != KIND_CARD)
++        return PS1_SAVEFILE_BAD_PATH;
++    if (!sd_exists(path))
++        return PS1_SAVEFILE_NOT_FOUND;
++    return in_use(path) ? queue(PENDING_RETIRE, path) : do_retire(path);
++}
++
++void ps1_savefile_apply_pending(void) {
++    pending_t what = pending;
++    pending = PENDING_NONE;
++    if (what == PENDING_ADOPT)
++        (void)do_adopt(pending_path);
++    else if (what == PENDING_RETIRE)
++        (void)do_retire(pending_path);
++}
+diff --git a/src/ps1/ps1_savefile.h b/src/ps1/ps1_savefile.h
+new file mode 100644
+index 0000000..c397ded
+--- /dev/null
++++ b/src/ps1/ps1_savefile.h
+@@ -0,0 +1,40 @@
++#pragma once
++
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++
++/* Card images on the SD card, read and replaced over the serial console: what the save manager of
++ * a bridge on the USB port needs. Only files under MemoryCards/PS1/, and only names that end in
++ * .mcd, .mcd.new or .mcd.bak.
++ *
++ * Nothing is ever written to an image that exists. An upload goes to <card>.mcd.new; "adopt" then
++ * puts it in the card's place and keeps what was there as <card>.mcd.bak; "retire" moves a card to
++ * its .bak. The image in use is not touched under the console: adopting or retiring it is queued
++ * and done by the card switch, between closing the old image and opening the new one, which is
++ * also how the console learns that the card changed. */
++
++#define PS1_SAVEFILE_CHUNK      512u      /* most bytes one read returns */
++#define PS1_SAVEFILE_CARD_BYTES 131072u   /* a PS1 memory card */
++
++typedef enum {
++    PS1_SAVEFILE_OK = 0,
++    PS1_SAVEFILE_QUEUED,      /* the card in use: done at the card switch that this asked for */
++    PS1_SAVEFILE_BAD_PATH,
++    PS1_SAVEFILE_NOT_FOUND,
++    PS1_SAVEFILE_BUSY,        /* the card in use has writes on their way to the SD card: ask again */
++    PS1_SAVEFILE_BAD_SIZE,    /* not the size of a card, or past its end */
++    PS1_SAVEFILE_IO,
++} ps1_savefile_result_t;
++
++const char* ps1_savefile_text(ps1_savefile_result_t result);
++
++/* Reads up to *count bytes (at most PS1_SAVEFILE_CHUNK) at offset; *count is what was read. */
++ps1_savefile_result_t ps1_savefile_get(const char* path, uint32_t offset, uint8_t* out, size_t* count);
++/* Writes into <card>.mcd.new only; offset 0 starts the file over. */
++ps1_savefile_result_t ps1_savefile_put(const char* path, uint32_t offset, const uint8_t* data, size_t count);
++ps1_savefile_result_t ps1_savefile_adopt(const char* path);
++ps1_savefile_result_t ps1_savefile_retire(const char* path);
++
++/* For the card switch, with the image closed. */
++void ps1_savefile_apply_pending(void);
+diff --git a/src/serial_input.c b/src/serial_input.c
+index 446b00f..16808a6 100644
+--- a/src/serial_input.c
++++ b/src/serial_input.c
+@@ -15,6 +15,7 @@
+ #include "ps1/ps1_cardman.h"
+ #include "ps1/ps1_link.h"
+ #include "ps1/ps1_mmce.h"
++#include "ps1/ps1_savefile.h"
+ #include "ps2/mmceman/ps2_mmceman.h"
+ #include "ps2/ps2_cardman.h"
+ #include "sd.h"
+@@ -24,7 +25,8 @@
+ #include "settings.h"
+ #include "version.h"
+ 
+-#define SERIAL_INPUT_BUFFER_SIZE 256
++#define SERIAL_INPUT_BUFFER_SIZE 448   /* "put <path> <offset> <256 hex digits>" is the longest line */
++#define SERIAL_INPUT_DATA_BYTES  128   /* one sector of a PS1 card per "put" */
+ #define SERIAL_INPUT_MAX_ARGS   8
+ #define SERIAL_INPUT_PATH_SIZE  128
+ #define SERIAL_INPUT_LS_MAX     512
+@@ -57,6 +59,10 @@ typedef enum {
+     SERIAL_INPUT_CMD_STAT,
+     SERIAL_INPUT_CMD_STATUS,
+     SERIAL_INPUT_CMD_LINK,
++    SERIAL_INPUT_CMD_GET,
++    SERIAL_INPUT_CMD_PUT,
++    SERIAL_INPUT_CMD_ADOPT,
++    SERIAL_INPUT_CMD_RETIRE,
+     SERIAL_INPUT_CMD_HELP
+ } serial_input_cmd_t;
+ 
+@@ -66,6 +72,9 @@ typedef struct {
+     int channel;
+     char gameid[16];
+     char path[SERIAL_INPUT_PATH_SIZE];
++    uint32_t offset;
++    uint32_t count;
++    char data[2 * SERIAL_INPUT_DATA_BYTES + 1];
+     const char* error;
+ } serial_input_cmd_data_t;
+ 
+@@ -79,6 +88,10 @@ static const char help_text[] =
+     "  stat <path>                         - Show whether a path exists, its type and size\n"
+     "  status                              - Show the PS1 card in use and the link counters\n"
+     "  link <hex>                          - Queue bytes for the program on the PS1 (MMCE command 2Ah)\n"
++    "  get <card.mcd> <offset> <count>     - Read up to 512 bytes of a PS1 card image, as hex\n"
++    "  put <card.mcd.new> <offset> <hex>   - Write the next bytes of an upload (offset 0 starts it)\n"
++    "  adopt <card.mcd>                    - Put <card.mcd.new> in the card's place; the old one becomes .bak\n"
++    "  retire <card.mcd>                   - Move a card image to its .bak\n"
+     "  reset bl                            - Reset to bootloader\n"
+     "  reset dev                           - Reset device\n"
+     "  channel up                          - Channel up\n"
+@@ -184,6 +197,19 @@ static bool parse_int_arg(const char* text, int* value) {
+     return true;
+ }
+ 
++/* A position or a length inside a card image. */
++static bool parse_size_arg(const char* text, uint32_t* value) {
++    char* end = NULL;
++    unsigned long parsed = strtoul(text, &end, 10);
++
++    if ((text == end) || (*end != '\0') || (parsed > PS1_SAVEFILE_CARD_BYTES)) {
++        return false;
++    }
++
++    *value = (uint32_t)parsed;
++    return true;
++}
++
+ static bool parse_optional_channel(int argc, char* argv[], int start_arg, int* channel, const char** error) {
+     *channel = -1;
+ 
+@@ -326,6 +352,63 @@ static void cmd_link(const char* hex) {
+         printf("Link: queued %u\n", (unsigned)(length / 2));
+ }
+ 
++/* The save manager's commands. Answers are one line a program can pick out of the console's text:
++ * "!F <offset> <hex>" for bytes read, "!F ok" or "!F queued", and "!E <reason>". */
++static void cmd_savefile(const serial_input_cmd_data_t* cmd_data) {
++    static uint8_t bytes[PS1_SAVEFILE_CHUNK];
++    static char hex[2 * PS1_SAVEFILE_CHUNK + 1];
++    static const char digits[] = "0123456789abcdef";
++    ps1_savefile_result_t result;
++
++    if (settings_get_mode(true) == MODE_PS2) {
++        printf("!E PS1 mode only\n");
++        return;
++    }
++    switch (cmd_data->cmd) {
++        case SERIAL_INPUT_CMD_GET: {
++            size_t count = cmd_data->count;
++            result = ps1_savefile_get(cmd_data->path, cmd_data->offset, bytes, &count);
++            if (result == PS1_SAVEFILE_OK) {
++                for (size_t i = 0; i < count; i++) {
++                    hex[2 * i] = digits[bytes[i] >> 4];
++                    hex[2 * i + 1] = digits[bytes[i] & 0x0F];
++                }
++                hex[2 * count] = '\0';
++                printf("!F %u %s\n", (unsigned)cmd_data->offset, hex);
++                return;
++            }
++            break;
++        }
++        case SERIAL_INPUT_CMD_PUT: {
++            size_t length = strlen(cmd_data->data);
++            if ((length == 0) || (length % 2) != 0) {
++                printf("!E not hex\n");
++                return;
++            }
++            for (size_t i = 0; i < length; i += 2) {
++                int high = hex_digit(cmd_data->data[i]), low = hex_digit(cmd_data->data[i + 1]);
++                if ((high < 0) || (low < 0)) {
++                    printf("!E not hex\n");
++                    return;
++                }
++                bytes[i / 2] = (uint8_t)((high << 4) | low);
++            }
++            result = ps1_savefile_put(cmd_data->path, cmd_data->offset, bytes, length / 2);
++            break;
++        }
++        case SERIAL_INPUT_CMD_ADOPT:
++            result = ps1_savefile_adopt(cmd_data->path);
++            break;
++        default:
++            result = ps1_savefile_retire(cmd_data->path);
++            break;
++    }
++    if ((result == PS1_SAVEFILE_OK) || (result == PS1_SAVEFILE_QUEUED))
++        printf("!F %s\n", ps1_savefile_text(result));
++    else
++        printf("!E %s\n", ps1_savefile_text(result));
++}
++
+ static void parse_command(char* input, serial_input_cmd_data_t* cmd_data) {
+     char* argv[SERIAL_INPUT_MAX_ARGS];
+     int argc;
+@@ -359,6 +442,27 @@ static void parse_command(char* input, serial_input_cmd_data_t* cmd_data) {
+         if (!copy_path_arg(argv[1], cmd_data)) {
+             cmd_data->cmd = SERIAL_INPUT_CMD_INVALID;
+         }
++    } else if ((argc == 4) && (strcmp(argv[0], "get") == 0)) {
++        cmd_data->cmd = SERIAL_INPUT_CMD_GET;
++        if (!copy_path_arg(argv[1], cmd_data) || !parse_size_arg(argv[2], &cmd_data->offset) ||
++            !parse_size_arg(argv[3], &cmd_data->count) || (cmd_data->count == 0)) {
++            cmd_data->cmd = SERIAL_INPUT_CMD_INVALID;
++            cmd_data->error = "Usage: get <card.mcd> <offset> <count>";
++        }
++    } else if ((argc == 4) && (strcmp(argv[0], "put") == 0)) {
++        cmd_data->cmd = SERIAL_INPUT_CMD_PUT;
++        if (!copy_path_arg(argv[1], cmd_data) || !parse_size_arg(argv[2], &cmd_data->offset) ||
++            (strlen(argv[3]) >= sizeof(cmd_data->data))) {
++            cmd_data->cmd = SERIAL_INPUT_CMD_INVALID;
++            cmd_data->error = "Usage: put <card.mcd.new> <offset> <hex, up to 128 bytes>";
++        } else {
++            strcpy(cmd_data->data, argv[3]);
++        }
++    } else if ((argc == 2) && ((strcmp(argv[0], "adopt") == 0) || (strcmp(argv[0], "retire") == 0))) {
++        cmd_data->cmd = (argv[0][0] == 'a') ? SERIAL_INPUT_CMD_ADOPT : SERIAL_INPUT_CMD_RETIRE;
++        if (!copy_path_arg(argv[1], cmd_data)) {
++            cmd_data->cmd = SERIAL_INPUT_CMD_INVALID;
++        }
+     } else if ((argc == 2) && (strcmp(argv[0], "stat") == 0)) {
+         cmd_data->cmd = SERIAL_INPUT_CMD_STAT;
+         if (!copy_path_arg(argv[1], cmd_data)) {
+@@ -609,6 +713,12 @@ static void execute_command(const serial_input_cmd_data_t* cmd_data) {
+         case SERIAL_INPUT_CMD_LINK:
+             cmd_link(cmd_data->path);
+             break;
++        case SERIAL_INPUT_CMD_GET:
++        case SERIAL_INPUT_CMD_PUT:
++        case SERIAL_INPUT_CMD_ADOPT:
++        case SERIAL_INPUT_CMD_RETIRE:
++            cmd_savefile(cmd_data);
++            break;
+         case SERIAL_INPUT_CMD_HELP:
+             printf("%s", help_text);
+             break;
+@@ -616,8 +726,8 @@ static void execute_command(const serial_input_cmd_data_t* cmd_data) {
+ }
+ 
+ static void submit_line(void) {
+-    char parse_buffer[SERIAL_INPUT_BUFFER_SIZE];
+-    serial_input_cmd_data_t cmd_data;
++    static char parse_buffer[SERIAL_INPUT_BUFFER_SIZE];   /* static: a line is now longer than the stack should carry */
++    static serial_input_cmd_data_t cmd_data;
+ 
+     printf("\r\n");
+ 
+diff --git a/tests/ps1/run_tests.sh b/tests/ps1/run_tests.sh
+index c69b26f..a285a18 100755
+--- a/tests/ps1/run_tests.sh
++++ b/tests/ps1/run_tests.sh
+@@ -9,6 +9,8 @@ includes="-Itests/ps1/stubs -Itests/mca/command_stubs -Itests/mca/stubs -Isrc -I
+ ${CC:-cc} $flags $includes tests/ps1/test_lifecycle.c -o "$out/lifecycle"
+ ${CC:-cc} $flags $includes tests/ps1/test_pio.c -o "$out/pio"
+ ${CC:-cc} $flags $includes tests/ps1/test_link.c -o "$out/link"
++${CC:-cc} $flags -Itests/ps1/savefile_stubs $includes tests/ps1/test_savefile.c -o "$out/savefile"
+ "$out/lifecycle"
+ "$out/pio"
+ "$out/link"
++"$out/savefile"
+diff --git a/tests/ps1/savefile_stubs/sd.h b/tests/ps1/savefile_stubs/sd.h
+new file mode 100644
+index 0000000..d3e089a
+--- /dev/null
++++ b/tests/ps1/savefile_stubs/sd.h
+@@ -0,0 +1,17 @@
++/* The SD card of the save file test: a folder of this computer. */
++#pragma once
++#include <fcntl.h>
++#include <stddef.h>
++#include <stdint.h>
++#include <stdio.h>
++
++int sd_open(const char* path, int oflag);
++int sd_close(int fd);
++void sd_flush(int fd);
++int sd_read(int fd, void* buf, size_t count);
++int sd_write(int fd, void* buf, size_t count);
++int sd_seek(int fd, int32_t offset, int whence);
++int sd_filesize(int fd);
++int sd_exists(const char* path);
++int sd_remove(const char* path);
++int sd_rename(const char* old_path, const char* new_path);
+diff --git a/tests/ps1/test_savefile.c b/tests/ps1/test_savefile.c
+new file mode 100644
+index 0000000..509ae0e
+--- /dev/null
++++ b/tests/ps1/test_savefile.c
+@@ -0,0 +1,137 @@
++/* Card images read and replaced over the console (src/ps1/ps1_savefile.c), against a folder of
++ * this computer standing in for the SD card. */
++#include <assert.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
++#include "../../src/ps1/ps1_savefile.c"
++
++/* ---- the SD card: paths are relative to a temporary folder we have moved into */
++int sd_open(const char* path, int oflag) { return open(path, oflag, 0644); }
++int sd_close(int fd) { return close(fd); }
++void sd_flush(int fd) { (void)fd; }
++int sd_read(int fd, void* buf, size_t count) { return (int)read(fd, buf, count); }
++int sd_write(int fd, void* buf, size_t count) { return (int)write(fd, buf, count); }
++int sd_seek(int fd, int32_t offset, int whence) { return (lseek(fd, offset, whence) < 0) ? -1 : 0; }
++int sd_filesize(int fd) { struct stat st; return (fstat(fd, &st) == 0) ? (int)st.st_size : -1; }
++int sd_exists(const char* path) { return access(path, F_OK) == 0; }
++int sd_remove(const char* path) { return unlink(path); }
++int sd_rename(const char* from, const char* to) { return rename(from, to); }
++
++/* ---- the card manager and the write tracker */
++static const char* in_use_path = "";
++static int waiting, reopens;
++const char* ps1_cardman_get_path(void) { return in_use_path; }
++void ps1_cardman_request_reopen(void) { reopens++; }
++int ps1_dirty_pending(void) { return waiting; }
++
++#define CARD "MemoryCards/PS1/Card1/Card1-1.mcd"
++#define OTHER "MemoryCards/PS1/Card2/Card2-1.mcd"
++
++static void make(const char* path, uint8_t fill, size_t size) {
++    static uint8_t block[PS1_SAVEFILE_CARD_BYTES];
++    memset(block, fill, sizeof(block));
++    int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
++    assert(fd >= 0 && write(fd, block, size) == (ssize_t)size);
++    close(fd);
++}
++static int first_byte(const char* path) {
++    uint8_t byte = 0;
++    int fd = open(path, O_RDONLY);
++    if (fd < 0) return -1;
++    assert(read(fd, &byte, 1) == 1);
++    close(fd);
++    return byte;
++}
++/* An upload the way a bridge sends it: 128 bytes a line, in order. */
++static void upload(const char* path, uint8_t fill) {
++    uint8_t piece[128];
++    char fresh[128];
++    memset(piece, fill, sizeof(piece));
++    snprintf(fresh, sizeof(fresh), "%s.new", path);
++    for (uint32_t at = 0; at < PS1_SAVEFILE_CARD_BYTES; at += sizeof(piece))
++        assert(ps1_savefile_put(fresh, at, piece, sizeof(piece)) == PS1_SAVEFILE_OK);
++}
++
++int main(void) {
++    char folder[] = "/tmp/ps1-savefile.XXXXXX";
++    uint8_t bytes[PS1_SAVEFILE_CHUNK];
++    size_t count;
++    assert(mkdtemp(folder) && chdir(folder) == 0);
++    assert(mkdir("MemoryCards", 0755) == 0 && mkdir("MemoryCards/PS1", 0755) == 0);
++    assert(mkdir("MemoryCards/PS1/Card1", 0755) == 0 && mkdir("MemoryCards/PS1/Card2", 0755) == 0);
++    make(CARD, 0x11, PS1_SAVEFILE_CARD_BYTES);
++    make("outside.mcd", 0x77, 16);
++
++    /* only card images under MemoryCards/PS1/ */
++    count = 16;
++    assert(ps1_savefile_get("outside.mcd", 0, bytes, &count) == PS1_SAVEFILE_BAD_PATH);
++    assert(ps1_savefile_get("MemoryCards/PS1/../../outside.mcd", 0, bytes, &count) == PS1_SAVEFILE_BAD_PATH);
++    assert(ps1_savefile_get("MemoryCards/PS1/Card1/settings.ini", 0, bytes, &count) == PS1_SAVEFILE_BAD_PATH);
++    assert(ps1_savefile_put(CARD, 0, bytes, 16) == PS1_SAVEFILE_BAD_PATH);          /* never into a card itself */
++    assert(ps1_savefile_adopt(CARD ".new") == PS1_SAVEFILE_BAD_PATH);
++    assert(ps1_savefile_retire("MemoryCards/PS1/Card1") == PS1_SAVEFILE_BAD_PATH);
++
++    /* reading: in pieces, the last one short, nothing past the end */
++    count = 4096;
++    assert(ps1_savefile_get(CARD, 0, bytes, &count) == PS1_SAVEFILE_OK && count == PS1_SAVEFILE_CHUNK && bytes[0] == 0x11 && bytes[511] == 0x11);
++    count = 512;
++    assert(ps1_savefile_get(CARD, PS1_SAVEFILE_CARD_BYTES - 100, bytes, &count) == PS1_SAVEFILE_OK && count == 100);
++    count = 512;
++    assert(ps1_savefile_get(CARD, PS1_SAVEFILE_CARD_BYTES, bytes, &count) == PS1_SAVEFILE_OK && count == 0);
++    count = 512;
++    assert(ps1_savefile_get(OTHER, 0, bytes, &count) == PS1_SAVEFILE_NOT_FOUND);
++
++    /* the card in use is not read while the console's last writes are on their way to the file */
++    in_use_path = CARD;
++    waiting = 3;
++    count = 512;
++    assert(ps1_savefile_get(CARD, 0, bytes, &count) == PS1_SAVEFILE_BUSY);
++    waiting = 0;
++    assert(ps1_savefile_get(CARD, 0, bytes, &count) == PS1_SAVEFILE_OK);
++    in_use_path = "";
++
++    /* an upload that loses a line is refused at the next one, and one of the wrong size is not adopted */
++    memset(bytes, 0x22, sizeof(bytes));
++    assert(ps1_savefile_put(OTHER ".new", 0, bytes, 128) == PS1_SAVEFILE_OK);
++    assert(ps1_savefile_put(OTHER ".new", 256, bytes, 128) == PS1_SAVEFILE_BAD_SIZE);
++    assert(ps1_savefile_put(OTHER ".new", PS1_SAVEFILE_CARD_BYTES, bytes, 1) == PS1_SAVEFILE_BAD_SIZE);
++    assert(ps1_savefile_adopt(OTHER) == PS1_SAVEFILE_BAD_SIZE);
++    assert(ps1_savefile_adopt(CARD) == PS1_SAVEFILE_NOT_FOUND);                     /* nothing was uploaded for it */
++
++    /* a card not in use: adopted at once, the old one kept as .bak; a new card needs no old one */
++    upload(OTHER, 0x22);
++    assert(ps1_savefile_adopt(OTHER) == PS1_SAVEFILE_OK && first_byte(OTHER) == 0x22 && !sd_exists(OTHER ".new") && !sd_exists(OTHER ".bak"));
++    upload(OTHER, 0x33);
++    assert(ps1_savefile_adopt(OTHER) == PS1_SAVEFILE_OK && first_byte(OTHER) == 0x33 && first_byte(OTHER ".bak") == 0x22);
++
++    /* the card in use: nothing moves until the card switch has closed it */
++    in_use_path = CARD;
++    upload(CARD, 0x44);
++    assert(ps1_savefile_adopt(CARD) == PS1_SAVEFILE_QUEUED && reopens == 1);
++    assert(first_byte(CARD) == 0x11 && first_byte(CARD ".new") == 0x44);
++    in_use_path = "";                                                               /* the switch closed the image */
++    ps1_savefile_apply_pending();
++    assert(first_byte(CARD) == 0x44 && first_byte(CARD ".bak") == 0x11 && !sd_exists(CARD ".new"));
++    ps1_savefile_apply_pending();                                                   /* once only */
++    assert(first_byte(CARD) == 0x44 && first_byte(CARD ".bak") == 0x11);
++
++    /* retiring: to .bak, over the backup before it; in use, at the switch */
++    assert(ps1_savefile_retire(OTHER) == PS1_SAVEFILE_OK && !sd_exists(OTHER) && first_byte(OTHER ".bak") == 0x33);
++    assert(ps1_savefile_retire(OTHER) == PS1_SAVEFILE_NOT_FOUND);
++    in_use_path = CARD;
++    assert(ps1_savefile_retire(CARD) == PS1_SAVEFILE_QUEUED && reopens == 2 && first_byte(CARD) == 0x44);
++    in_use_path = "";
++    ps1_savefile_apply_pending();
++    assert(!sd_exists(CARD) && first_byte(CARD ".bak") == 0x44);
++
++    /* the backup can be read back, which is how a card comes out of it again */
++    count = 512;
++    assert(ps1_savefile_get(CARD ".bak", 0, bytes, &count) == PS1_SAVEFILE_OK && bytes[0] == 0x44);
++
++    assert(first_byte("outside.mcd") == 0x77);
++    printf("savefile tests passed\n");
++    return 0;
++}
+-- 
+2.46.0
+

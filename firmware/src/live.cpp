@@ -715,6 +715,7 @@ String live_brief_json() {
 }
 
 uint32_t live_unlock_count() { return unlock_count; }
+bool live_playing() { return shown_playing; }
 const char *live_lang() { return ui_lang; }
 void live_account_changed() { account_changed = true; }
 

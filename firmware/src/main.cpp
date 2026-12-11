@@ -23,7 +23,7 @@
 #include "ra.h"
 #include "ui.h"
 
-static const char *FW_VERSION = "0.12.0";
+static const char *FW_VERSION = "0.13.0";
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);   // the web requests to RetroAchievements do a TLS handshake on the loop task
 static const uint32_t POLL_MS = 8000;
@@ -137,6 +137,23 @@ static std::string card_command(const std::string &command, bool &ok, uint32_t m
     }
     xSemaphoreGive(card_lock);
     return ok ? card::reply(raw) : "";
+}
+
+// One command of the save manager (get, put, adopt, retire): true and what followed "!F ", or false
+// and the card's reason ("" when it did not answer, or does not know the command). No reading of
+// leftovers first, which costs a tenth of a second: a card image is hundreds of these in a row, and
+// the answer is found by its mark wherever it is.
+static bool card_file(const std::string &command, std::string &text) {
+    text.clear();
+    if (!attached || gone || !xSemaphoreTake(card_lock, pdMS_TO_TICKS(8000))) return false;
+    std::string raw;
+    bool ok = false;
+    if (card_send(command + "\r")) {
+        card_read(raw, 3000, true);
+        ok = card::file_answer(raw, text);
+    }
+    xSemaphoreGive(card_lock);
+    return ok;
 }
 
 static void refresh_version() {
@@ -492,6 +509,68 @@ static void api_step() {
 }
 
 // ponytail: no password on the web interface (home network device); add one before exposing it anywhere else.
+// ---- the save manager: a card image is read and sent in pieces, by the page, which is where the
+// memory card's format is understood. path=<folder>/<file>.mcd.
+
+static bool save_path(std::string &path) {
+    path = card::save_path(web.arg("path").c_str());
+    if (path.empty()) fail("Cartão inválido.");
+    return !path.empty();
+}
+
+// Changing a card under a running game is how saves are lost.
+static bool save_idle() {
+    if (live_playing()) fail("Há um jogo rodando. Feche o jogo antes de mexer nos saves.");
+    return !live_playing();
+}
+
+static void save_failed(const std::string &why) {
+    // (the page asks again by itself when it reads "busy")
+    if (why == "busy") return send_json(String("{\"ok\":false,\"busy\":true,\"error\":") + json("O console acabou de gravar neste cartão. Tente de novo em instantes.") + "}");
+    if (why == "not found") return fail("Este cartão ainda não existe.");
+    if (why.empty()) return fail("O cartão não respondeu, ou o firmware dele não gerencia saves (precisa do 1.5.2-link3).");
+    fail((std::string("O cartão recusou: ") + why).c_str());
+}
+
+// GET /api/save/read?path=&off=&n= : up to 2048 bytes of a card image, as they are.
+static void api_save_read() {
+    std::string path, text, bytes;
+    if (!save_path(path)) return;
+    uint32_t offset = strtoul(web.arg("off").c_str(), nullptr, 10), count = strtoul(web.arg("n").c_str(), nullptr, 10);
+    if (count < 1 || count > 2048 || offset > 131072 || count > 131072 - offset) return fail("Trecho inválido.");
+    while (bytes.size() < count) {
+        uint32_t want = min((uint32_t)512, count - (uint32_t)bytes.size());
+        if (!card_file("get " + path + " " + std::to_string(offset + bytes.size()) + " " + std::to_string(want), text)) return save_failed(text);
+        size_t space = text.find(' ');
+        std::string hex = space == std::string::npos ? "" : text.substr(space + 1);
+        if (hex.size() != 2 * want) return save_failed("short answer");
+        for (size_t at = 0; at < hex.size(); at += 2) bytes += (char)strtoul(hex.substr(at, 2).c_str(), nullptr, 16);
+    }
+    web.send_P(200, "application/octet-stream", bytes.data(), bytes.size());
+}
+
+// POST /api/save/write path=&off=&data=<hex, up to 2048 bytes> : the next piece of an upload, which
+// goes to the card image's .new until /api/save/adopt.
+static void api_save_write() {
+    std::string path, text, hex = web.arg("data").c_str();
+    if (!save_path(path) || !save_idle()) return;
+    uint32_t offset = strtoul(web.arg("off").c_str(), nullptr, 10);
+    if (hex.empty() || hex.size() % 2 || hex.size() > 4096 || offset > 131072 || hex.size() / 2 > 131072 - offset) return fail("Trecho inválido.");
+    for (size_t at = 0; at < hex.size(); at += 256)
+        if (!card_file("put " + path + ".new " + std::to_string(offset + at / 2) + " " + hex.substr(at, 256), text)) return save_failed(text);
+    send_json("{\"ok\":true}");
+}
+
+// POST /api/save/adopt path= : the upload takes the card's place (the old image stays as .bak).
+// POST /api/save/retire path= : the card image goes to its .bak.
+static void api_save_swap(const char *verb) {
+    std::string path, text;
+    if (!save_path(path) || !save_idle()) return;
+    if (!card_file(std::string(verb) + " " + path, text)) return save_failed(text);
+    cards_wanted = true;
+    send_json(String("{\"ok\":true,\"queued\":") + (text == "queued" ? "true" : "false") + "}");
+}
+
 static void api_wifi() {
     String ssid = web.arg("ssid"), pass = web.arg("pass");
     if (!ssid.length() || ssid.length() > 32 || pass.length() > 64) return fail("Rede inválida.");
@@ -597,6 +676,10 @@ void setup() {
     });
     web.on("/api/status", api_status);
     web.on("/api/cards", api_cards);
+    web.on("/api/save/read", api_save_read);
+    web.on("/api/save/write", HTTP_POST, api_save_write);
+    web.on("/api/save/adopt", HTTP_POST, []() { api_save_swap("adopt"); });
+    web.on("/api/save/retire", HTTP_POST, []() { api_save_swap("retire"); });
     web.on("/api/card", HTTP_POST, api_card);
     web.on("/api/step", HTTP_POST, api_step);
     web.on("/api/wifi", HTTP_POST, api_wifi);
