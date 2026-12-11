@@ -40,8 +40,8 @@ memory card. So:
 - **The balloon on the TV**: 208 by 18 pixels, the achievement's badge in 16 colours, drawn two rows
   per frame so that the game never waits for it. It reaches the console about 0.7 s after the unlock
   (measured on Castlevania: Symphony of the Night; the badges are fetched when the game starts).
-- **A web interface** at `http://ps1link.local/` in the look of the console's boot menu, in English
-  or Portuguese (the balloon's headline follows the choice): what is
+- **A web interface** at `http://ps1link.local/` in the look of the console's boot menu, in eight
+  languages (the balloon's headline follows the choice): what is
   being played, the last unlock, the history of sessions (with where a game stopped when it did not
   work), every PlayStation achievement list, and the card's folders and channels to switch.
 - **MQTT** with Home Assistant discovery: console on or off, game, last unlock.
@@ -142,7 +142,7 @@ PS1 Link is experimental and young.
 | `patcher/` | the tool that puts the installer into disc images, and takes it out |
 | [`card/`](card/README.md) | the relay, as a patch on sd2psXtd, and its build |
 | `docs/` | the project page, with what its installers hand out; the logo is in `docs/brand/` |
-| `tools/` | `release.sh` fills `docs/` from the sources; `check_lang.py` checks the page's translations |
+| `tools/` | `release.sh` fills `docs/` from the sources; `check_lang.py` and `check_ui_lang.py` check the translations of the page (`docs/lang/`) and of the Link (`firmware/web/lang/`) |
 
 Everything the page hands out is built from here: `tools/release.sh` (PlatformIO and Docker).
 

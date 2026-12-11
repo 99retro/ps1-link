@@ -38,7 +38,7 @@
  "tv4v": "[uma vez por quadro]",
  "tv4s": "O agente trabalha uma vez por quadro, no intervalo vertical, e sai do caminho sempre que o próprio jogo está usando o controle ou o memory card.",
  "web_h": "Pelo celular ou pelo computador",
- "web_p": "O Link serve uma página em <code>http://ps1link.local/</code> com o visual do menu de boot do console, em português ou inglês.",
+ "web_p": "O Link serve uma página em <code>http://ps1link.local/</code> com o visual do menu de boot do console, em oito idiomas.",
  "cap_home": "Menu principal",
  "cap_ach": "Conquistas",
  "cap_mc": "Memory Card",

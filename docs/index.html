@@ -17,11 +17,11 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>
 // The language: ?lang=, else the one chosen here before, else the browser's, else English.
-var LANGUAGES={en:"English",pt:"Português"},LANGUAGE="en";
+var LANGUAGES={en:"English",pt:"Português",es:"Español",fr:"Français",de:"Deutsch",it:"Italiano",ja:"日本語",zh:"简体中文"},LANGUAGE="en";
 try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("lang");
   LANGUAGE=LANGUAGES[q]?q:LANGUAGES[s]?s:(navigator.languages||[navigator.language||"en"]).map(function(l){return l.toLowerCase().slice(0,2)}).filter(function(l){return LANGUAGES[l]})[0]||"en"}catch(e){}
 // A language of the page's own is not for the browser to translate again.
-if(LANGUAGE!=="en"){var r=document.documentElement;r.lang={pt:"pt-BR"}[LANGUAGE]||LANGUAGE;r.setAttribute("translate","no");r.classList.add("wait")}</script>
+if(LANGUAGE!=="en"){var r=document.documentElement;r.lang={pt:"pt-BR",zh:"zh-Hans"}[LANGUAGE]||LANGUAGE;r.setAttribute("translate","no");r.classList.add("wait")}</script>
 <style>
 /* The look of the Link's own web page (firmware/web/index.html), which is the console's boot menu:
    a navy glow with glossy spheres, embossed silver lettering, boxed titles, paint-splash buttons. */
@@ -237,7 +237,7 @@ footer.panel .pad{margin-top:16px}
 <section class="panel" id="web">
   <h2 class="ol" data-i="web_h">From a phone or a computer</h2>
   <div class="pad">
-    <p data-i="web_p">The Link serves a page at <code>http://ps1link.local/</code> in the look of the console's boot menu, in English or Portuguese.</p>
+    <p data-i="web_p">The Link serves a page at <code>http://ps1link.local/</code> in the look of the console's boot menu, in eight languages.</p>
     <div class="shots">
       <figure><img loading="lazy" data-l10n src="img/web-home-600.webp" width="600" height="1200" data-i-alt="alt_home" alt="Main menu: Memory Card, Achievements, System; console on, card version."><figcaption class="ol" data-i="cap_home">Main menu</figcaption></figure>
       <figure><img loading="lazy" data-l10n src="img/web-conquistas-600.webp" width="600" height="1200" data-i-alt="alt_ach" alt="Achievements: the game being played, the last unlock, the history."><figcaption class="ol" data-i="cap_ach">Achievements</figcaption></figure>
@@ -460,8 +460,8 @@ python3 patch.py patch --marks "Game (USA).cue"      # paint a square per boot s
   pick.onchange=function(){try{localStorage.setItem("lang",pick.value)}catch(e){}if(location.search)location.search="";else location.reload()};
   function done(){root.classList.remove("wait")}
   if(LANGUAGE==="en")return;
-  // Pictures with words in them exist once per language.
-  document.querySelectorAll("img[data-l10n]").forEach(function(i){i.src=i.getAttribute("src").replace("img/","img/"+LANGUAGE+"/")});
+  // Pictures with words in them: English ones, and Portuguese ones under img/pt/.
+  if(LANGUAGE==="pt")document.querySelectorAll("img[data-l10n]").forEach(function(i){i.src=i.getAttribute("src").replace("img/","img/pt/")});
   setTimeout(done,2500);
   fetch("lang/"+LANGUAGE+".json").then(function(r){return r.json()}).then(function(t){
     document.querySelectorAll("[data-i]").forEach(function(e){var v=t[e.dataset.i];if(v)e.innerHTML=v});

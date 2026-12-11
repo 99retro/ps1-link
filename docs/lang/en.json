@@ -32,7 +32,7 @@
  "tv4v": "[once per frame]",
  "tv4s": "The agent works once per frame, in the vertical blank, and stays out of the way whenever the game itself is using the controller or the memory card.",
  "web_h": "From a phone or a computer",
- "web_p": "The Link serves a page at <code>http://ps1link.local/</code> in the look of the console's boot menu, in English or Portuguese.",
+ "web_p": "The Link serves a page at <code>http://ps1link.local/</code> in the look of the console's boot menu, in eight languages.",
  "cap_home": "Main menu",
  "cap_ach": "Achievements",
  "cap_mc": "Memory Card",

@@ -26,7 +26,8 @@ c++ -std=c++17 -Isrc test/test_cdc_find.cpp  -o /tmp/d && /tmp/d
 | `src/link_core.h` | the protocol with the agent: mirror, table of watched ranges, balloon picture and icon |
 | `src/live.cpp` | rcheevos (`rc_client`), unlocks, balloons, badge icons, the history of sessions |
 | `src/ra.cpp` | the RetroAchievements account and the achievement lists shown on the page |
-| `web/index.html` | the web interface, one file |
+| `web/index.html` | the web interface, one file, written in Portuguese |
+| `web/lang/*.json` | each of its texts in seven more languages; `scripts/ui_page.py` puts them into the page when it is packed |
 
 Board: ESP32-S3 with 16 MB of flash and 8 MB of octal PSRAM (N16R8). The partition table is the
 one SC64 Link uses, so either firmware can replace the other on the same board.

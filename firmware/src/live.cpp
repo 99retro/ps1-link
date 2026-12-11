@@ -34,11 +34,19 @@ static rc_client_t *rc;
 static const char *version;
 static ps1link::Mirror mirror;
 static ps1link::Popups popups;              // only the live task touches it
-// The language of the popup's headline and of the web page: "pt", "en", or "" while nobody has
-// chosen (the page of the first browser to come along then says which, and until then it is the
-// Portuguese this was born with). Kept in the "live" preferences.
+// The language of the popup's headline and of the web page (web/lang/), or "" while nobody has
+// chosen: the page of the first browser to come along then says which, and until then it is the
+// Portuguese this was born with. Kept in the "live" preferences.
 static char ui_lang[3] = "";
-static const char *popup_heading() { return ui_lang[0] == 'e' ? "ACHIEVEMENT UNLOCKED" : "CONQUISTA DESBLOQUEADA"; }
+static const char *const UI_LANGS[] = {"pt", "en", "es", "fr", "de", "it", "ja", "zh"};
+// The popup's font is 5x7 ASCII: no accents, and nothing for Japanese or Chinese, which get English.
+static const char *popup_heading() {
+    static const char *const HEADINGS[] = {"CONQUISTA DESBLOQUEADA", "ACHIEVEMENT UNLOCKED", "LOGRO DESBLOQUEADO", "SUCCES DEBLOQUE",
+                                           "ERFOLG FREIGESCHALTET", "OBIETTIVO SBLOCCATO", "ACHIEVEMENT UNLOCKED", "ACHIEVEMENT UNLOCKED"};
+    for (size_t i = 0; i < sizeof UI_LANGS / sizeof *UI_LANGS; i++)
+        if (!strcmp(ui_lang, UI_LANGS[i])) return HEADINGS[i];
+    return HEADINGS[0];
+}
 static bool in_frame;
 static jmp_buf frame_abort;
 static uint32_t judged, abandoned, seen_resets;
@@ -716,10 +724,12 @@ void live_begin(WebServer &web, const char *fw_version) {
         prefs.begin("live", true);
         prefs.getString("lang", "").toCharArray(ui_lang, sizeof ui_lang);
     }
-    // The page says which language it is shown in: lang=pt or lang=en.
+    // The page says which language it is shown in: lang=pt, en, es, fr, de, it, ja or zh.
     web.on("/api/lang", HTTP_POST, [&web]() {
         String lang = web.arg("lang");
-        if (lang != "pt" && lang != "en") return web.send(400, "application/json", "{\"ok\":false}");
+        bool known = false;
+        for (const char *one : UI_LANGS) known = known || lang == one;
+        if (!known) return web.send(400, "application/json", "{\"ok\":false}");
         lang.toCharArray(ui_lang, sizeof ui_lang);
         Preferences prefs;
         prefs.begin("live");

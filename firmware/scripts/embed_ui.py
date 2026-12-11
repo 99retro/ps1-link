@@ -1,12 +1,16 @@
-"""PlatformIO pre-build step: pack web/index.html (the whole web interface) into src/ui.h, gzipped,
-which is also how it is served."""
+"""PlatformIO pre-build step: pack web/index.html (the whole web interface, with the languages of
+web/lang/ put in) into src/ui.h, gzipped, which is also how it is served."""
 import gzip
 import os
+import sys
 
 Import("env")  # noqa: F821  (provided by PlatformIO)
 
 ROOT = env.subst("$PROJECT_DIR")  # noqa: F821
-page = open(os.path.join(ROOT, "web", "index.html"), encoding="utf-8").read()
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from ui_page import page as build_page  # noqa: E402
+
+page = build_page(ROOT)
 packed = gzip.compress(page.encode("utf-8"), 9, mtime=0)
 lines = [", ".join(str(b) for b in packed[i:i + 24]) for i in range(0, len(packed), 24)]
 with open(os.path.join(ROOT, "src", "ui.h"), "w") as out:

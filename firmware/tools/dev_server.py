@@ -9,6 +9,8 @@ import sys
 import urllib.parse
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import ui_page  # noqa: E402
 STATE = {"selected": {"name": "Card1", "channel": 1}}
 CARDS = [{"name": "Card1", "channels": [1, 2]}, {"name": "Card2", "channels": [1]}, {"name": "Card3", "channels": [1]},
          {"name": "BOOT", "channels": [1]}, {"name": "SLUS-00594", "channels": [1]}, {"name": "SCUS-94900", "channels": [1, 2, 3]}]
@@ -26,7 +28,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         path = urllib.parse.urlparse(self.path).path
         if path == "/":
-            return self.send(open(os.path.join(ROOT, "index.html"), "rb").read(), "text/html; charset=utf-8")
+            return self.send(ui_page.page(os.path.join(ROOT, "..")).encode("utf-8"), "text/html; charset=utf-8")
         if path == "/api/status":
             return self.send({"link": "dev", "lang": STATE.get("lang", ""), "console": "on", "uptime": 321, "mqtt": "conectado",
                               "card": {"present": True, "version": "1.5.2", "variant": "SD2PSX", "mode": "PS1", "link": True}, "reset": "ligado", "heap": 180, "heap_min": 99,
