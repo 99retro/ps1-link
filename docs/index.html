@@ -318,7 +318,7 @@ button.btn{font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
   <h3 class="ol" data-i="steps_h">Eight steps</h3>
   <ol class="steps">
     <li><b data-i="s1">Leave the USB-OTG jumper open.</b><small data-i="s1s">It comes open on these boards. The console powers the card; a closed jumper would push the board's 5 V into it. (SC64 Link asks for the opposite: a board closed for it is not for this.)</small></li>
-    <li id="install"><b data-i="s2">Flash the Link.</b><small data-i="s2s">From Chrome or Edge on a computer, with the board's <code>COM</code> socket on a USB cable: the button below writes version <span id="fw-version">the latest</span>. Nothing to install.</small>
+    <li id="install"><b data-i="s2">Flash the Link.</b><small data-i="s2s">From Chrome or Edge on a computer, with the board's <code>COM</code> socket on a USB cable: the button below writes version <span id="fw-version">the latest</span>. Nothing to install. If the board does not show up there, use its <code>USB</code> socket instead: hold the <code>BOOT</code> button while you plug the cable in.</small>
       <div class="install"><esp-web-install-button manifest="firmware/manifest.json">
         <button slot="activate" class="btn ol" data-i="s2b"><i class="x" aria-hidden="true">&#10005;</i>Install the firmware</button>
         <small slot="unsupported" data-i="s2u">This browser cannot talk to the board (it needs Web Serial: Chrome or Edge on a computer). Use PlatformIO instead.</small>

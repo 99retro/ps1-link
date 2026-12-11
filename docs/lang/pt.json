@@ -74,7 +74,7 @@
  "s1": "Deixe o jumper USB-OTG aberto.",
  "s1s": "Ele vem aberto nessas placas. Quem alimenta o cartão é o console; com o jumper fechado, a placa empurraria os 5 V dela para dentro dele. (O SC64 Link pede o contrário: placa fechada para ele não serve aqui.)",
  "s2": "Grave o Link.",
- "s2s": "Pelo Chrome ou Edge num computador, com a entrada <code>COM</code> da placa num cabo USB: o botão abaixo grava a versão <span id=\"fw-version\">mais recente</span>. Nada para instalar.",
+ "s2s": "Pelo Chrome ou Edge num computador, com a entrada <code>COM</code> da placa num cabo USB: o botão abaixo grava a versão <span id=\"fw-version\">mais recente</span>. Nada para instalar. Se a placa não aparecer por ali, use a entrada <code>USB</code> dela: segure o botão <code>BOOT</code> enquanto liga o cabo.",
  "s2b": "<i class=\"x\" aria-hidden=\"true\">&#10005;</i>Instalar o firmware",
  "s2u": "Este navegador não fala com a placa (precisa de Web Serial: Chrome ou Edge num computador). Use o PlatformIO.",
  "s2n": "O instalador precisa que esta página seja aberta por https.",

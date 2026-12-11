@@ -58,7 +58,8 @@ short:
 1. **Leave the board's USB-OTG jumper open.** The console powers the card. (SC64 Link needs it
    closed; a board prepared for that one is not for this.)
 2. **Flash the Link**: the installer on the page, or `cd firmware && pio run -e ps1link -t upload`
-   with the board's `COM` socket on a cable.
+   with the board's `COM` socket on a cable. (If the board does not show up on `COM`, its `USB` socket
+   works too: hold `BOOT` while plugging the cable in.)
 3. **Flash the card** with the UF2 for your board from `docs/card/`: see [card/](card/README.md).
 4. **Plug it in**: card in either slot, the board's `USB` socket to the card, `COM` to the charger.
 5. **Wi-Fi**: join the `PS1-Link` access point, open `http://192.168.4.1/`, and in Sistema give
