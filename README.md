@@ -36,7 +36,8 @@ memory card. So:
 
 - **Achievements while you play**, softcore, on the account you sign in with on the Link's page.
 - **The balloon on the TV**: 208 by 18 pixels, the achievement's badge in 16 colours, drawn two rows
-  per frame so that the game never waits for it.
+  per frame so that the game never waits for it. It reaches the console about 0.7 s after the unlock
+  (measured on Castlevania: Symphony of the Night; the badges are fetched when the game starts).
 - **A web interface** at `http://ps1link.local/` in the look of the console's boot menu: what is
   being played, the last unlock, the history of sessions (with where a game stopped when it did not
   work), every PlayStation achievement list, and the card's folders and channels to switch.

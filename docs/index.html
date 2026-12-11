@@ -272,7 +272,7 @@ button.btn{font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
     <li class="row"><b data-i="tv1">Open and play</b><span class="v" data-i="tv1v">[nothing to press]</span>
       <small data-i="tv1s">Pick the game in the PicoStation's menu as always. A prepared game announces itself to the Link, leaves the agent in memory and starts.</small></li>
     <li class="row"><b data-i="tv2">The balloon</b><span class="v" data-i="tv2v">[badge, points, name]</span>
-      <small data-i="tv2s">When an achievement unlocks, its 16 by 16 badge in 16 colours, the points and the name show at the top of the picture for a few seconds, over any game, in any video mode but 24-bit movies.</small></li>
+      <small data-i="tv2s">When an achievement unlocks, its 16 by 16 badge in 16 colours, the points and the name show at the top of the picture within a second, for a few seconds, over any game, in any video mode but 24-bit movies.</small></li>
     <li class="row"><b data-i="tv3">RetroAchievements</b><span class="v" data-i="tv3v">[softcore]</span>
       <small data-i="tv3s">The Link runs rcheevos, the library the emulators use, on a copy of the memory the achievements read, and sends each unlock to your account.</small></li>
     <li class="row"><b data-i="tv4">The game keeps its speed</b><span class="v" data-i="tv4v">[once per frame]</span>
@@ -327,7 +327,7 @@ button.btn{font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
       <small data-i="s2p">Or with PlatformIO, from the repository:</small>
       <pre><code>cd firmware
 pio run -e ps1link -t upload</code></pre></li>
-    <li id="card"><b data-i="s3">Flash the memory card.</b><small data-i="s3s">The card needs sd2psXtd 1.5.2 with one addition, the relay. Take the file for your card, put the card in update mode (out of the console, on the computer's USB) and copy the file to the <code>RPI-RP2</code> drive that appears. The microSD and your saves are not touched.</small>
+    <li id="card"><b data-i="s3">Flash the memory card.</b><small data-i="s3s">The card needs sd2psXtd 1.5.2 with two additions: the relay, and room for more of what the Link sends it at a time. Take the file for your card, put the card in update mode (out of the console, on the computer's USB) and copy the file to the <code>RPI-RP2</code> drive that appears. The microSD and your saves are not touched.</small>
       <div class="install">
         <a class="btn ol" href="card/sd2psx-link.uf2" download data-i="s3a"><i class="o" aria-hidden="true">&#9675;</i>sd2psx, PSXMemCard Gen2</a>
         <a class="btn ol" href="card/pmcplus-link.uf2" download>PMC+</a>
@@ -338,7 +338,7 @@ pio run -e ps1link -t upload</code></pre></li>
       <small data-i="s3m">Update mode: follow your card maker's instructions, or, if the card already runs sd2psXtd 1.5 or newer, let this button ask it (Chrome or Edge):</small>
       <div class="install"><button class="btn ol" id="bootsel" type="button" data-i="s3b"><i class="s" aria-hidden="true">&#9633;</i>Put the card in update mode</button>
         <small id="bootsel-say" role="status"></small></div>
-      <small data-i="s3r">Of these, only the first one's code has run on a real card. To go back, flash the official <a href="https://github.com/sd2psXtd/firmware/releases">sd2psXtd release</a> the same way. Keep the card in PS1 mode: a card in PS2 mode can damage a PlayStation.</small></li>
+      <small data-i="s3r">Of these files, only the first has run on a card. To go back, flash the official <a href="https://github.com/sd2psXtd/firmware/releases">sd2psXtd release</a> the same way. Keep the card in PS1 mode: a card in PS2 mode can damage a PlayStation.</small></li>
     <li><b data-i="s4">Plug it in.</b><small data-i="s4s">The card goes in either memory card slot. The board's <code>USB</code> socket goes to the card's USB-C, its <code>COM</code> socket to the charger.</small></li>
     <li><b data-i="s5">Pick your Wi-Fi.</b><small data-i="s5s">Join the <code>PS1-Link</code> access point, open <code>http://192.168.4.1/</code>, and in Sistema type your network (2.4 GHz) and its password. From then on the Link is at <code>http://ps1link.local/</code>.</small></li>
     <li><b data-i="s6">Sign in to RetroAchievements.</b><small data-i="s6s">In Conquistas, with your user and password. The password goes only as far as the Link, which keeps the token RetroAchievements gives back.</small></li>

@@ -6,8 +6,11 @@ addition to [sd2psXtd](https://github.com/sd2psXtd/firmware) 1.5.2, kept here as
 - `0001-feat-ps1-link-relay-…patch`: MMCE command `2Ah` (the console hands the card up to 64 bytes
   and takes up to 64 back, once per frame), `!L <hex>` lines on the USB serial console for what
   came up, a `link <hex>` command for what goes down, and a `status` command (card folder and
-  channel in use, relay counters). Nothing else in the firmware changes; a console that never
-  sends `2Ah` sees a stock sd2psXtd.
+  channel in use, relay counters). A console that never sends `2Ah` sees a stock sd2psXtd.
+- `0002-feat-usb-room-for-several-console-lines-…patch`: 1024 bytes of USB serial receive buffer
+  and 512 of transmit, instead of 64 each, so that the Link can hand the card a batch of `link`
+  lines at once. The Link looks at the card's version: from `1.5.2-link2` it sends an unlock
+  balloon 120 bytes at a time, before that 48.
 
 ## Ready-made files
 
@@ -15,14 +18,13 @@ addition to [sd2psXtd](https://github.com/sd2psXtd/firmware) 1.5.2, kept here as
 
 | File | Boards | Status |
 |---|---|---|
-| `sd2psx-link.uf2` | sd2psx, PSXMemCard Gen2 | its code ran on a PSXMemCard Gen2 (see below) |
+| `sd2psx-link.uf2` | sd2psx, PSXMemCard Gen2 | this file runs on a PSXMemCard Gen2 |
 | `pmcplus-link.uf2` | PMC+ | builds, never run |
 | `psxmemcard-link.uf2` | PSXMemCard (first generation) | builds, never run |
 | `sd2psxlite-link.uf2` | sd2psxlite | builds, never run |
 | `pmczero-link.uf2` | PMCZero | builds, never run |
 
-The card reports version `1.5.2-link1`. The build that was used on the console came from the same
-commit of the same sources but was made in the development tree, where it called itself `nightly`.
+The card reports version `1.5.2-link2`.
 
 ## Flashing
 
