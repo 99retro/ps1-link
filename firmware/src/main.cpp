@@ -23,7 +23,7 @@
 #include "ra.h"
 #include "ui.h"
 
-static const char *FW_VERSION = "0.10.3";
+static const char *FW_VERSION = "0.10.4";
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);   // the web requests to RetroAchievements do a TLS handshake on the loop task
 static const uint32_t POLL_MS = 8000;
@@ -102,6 +102,16 @@ static bool card_send(const std::string &text) {
     return true;
 }
 
+// A relay line the splitter found in the card's output: a frame for live.cpp.
+static void frame_in(const uint8_t *bytes, size_t count) {
+    LinkFrame frame;
+    if (count > sizeof frame.data) return;
+    frame.length = (uint8_t)count;
+    memcpy(frame.data, bytes, count);
+    link_seen_ms = millis();
+    if (!xQueueSend(link_frames, &frame, 0)) link_dropped = link_dropped + 1;
+}
+
 // Reads whatever the card has to say for up to ms, stopping early at its prompt.
 static void card_read(std::string &raw, uint32_t ms, bool until_prompt) {
     for (uint32_t start = millis(); millis() - start < ms && attached && !gone;) {
@@ -111,14 +121,7 @@ static void card_read(std::string &raw, uint32_t ms, bool until_prompt) {
             if (!until_prompt) return;
             continue;
         }
-        splitter.feed((const char *)bin->data_buffer, bin->actual_num_bytes, raw, [](const uint8_t *bytes, size_t count) {
-            LinkFrame frame;
-            if (count > sizeof frame.data) return;
-            frame.length = (uint8_t)count;
-            memcpy(frame.data, bytes, count);
-            link_seen_ms = millis();
-            if (!xQueueSend(link_frames, &frame, 0)) link_dropped = link_dropped + 1;
-        });
+        splitter.feed((const char *)bin->data_buffer, bin->actual_num_bytes, raw, frame_in);
         if (raw.size() > 24000) return;
         if (until_prompt && card::at_prompt(raw)) return;
     }
@@ -169,31 +172,24 @@ uint32_t link_frames_dropped() { return link_dropped; }
 bool link_send(const std::string &bytes) {
     if (!attached || gone || !xSemaphoreTake(card_lock, pdMS_TO_TICKS(1000))) return false;
     // One "link <hex>" line per USB packet. The card echoes every character and prints its prompt
-    // again; left unread, that fills its output buffer, it stops listening, and the next line times
-    // out (seen on the console with 250 characters sent in a row: the Link stood still). So after two
-    // lines, which it is known to take, each line's echo is read before the next one goes.
+    // again, through 64 bytes of buffer, and waits when that is full: while nobody reads, it stops
+    // taking what it is sent (seen on the console: 250 characters in a row and the Link stood still).
+    // So before each further line, what the card has ready is read; the read that finds nothing
+    // comes back in a few milliseconds. (Waiting for the whole echo instead cost a tenth of a second
+    // per line: the next thing the card says may be the next frame.)
     bool ok = true;
     std::string echo;
-    size_t lines = 0;
-    for (size_t at = 0; ok && at < bytes.size(); at += ps1link::BATCH_BYTES, lines++) {
-        std::string line = "link " + ps1link::hex(bytes.substr(at, ps1link::BATCH_BYTES)) + "\r";
-        if (lines >= 2) {
+    for (size_t at = 0; ok && at < bytes.size(); at += ps1link::BATCH_BYTES) {
+        if (at) {
             echo.clear();
-            for (int reads = 0; reads < 6 && echo.size() < line.size(); reads++) {
+            for (int reads = 0; reads < 4 && attached && !gone; reads++) {
                 bin->num_bytes = ep.mps;
                 bin->bEndpointAddress = ep.in;
-                if (!run(bin, false, 40)) break;
-                splitter.feed((const char *)bin->data_buffer, bin->actual_num_bytes, echo, [](const uint8_t *data, size_t count) {
-                    LinkFrame frame;
-                    if (count > sizeof frame.data) return;
-                    frame.length = (uint8_t)count;
-                    memcpy(frame.data, data, count);
-                    link_seen_ms = millis();
-                    if (!xQueueSend(link_frames, &frame, 0)) link_dropped = link_dropped + 1;
-                });
+                if (!run(bin, false, 4)) break;
+                splitter.feed((const char *)bin->data_buffer, bin->actual_num_bytes, echo, frame_in);
             }
         }
-        ok = card_send(line);
+        ok = card_send("link " + ps1link::hex(bytes.substr(at, ps1link::BATCH_BYTES)) + "\r");
     }
     xSemaphoreGive(card_lock);
     return ok;
