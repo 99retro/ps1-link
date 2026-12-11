@@ -2,7 +2,7 @@
 """Puts the PS1 Link installer inside a PlayStation disc image, or takes it out again.
 
     patch.py status  <game.cue | game.bin | folder> ...
-    patch.py patch   [--marks] [--tail] <game.cue | game.bin | folder> ...
+    patch.py patch   [--marks] [--tail] [--bare] <game.cue | game.bin | folder> ...
     patch.py unpatch <game.cue | game.bin | folder> ...
 
 Run with no arguments (a double click), it asks what to do and where the games are.
@@ -18,7 +18,9 @@ track), all of it in place:
 
 A disc whose system area is not empty there is left alone, unless --tail allows the installer at
 the end of the track too (where a drive emulator was seen failing to fetch it). --marks makes the
-installer paint a square on the BIOS's screen at each step, to see where a boot stops.
+installer paint a square on the BIOS's screen at each step, to see where a boot stops. --bare
+makes it start the game and nothing else (no agent, no achievements): when a game misbehaves, that
+tells whether the changed image or the agent is to blame.
 
 Nothing else moves, SYSTEM.CNF stays as it is, and the size of the image does not change. The
 console then boots the installer, which tells the ESP32 which game this is, leaves the agent in
@@ -238,7 +240,7 @@ def unpatch(image):
     return "installer removed"
 
 
-def patch(image, marks=False, tail_allowed=False):
+def patch(image, marks=False, tail_allowed=False, bare=False):
     if state(image):
         unpatch(image)
     name, stack = boot_of(image)
@@ -261,7 +263,7 @@ def patch(image, marks=False, tail_allowed=False):
     stub[at + 32:at + 72] = name.encode()[:39].ljust(40, b"\0")
     struct.pack_into("<I", stub, at + 112, stack)
     struct.pack_into("<I", stub, at + 116, struct.unpack_from("<I", head, 0x10)[0])  # entry (initial_pc)
-    struct.pack_into("<I", stub, at + 120, 1 if marks else 0)                        # flags: STUB_MARKS
+    struct.pack_into("<I", stub, at + 120, (1 if marks else 0) | (2 if bare else 0))                        # flags: STUB_MARKS
     stub_sectors = (len(stub) + 2047) // 2048
 
     # The new record goes where the first sector of the root directory ends: the BIOS reads no further.
@@ -387,7 +389,7 @@ def main():
 def run(argv):
     arguments = [a for a in argv if not a.startswith("--")]
     options = {a for a in argv if a.startswith("--")}
-    if len(arguments) < 2 or arguments[0] not in ("status", "patch", "unpatch") or options - {"--marks", "--tail"}:
+    if len(arguments) < 2 or arguments[0] not in ("status", "patch", "unpatch") or options - {"--marks", "--tail", "--bare"}:
         sys.exit(__doc__)
     done = failed = 0
     for target in arguments[1:]:
@@ -399,7 +401,7 @@ def run(argv):
                     found = state(image)
                     print(f"{label}: {'has the installer, at sector %d' % found[0] if found else 'as it came'}")
                 elif arguments[0] == "patch":
-                    print(f"{label}: {patch(image, '--marks' in options, '--tail' in options)}")
+                    print(f"{label}: {patch(image, '--marks' in options, '--tail' in options, '--bare' in options)}")
                 else:
                     print(f"{label}: {unpatch(image)}")
                 done += 1

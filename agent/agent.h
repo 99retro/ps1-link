@@ -113,6 +113,7 @@ typedef struct {
     char     game[40];                 // what to boot: "cdrom:\\PS1GAME.EXE;1"
     uint32_t stack;                    // STACK of the disc's SYSTEM.CNF
     uint32_t entry;                    // the game's first instruction (PS-X EXE initial_pc)
-    uint32_t flags;                    // STUB_MARKS
+    uint32_t flags;                    // STUB_MARKS, STUB_BARE
 } StubParams;
 #define STUB_MARKS 1u                  // paint a square on the BIOS's screen at each step (patch.py --marks)
+#define STUB_BARE  2u                  // start the game and nothing else: no agent, no word to the Link (to tell the two apart when a game misbehaves)

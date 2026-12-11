@@ -73,7 +73,7 @@ void stub_main(void) {
     // with its table, and must be left as it is.
     uint32_t *vector = (uint32_t *)0x80000080;
     int ours = vector[1] == (0x375A0000 | ((AGENT_BASE + 8) & 0xFFFF)) && vector[0] == (0x3C1A0000 | (AGENT_BASE >> 16));
-    if (!ours) {
+    if (!ours && !(params->flags & STUB_BARE)) {
         JOY_CTRL = 0x0040;                                    // reset the port: nobody has set it up yet
         JOY_MODE = 0x000D;
         JOY_BAUD = 0x0088;
