@@ -198,16 +198,16 @@ int main() {
                 agent.frames = 0;
             }
         }
-        assert(shown == 2 && popups.idle() && most <= 64);
+        assert(shown == 2 && popups.idle() && most <= POPUP_BATCH + 16);   // never more waiting than one batch: the card keeps 1024
 
         // one added a moment after the clock was read (its icon took a while to fetch) still goes out
         Popups late;
         late.add("CONQUISTA DESBLOQUEADA", "Late", std::string(), 2500);
-        for (int i = 0; i < 8; i++) late.frame(8);
+        for (unsigned i = 0; i < POPUP_BATCH / 8 + 1; i++) late.frame(8);   // room for a whole batch
         assert(!late.commands(1000, quiet).empty());
         Popups stale;                                                        // and one that waited too long does not
         stale.add("CONQUISTA DESBLOQUEADA", "Stale", std::string(), 1000);
-        for (int i = 0; i < 8; i++) stale.frame(8);
+        for (unsigned i = 0; i < POPUP_BATCH / 8 + 1; i++) stale.frame(8);   // room for a whole batch
         assert(stale.commands(17000, quiet).empty() && stale.idle());
     }
 
