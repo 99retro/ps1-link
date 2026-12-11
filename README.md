@@ -139,6 +139,11 @@ PS1 Link is experimental and young.
 - **Kernel memory**: the agent borrows `0x8000C400`-`0x8000DF80`, which the games seen so far leave
   alone. A game that uses it would misbehave: unpatch it and open an issue.
 - **The Link's page has no password** and HTTP is not encrypted: home network only. Wi-Fi is 2.4 GHz.
+- **Translations.** English and Portuguese are the author's. Spanish, French, German, Italian,
+  Japanese and Chinese were made by machine and no native speaker has read them. Each sentence is
+  one line of `docs/lang/<code>.json` (the page) or `firmware/web/lang/<code>.json` (the Link):
+  corrections are welcome, and `tools/check_lang.py` and `tools/check_ui_lang.py` say if a file is
+  still whole.
 
 ## The repository
 
