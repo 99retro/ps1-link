@@ -181,7 +181,8 @@ Everything the page hands out is built from here: `tools/release.sh` (PlatformIO
 files, built on GitHub from the tagged sources: a tag `vX.Y.Z` runs `.github/workflows/release.yml`,
 which runs `tools/release.sh`, names the files with `tools/dist.py` and takes the release's text
 from that version's part of [`CHANGELOG.md`](CHANGELOG.md). Every push runs the checks and the
-builds of `.github/workflows/ci.yml`.
+builds of `.github/workflows/ci.yml`, among them the patcher on Linux, Windows and macOS
+(`python3 patcher/test_patch.py` does the same on any computer).
 
 ## Credits and licence
 
