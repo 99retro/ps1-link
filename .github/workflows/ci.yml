@@ -72,3 +72,45 @@ jobs:
         run: |
           agent/build.sh docker
           git diff --exit-code patcher/ps1link-stub.psexe
+
+  launchers:
+    # The patcher's double-click launchers, on the systems they are for: given a game the tool must
+    # leave alone (it then answers 1), each has to run the tool once and show why.
+    name: Patcher launcher (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: A folder with an image the tool must leave alone, and the answers to its two questions
+        shell: python
+        run: |
+          import os
+          temp = os.environ["RUNNER_TEMP"]; games = os.path.join(temp, "games"); os.makedirs(games)
+          open(os.path.join(games, "bad.cue"), "w").write('FILE "bad.bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')
+          open(os.path.join(games, "bad.bin"), "wb").write(bytes(470400))
+          open(os.path.join(temp, "answers.txt"), "w").write("1\n" + games + "\n\n")
+      - name: patch-games.bat
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          call patcher\patch-games.bat < "%RUNNER_TEMP%\answers.txt" > "%RUNNER_TEMP%\out.txt" 2>&1
+          type "%RUNNER_TEMP%\out.txt"
+      - name: Patch games.command
+        if: runner.os == 'macOS'
+        run: |
+          sh "patcher/Patch games.command" < "$RUNNER_TEMP/answers.txt" > "$RUNNER_TEMP/out.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/out.txt"
+      - name: The tool ran once and said why it left the game alone
+        shell: python
+        run: |
+          import os
+          out = open(os.path.join(os.environ["RUNNER_TEMP"], "out.txt"), errors="replace").read()
+          runs = out.count("Type 1, 2 or 3")
+          assert runs == 1, "the launcher started the tool %d times" % runs
+          assert "NOT DONE" in out, "the tool did not get to the game"
