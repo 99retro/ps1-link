@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/brand/logo.png" alt="PS1 Link: RetroAchievements on a real PlayStation" width="640"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg"><img src="docs/brand/logo-light.svg" alt="PS1 Link: RetroAchievements on a real PlayStation" width="430"></picture></p>
 
 # PS1 Link
 
@@ -74,6 +74,16 @@ short:
 6. **RetroAchievements**: sign in under Achievements. The Link keeps only the token.
 7. **Prepare the games** on the PicoStation's SD card: see below.
 8. **Play**: open a game from the PicoStation's menu as always.
+
+## A case to print
+
+![Three cases: a memory card, the pad's four buttons, the logo's chain](docs/case/render-all.webp)
+
+Three lids on one base, for the board without pin headers: `docs/case/base.stl` and
+`lid-card.stl`, `lid-pad.stl` or `lid-mark.stl` (the [page](https://99retro.github.io/ps1-link/#case)
+has the buttons). It is the [SC64 Link case](https://github.com/99retro/sc64-link/tree/main/case),
+printed and fitted, with a PlayStation face; these three lids have not been printed yet.
+[`case/`](case/) says how to print them, in one colour or several, and how they are made.
 
 ## Preparing games
 
@@ -160,8 +170,9 @@ PS1 Link is experimental and young.
 | [`agent/`](agent/README.md) | the agent and the installer that run on the console (MIPS, bare metal) |
 | `patcher/` | the tool that puts the installer into disc images, and takes it out |
 | [`card/`](card/README.md) | the relay, as a patch on sd2psXtd, and its build |
-| `docs/` | the project page, with what its installers hand out; the logo is in `docs/brand/` |
-| `tools/pixel_art.py` | draws the pixel art of the page and of the Link's interface: the console, the icons, the frames, the logo |
+| `docs/` | the project page, with what its installers hand out; the logo is in `docs/brand/`, for dark and for light backgrounds |
+| `case/` | the case: `make_all.py` builds its three lids and the base in Blender and writes them to `docs/case/` |
+| `tools/pixel_art.py` | draws the pixel art of the page and of the Link's interface, and the logo: the console, the icons, the frames, the pad's four symbols as a chain |
 | `tools/` | `release.sh` fills `docs/` from the sources; `check_lang.py` and `check_ui_lang.py` check the translations of the page (`docs/lang/`) and of the Link (`firmware/web/lang/`) |
 
 Everything the page hands out is built from here: `tools/release.sh` (PlatformIO and Docker).

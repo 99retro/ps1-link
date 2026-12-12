@@ -7,7 +7,6 @@
  "boot_ok": "送信しました。RPI-RP2 という名前のドライブが表示されます（Finder のサイドバーまたは PC を確認してください。デスクトップには表示されないことがあります）。そこにファイルをコピーしてください。",
  "boot_fail": "メモリーカードが応答しませんでした。メモリーカードのメーカーの方法でアップデートモードにしてください。",
  "title": "PS1 Link: 実機の PlayStation で RetroAchievements",
- "name": "PS1 Link",
  "tagline": "実機の PlayStation で RetroAchievements",
  "tab_tv": "TV",
  "tab_web": "Web",
@@ -212,5 +211,17 @@
  "w5": "Softcore",
  "w5s": "ステートセーブやチートに制限のない RetroAchievements のモードです。もう一方の hardcore は、外部から本体に守らせることができません。",
  "w6": "N16R8",
- "w6s": "フラッシュ 16 MB、メモリー（PSRAM）8 MB の ESP32-S3 モジュールで、モジュールの金属カバーに印字されています。"
+ "w6s": "フラッシュ 16 MB、メモリー（PSRAM）8 MB の ESP32-S3 モジュールで、モジュールの金属カバーに印字されています。",
+ "tab_case": "ケース",
+ "case_h": "印刷できるケース",
+ "case_p": "ピンヘッダーなしの YD-ESP32-S3 ボード用で、1 つのベースに 3 種類のふたがあります。大きさは 32.7 × 69.1 × 10.5 mm。ふたは USB 側からスライドして入り、カチッと固定されます。ネジもサポートも不要です。印刷して実際にはめ合わせを確認した <a href=\"https://github.com/99retro/sc64-link/tree/main/case\">SC64 Link のケース</a>に、PlayStation の顔を付けたものです。この 3 つのふたは新しく、まだ印刷していません。",
+ "cap_case1": "メモリーカード",
+ "cap_case2": "コントローラー",
+ "cap_case3": "チェーン",
+ "case_b0": "<i class=\"x\" aria-hidden=\"true\">&#10005;</i>ベース",
+ "case_b1": "ふた: メモリーカード",
+ "case_b2": "ふた: コントローラー",
+ "case_b3": "ふた: チェーン",
+ "case_s": "単色なら、ベースとふた 1 枚で約 40 分、PLA 約 12 g です（積層 0.20 mm、ふたはロゴを上に）。ロゴを色分けする場合は、各ふたのパーツが <a href=\"https://github.com/99retro/ps1-link/tree/main/docs/case/multicolour\">multicolour</a> に色ごとのファイルで入っています。作り方は<a href=\"https://github.com/99retro/ps1-link/tree/main/case\">リポジトリ</a>にあり、Blender だけで作れます。",
+ "alt_case": "小さなケースが 3 つ並んでいる。ラベルにロゴと名前があるグレーのもの、コントローラーの 4 つのボタンがある明るいグレーのもの、4 つの記号がつながった黒いもの。"
 }

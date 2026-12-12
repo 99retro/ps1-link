@@ -1,0 +1,30 @@
+outer size        32.70 x 69.10 x 10.50 mm (+1.0 raised logo)
+cavity            28.70 x 65.10 mm, floor->lid 6.90 mm
+board             27.94 x 57.15 PCB, 63.50 with antenna, 1.6+3.26 tall
+clearance width   0.38 per side | front 0.5 (socket face 0.20) | rear stop 0.4 | antenna tip 1.10
+clearance height  under PCB 1.6 | above tallest part 0.44
+walls             side 2.0 (rail neck 1.35, rail top 1.55) | floor 1.6 | lid 2.0
+PCB on ledges     overlap 1.42 mm per side, PCB corners behind end-wall stubs by 1.54 mm
+USB bay           24.86 wide x 5.82 (open above), z 2.68..open; socket centres x=+-5.93, z=6.43
+  plug envelope   each 13.0 x 7.5: x -0.57..12.43 (bay edge 12.43), z 2.68..10.18 (sill 2.68, lid top 10.50)
+lid on shelf      overlap 0.35 mm per side
+snap latch        2 arms 14.0 long, 1.6-2.0 wide, slit 0.8; tooth 0.6 past the rail, 45 deg hold / 22 deg lead-in, preload 0.05
+  estimate        arm stiffness 6.7 N/mm, side force 4.0 N, strain 1.22 %; push-in ~6 N, pull-out ~15 N (both arms, mu 0.3; v1 ~3 N)
+lid               top face 28.60 x 64.05, slides in from the USB end, clearance 0.1/side
+variant           pad
+logo              22.80 x 22.80 mm, block 0.8 mm, y 28.90..51.70 (free 23.65..57.50), lid half width 14.30
+light hole        dia 2.5 at x=-5.15 y=20.90, on the LED axis; LED top 2.10 below the lid
+mesh base         volume   6.589 cm3  non-manifold edges 0  bbox [(-16.35, 16.35), (0.0, 69.1), (0.0, 10.5)]
+mesh lid          volume   3.768 cm3  non-manifold edges 0  bbox [(-15.0, 15.0), (3.0, 67.45), (8.5, 11.5)]
+mesh board        volume   4.167 cm3  non-manifold edges 0  bbox [(-13.97, 13.97), (2.2, 66.0), (3.2, 8.06)]
+mesh logo_tri     volume   0.008 cm3  non-manifold edges 0  bbox [(-2.8, 2.8), (46.1, 51.7), (11.5, 12.1)]
+mesh logo_cir     volume   0.009 cm3  non-manifold edges 0  bbox [(5.8, 11.4), (37.5, 43.1), (11.5, 12.1)]
+mesh logo_crs     volume   0.009 cm3  non-manifold edges 0  bbox [(-2.8, 2.8), (28.9, 34.5), (11.5, 12.1)]
+mesh logo_sqr     volume   0.009 cm3  non-manifold edges 0  bbox [(-11.4, -5.8), (37.5, 43.1), (11.5, 12.1)]
+overlap base/lid   0.0604 mm3
+overlap base/board 0.0000 mm3
+overlap lid/board  0.0000 mm3
+overlap base/logo  0.0000 mm3
+overlap logo/logo  0.0000 mm3 (colour bodies do not touch)
+lid slide check   interference mm3 with the lid pulled out by: 0 mm 0.060, 1 mm 1.316, 2 mm 2.028, 3 mm 2.149, 5 mm 1.951, 8 mm 0.000, 20 mm 0.000, 40 mm 0.000, 60 mm 0.000
+                  (only the two teeth touch, over the last ~8 mm of travel - the arms flex there; ~0 when seated = click)

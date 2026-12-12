@@ -7,7 +7,6 @@
  "boot_ok": "Envoyé. Un lecteur nommé RPI-RP2 apparaît (cherchez dans la barre latérale du Finder ou dans Ce PC : il peut ne pas s'afficher sur le bureau). Copiez-y le fichier.",
  "boot_fail": "La carte mémoire n'a pas répondu. Utilisez la méthode du fabricant de votre carte pour entrer en mode mise à jour.",
  "title": "PS1 Link : RetroAchievements sur une vraie PlayStation",
- "name": "PS1 Link",
  "tagline": "RetroAchievements sur une vraie PlayStation",
  "tab_tv": "TV",
  "tab_web": "Web",
@@ -212,5 +211,17 @@
  "w5": "Softcore",
  "w5s": "Le mode de RetroAchievements sans restriction sur les sauvegardes d'état et la triche. L'autre mode, hardcore, ne peut pas être imposé à une console de l'extérieur.",
  "w6": "N16R8",
- "w6s": "Le module ESP32-S3 avec 16 Mo de flash et 8 Mo de mémoire (PSRAM), imprimé sur le capot métallique du module."
+ "w6s": "Le module ESP32-S3 avec 16 Mo de flash et 8 Mo de mémoire (PSRAM), imprimé sur le capot métallique du module.",
+ "tab_case": "Boîtier",
+ "case_h": "Un boîtier à imprimer",
+ "case_p": "Trois couvercles pour une base, pour la carte YD-ESP32-S3 sans barrettes de broches : 32,7 sur 69,1 sur 10,5 mm. Le couvercle se glisse par le côté des prises USB et se verrouille d'un clic ; ni vis ni supports. C'est le <a href=\"https://github.com/99retro/sc64-link/tree/main/case\">boîtier du SC64 Link</a>, qui a été imprimé et essayé, avec un visage de PlayStation. Ces trois couvercles sont nouveaux et n'ont pas encore été imprimés.",
+ "cap_case1": "Carte mémoire",
+ "cap_case2": "Manette",
+ "cap_case3": "Chaîne",
+ "case_b0": "<i class=\"x\" aria-hidden=\"true\">&#10005;</i>Base",
+ "case_b1": "Couvercle : carte mémoire",
+ "case_b2": "Couvercle : manette",
+ "case_b3": "Couvercle : chaîne",
+ "case_s": "En une couleur, la base et un couvercle prennent environ 40 minutes et 12 g de PLA, en couches de 0,20 mm, le couvercle avec le logo vers le haut. Pour le logo en couleurs, les pièces de chaque couvercle sont dans <a href=\"https://github.com/99retro/ps1-link/tree/main/docs/case/multicolour\">multicolour</a>, un fichier par couleur. Le <a href=\"https://github.com/99retro/ps1-link/tree/main/case\">dépôt</a> montre comment ils sont faits, avec Blender seul.",
+ "alt_case": "Trois petits boîtiers côte à côte : un gris avec le logo et le nom sur une étiquette, un gris clair avec les quatre boutons de la manette, un noir avec les quatre symboles enchaînés."
 }

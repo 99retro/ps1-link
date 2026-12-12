@@ -7,7 +7,6 @@
  "boot_ok": "Gesendet. Es erscheint ein Laufwerk namens RPI-RP2 (sieh in der Seitenleiste des Finders oder unter Dieser PC nach: Auf dem Schreibtisch taucht es vielleicht nicht auf). Kopiere die Datei darauf.",
  "boot_fail": "Die Karte hat nicht geantwortet. Nimm den Weg, den der Hersteller deiner Karte für den Update-Modus vorsieht.",
  "title": "PS1 Link: RetroAchievements auf einer echten PlayStation",
- "name": "PS1 Link",
  "tagline": "RetroAchievements auf einer echten PlayStation",
  "tab_tv": "TV",
  "tab_web": "Web",
@@ -212,5 +211,17 @@
  "w5": "Softcore",
  "w5s": "Der Modus von RetroAchievements ohne Einschränkungen bei Save States und Cheats. Der andere Modus, Hardcore, lässt sich auf einer Konsole von außen nicht durchsetzen.",
  "w6": "N16R8",
- "w6s": "Das ESP32-S3-Modul mit 16 MB Flash und 8 MB Speicher (PSRAM), aufgedruckt auf dem Metalldeckel des Moduls."
+ "w6s": "Das ESP32-S3-Modul mit 16 MB Flash und 8 MB Speicher (PSRAM), aufgedruckt auf dem Metalldeckel des Moduls.",
+ "tab_case": "Gehäuse",
+ "case_h": "Ein Gehäuse zum Drucken",
+ "case_p": "Drei Deckel für eine Basis, für das YD-ESP32-S3-Board ohne Stiftleisten: 32,7 mal 69,1 mal 10,5 mm. Der Deckel wird von der USB-Seite eingeschoben und rastet mit einem Klick ein; keine Schrauben, keine Stützen. Es ist das <a href=\"https://github.com/99retro/sc64-link/tree/main/case\">Gehäuse des SC64 Link</a>, das gedruckt und angepasst wurde, mit einem PlayStation-Gesicht. Diese drei Deckel sind neu und wurden noch nicht gedruckt.",
+ "cap_case1": "Memory Card",
+ "cap_case2": "Controller",
+ "cap_case3": "Kette",
+ "case_b0": "<i class=\"x\" aria-hidden=\"true\">&#10005;</i>Basis",
+ "case_b1": "Deckel: Memory Card",
+ "case_b2": "Deckel: Controller",
+ "case_b3": "Deckel: Kette",
+ "case_s": "Einfarbig brauchen die Basis und ein Deckel etwa 40 Minuten und 12 g PLA, bei 0,20 mm Schichthöhe, der Deckel mit dem Logo nach oben. Für das Logo in Farben liegen die Teile jedes Deckels in <a href=\"https://github.com/99retro/ps1-link/tree/main/docs/case/multicolour\">multicolour</a>, eine Datei pro Farbe. Das <a href=\"https://github.com/99retro/ps1-link/tree/main/case\">Repository</a> zeigt, wie sie entstehen, allein mit Blender.",
+ "alt_case": "Drei kleine Gehäuse nebeneinander: ein graues mit Logo und Namen auf einem Etikett, ein hellgraues mit den vier Tasten des Controllers, ein schwarzes mit den vier verketteten Symbolen."
 }

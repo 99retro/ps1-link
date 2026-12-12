@@ -7,7 +7,6 @@
  "boot_ok": "Inviato. Compare un'unità chiamata RPI-RP2 (cercala nella barra laterale del Finder o in Questo PC: potrebbe non comparire sulla scrivania). Copia il file lì.",
  "boot_fail": "La card non ha risposto. Usa il metodo del produttore della tua card per entrare in modalità di aggiornamento.",
  "title": "PS1 Link: RetroAchievements su una vera PlayStation",
- "name": "PS1 Link",
  "tagline": "RetroAchievements su una vera PlayStation",
  "tab_tv": "TV",
  "tab_web": "Web",
@@ -212,5 +211,17 @@
  "w5": "Softcore",
  "w5s": "La modalità di RetroAchievements senza restrizioni su save state e trucchi. L'altra modalità, hardcore, non si può imporre a una console dall'esterno.",
  "w6": "N16R8",
- "w6s": "Il modulo ESP32-S3 con 16 MB di flash e 8 MB di memoria (PSRAM), stampato sul coperchio metallico del modulo."
+ "w6s": "Il modulo ESP32-S3 con 16 MB di flash e 8 MB di memoria (PSRAM), stampato sul coperchio metallico del modulo.",
+ "tab_case": "Case",
+ "case_h": "Un case da stampare",
+ "case_p": "Tre coperchi per una base, per la scheda YD-ESP32-S3 senza strip di pin: 32,7 per 69,1 per 10,5 mm. Il coperchio entra scorrendo dal lato delle USB e si chiude con uno scatto; niente viti, niente supporti. È il <a href=\"https://github.com/99retro/sc64-link/tree/main/case\">case del SC64 Link</a>, che è stato stampato e provato, con una faccia da PlayStation. Questi tre coperchi sono nuovi e non sono ancora stati stampati.",
+ "cap_case1": "Memory card",
+ "cap_case2": "Controller",
+ "cap_case3": "Catena",
+ "case_b0": "<i class=\"x\" aria-hidden=\"true\">&#10005;</i>Base",
+ "case_b1": "Coperchio: memory card",
+ "case_b2": "Coperchio: controller",
+ "case_b3": "Coperchio: catena",
+ "case_s": "In un colore, la base e un coperchio richiedono circa 40 minuti e 12 g di PLA, a strati da 0,20 mm, il coperchio con il logo verso l'alto. Per il logo a colori, i pezzi di ogni coperchio sono in <a href=\"https://github.com/99retro/ps1-link/tree/main/docs/case/multicolour\">multicolour</a>, un file per colore. Il <a href=\"https://github.com/99retro/ps1-link/tree/main/case\">repository</a> mostra come sono fatti, con il solo Blender.",
+ "alt_case": "Tre piccoli case affiancati: uno grigio con il logo e il nome su un'etichetta, uno grigio chiaro con i quattro pulsanti del controller, uno nero con i quattro simboli incatenati."
 }

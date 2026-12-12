@@ -7,7 +7,6 @@
  "boot_ok": "Enviado. Aparece um disco chamado RPI-RP2 (procure na barra lateral do Finder ou em Este Computador: ele pode não aparecer na mesa). Copie o arquivo para ele.",
  "boot_fail": "O cartão não respondeu. Use o jeito do fabricante do seu cartão para entrar no modo de atualização.",
  "title": "PS1 Link: RetroAchievements num PlayStation de verdade",
- "name": "PS1 Link",
  "tagline": "RetroAchievements num PlayStation de verdade",
  "tab_tv": "TV",
  "tab_web": "Web",
@@ -212,5 +211,17 @@
  "w5": "Softcore",
  "w5s": "O modo do RetroAchievements sem restrição a save states e trapaças. O outro modo, hardcore, não tem como ser garantido num console de fora para dentro.",
  "w6": "N16R8",
- "w6s": "O módulo ESP32-S3 com 16 MB de flash e 8 MB de memória (PSRAM), impresso na tampa metálica do módulo."
+ "w6s": "O módulo ESP32-S3 com 16 MB de flash e 8 MB de memória (PSRAM), impresso na tampa metálica do módulo.",
+ "tab_case": "Case",
+ "case_h": "Um case para imprimir",
+ "case_p": "Três tampas para uma base, para a placa YD-ESP32-S3 sem barras de pinos: 32,7 por 69,1 por 10,5 mm. A tampa entra deslizando pelo lado das USB e trava com um clique; sem parafusos, sem suportes. É o <a href=\"https://github.com/99retro/sc64-link/tree/main/case\">case do SC64 Link</a>, que foi impresso e encaixado, com cara de PlayStation. Estas três tampas são novas e ainda não foram impressas.",
+ "cap_case1": "Memory card",
+ "cap_case2": "Controle",
+ "cap_case3": "Corrente",
+ "case_b0": "<i class=\"x\" aria-hidden=\"true\">&#10005;</i>Base",
+ "case_b1": "Tampa: memory card",
+ "case_b2": "Tampa: controle",
+ "case_b3": "Tampa: corrente",
+ "case_s": "Em uma cor, a base e uma tampa levam cerca de 40 minutos e 12 g de PLA, em camadas de 0,20 mm, a tampa com o logo para cima. Para o logo em cores, as peças de cada tampa estão em <a href=\"https://github.com/99retro/ps1-link/tree/main/docs/case/multicolour\">multicolour</a>, um arquivo por cor. O <a href=\"https://github.com/99retro/ps1-link/tree/main/case\">repositório</a> mostra como são feitas, só com o Blender.",
+ "alt_case": "Três cases pequenos lado a lado: um cinza com o logo e o nome numa etiqueta, um cinza claro com os quatro botões do controle, um preto com os quatro símbolos em corrente."
 }

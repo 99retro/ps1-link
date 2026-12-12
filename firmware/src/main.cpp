@@ -24,7 +24,7 @@
 #include "ra.h"
 #include "ui.h"
 
-static const char *FW_VERSION = "0.15.2";
+static const char *FW_VERSION = "0.16.0";
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);   // the web requests to RetroAchievements do a TLS handshake on the loop task
 static const uint32_t POLL_MS = 8000;

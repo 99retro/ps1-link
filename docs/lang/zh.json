@@ -7,7 +7,6 @@
  "boot_ok": "已发送。会出现一个名为 RPI-RP2 的磁盘（在 Finder 侧边栏或“此电脑”中查找：桌面上可能不会显示）。把文件复制到里面。",
  "boot_fail": "记忆卡没有回应。请按照记忆卡厂商的方法进入更新模式。",
  "title": "PS1 Link：真实 PlayStation 主机上的 RetroAchievements",
- "name": "PS1 Link",
  "tagline": "真实 PlayStation 主机上的 RetroAchievements",
  "tab_tv": "电视",
  "tab_web": "网页",
@@ -212,5 +211,17 @@
  "w5": "Softcore",
  "w5s": "RetroAchievements 中不限制即时存档和作弊的模式。另一种模式 hardcore 无法从外部强制主机遵守。",
  "w6": "N16R8",
- "w6s": "带 16 MB 闪存和 8 MB 内存（PSRAM）的 ESP32-S3 模块，印在模块的金属盖上。"
+ "w6s": "带 16 MB 闪存和 8 MB 内存（PSRAM）的 ESP32-S3 模块，印在模块的金属盖上。",
+ "tab_case": "外壳",
+ "case_h": "可打印的外壳",
+ "case_p": "一个底座配三种盖子，适用于不带排针的 YD-ESP32-S3 开发板：32.7 × 69.1 × 10.5 毫米。盖子从 USB 一端滑入并咔哒一声锁住；不用螺丝，不用支撑。它就是打印并试装过的 <a href=\"https://github.com/99retro/sc64-link/tree/main/case\">SC64 Link 外壳</a>，换上了 PlayStation 的面孔。这三种盖子是新的，还没有打印过。",
+ "cap_case1": "记忆卡",
+ "cap_case2": "手柄",
+ "cap_case3": "链条",
+ "case_b0": "<i class=\"x\" aria-hidden=\"true\">&#10005;</i>底座",
+ "case_b1": "盖子：记忆卡",
+ "case_b2": "盖子：手柄",
+ "case_b3": "盖子：链条",
+ "case_s": "单色打印时，底座加一个盖子大约 40 分钟、12 克 PLA，层高 0.20 毫米，盖子的标志朝上。要彩色标志的话，每种盖子的零件都在 <a href=\"https://github.com/99retro/ps1-link/tree/main/docs/case/multicolour\">multicolour</a> 里，一种颜色一个文件。<a href=\"https://github.com/99retro/ps1-link/tree/main/case\">仓库</a>里有制作方法，只需要 Blender。",
+ "alt_case": "三个小外壳并排：一个灰色的，标签上有标志和名字；一个浅灰色的，有手柄的四个按键；一个黑色的，四个符号连成链条。"
 }

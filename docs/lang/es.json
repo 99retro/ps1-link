@@ -7,7 +7,6 @@
  "boot_ok": "Enviado. Aparece una unidad llamada RPI-RP2 (búscala en la barra lateral del Finder o en Este equipo: puede que no aparezca en el escritorio). Copia el archivo en ella.",
  "boot_fail": "La tarjeta no respondió. Usa el método del fabricante de tu tarjeta para entrar en el modo de actualización.",
  "title": "PS1 Link: RetroAchievements en una PlayStation de verdad",
- "name": "PS1 Link",
  "tagline": "RetroAchievements en una PlayStation de verdad",
  "tab_tv": "TV",
  "tab_web": "Web",
@@ -212,5 +211,17 @@
  "w5": "Softcore",
  "w5s": "El modo de RetroAchievements sin restricciones sobre save states y trucos. El otro modo, hardcore, no se puede imponer a una consola desde fuera.",
  "w6": "N16R8",
- "w6s": "El módulo ESP32-S3 con 16 MB de flash y 8 MB de memoria (PSRAM), impreso en la tapa metálica del módulo."
+ "w6s": "El módulo ESP32-S3 con 16 MB de flash y 8 MB de memoria (PSRAM), impreso en la tapa metálica del módulo.",
+ "tab_case": "Carcasa",
+ "case_h": "Una carcasa para imprimir",
+ "case_p": "Tres tapas para una base, para la placa YD-ESP32-S3 sin tiras de pines: 32,7 por 69,1 por 10,5 mm. La tapa entra deslizándose por el lado de los USB y encaja con un clic; sin tornillos ni soportes. Es la <a href=\"https://github.com/99retro/sc64-link/tree/main/case\">carcasa del SC64 Link</a>, que se imprimió y se probó, con cara de PlayStation. Estas tres tapas son nuevas y aún no se han impreso.",
+ "cap_case1": "Memory card",
+ "cap_case2": "Mando",
+ "cap_case3": "Cadena",
+ "case_b0": "<i class=\"x\" aria-hidden=\"true\">&#10005;</i>Base",
+ "case_b1": "Tapa: memory card",
+ "case_b2": "Tapa: mando",
+ "case_b3": "Tapa: cadena",
+ "case_s": "En un color, la base y una tapa tardan unos 40 minutos y 12 g de PLA, con capas de 0,20 mm, la tapa con el logo hacia arriba. Para el logo en colores, las piezas de cada tapa están en <a href=\"https://github.com/99retro/ps1-link/tree/main/docs/case/multicolour\">multicolour</a>, un archivo por color. El <a href=\"https://github.com/99retro/ps1-link/tree/main/case\">repositorio</a> muestra cómo se hacen, solo con Blender.",
+ "alt_case": "Tres carcasas pequeñas una al lado de otra: una gris con el logo y el nombre en una etiqueta, una gris clara con los cuatro botones del mando, una negra con los cuatro símbolos encadenados."
 }

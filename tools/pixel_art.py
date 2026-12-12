@@ -242,35 +242,127 @@ def button(name):
     return a
 
 
+# ---- the logo: the pad's four symbols as one chain, and the name under it, all in blocks.
+# Each symbol is 13 blocks square and starts 10 after the one before; where two meet, the left one
+# is in front above the middle and the right one below it, which is what makes them links.
+SYMBOL = {
+    "tri": ["......#......", ".....###.....", ".....###.....", "....##.##....", "....##.##....", "...##...##...", "...##...##...",
+            "..##.....##..", "..##.....##..", ".##.......##.", ".##.......##.", "#############", "#############"],
+    "cir": ["....#####....", "..#########..", ".###.....###.", ".##.......##.", "##.........##", "##.........##", "##.........##",
+            "##.........##", "##.........##", ".##.......##.", ".###.....###.", "..#########..", "....#####...."],
+    "crs": ["##.........##", "###.......###", ".###.....###.", "..###...###..", "...###.###...", "....#####....", ".....###.....",
+            "....#####....", "...###.###...", "..###...###..", ".###.....###.", "###.......###", "##.........##"],
+    "sqr": ["#############", "#############", "##.........##", "##.........##", "##.........##", "##.........##", "##.........##",
+            "##.........##", "##.........##", "##.........##", "##.........##", "#############", "#############"],
+}
+LETTER = {"P": ["#####", "#...#", "#...#", "#####", "#....", "#....", "#...."], "S": ["#####", "#....", "#....", "#####", "....#", "....#", "#####"],
+          "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."], "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+          "I": ["###", ".#.", ".#.", ".#.", ".#.", ".#.", "###"], "N": ["#...#", "##..#", "###.#", "#.###", "#..##", "#...#", "#...#"],
+          "K": ["#..##", "#.##.", "###..", "##...", "###..", "#.##.", "#..##"], " ": ["..", "..", "..", "..", "..", "..", ".."]}
+SMALL = {"tri": ["...#...", "...#...", "..#.#..", "..#.#..", ".#...#.", ".#...#.", "#######"], "cir": [".#####.", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", ".#####."],
+         "crs": ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#"], "sqr": ["#######", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#######"]}
+PAD_COLOUR = {"tri": TRI, "cir": CIR, "crs": CRS, "sqr": SQR}
+CHAIN_W, CHAIN_H, NAME_W = 43, 13, 41
+
+
+def chain():
+    """The four symbols linked: {name: set of (x, y) blocks}, y down, 43 by 13."""
+    names = ("tri", "cir", "crs", "sqr")
+    grid = {k: {(n * 10 + i, j) for j, row in enumerate(SYMBOL[k]) for i, c in enumerate(row) if c == "#"} for n, k in enumerate(names)}
+    for a, b in zip(names, names[1:]):
+        both = grid[a] & grid[b]
+        grid[b] -= {c for c in both if c[1] < 6.5}
+        grid[a] -= {c for c in both if c[1] > 6.5}
+    for k, cells in grid.items():                              # a crossing can leave a crumb: only the largest piece stays
+        left, best = set(cells), set()
+        while left:
+            todo, piece = [left.pop()], set()
+            while todo:
+                c = todo.pop(); piece.add(c)
+                for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    n = (c[0] + d[0], c[1] + d[1])
+                    if n in left:
+                        left.discard(n); todo.append(n)
+            best = max(best, piece, key=len)
+        grid[k] = best
+    return grid
+
+
+def name(x0=0, y0=0, text="PS1 LINK"):
+    cells, x = set(), x0
+    for ch in text:
+        cells |= {(x + i, y0 + j) for j, row in enumerate(LETTER[ch]) for i, c in enumerate(row) if c == "#"}
+        x += len(LETTER[ch][0]) + 1
+    return cells
+
+
+def logo_blocks(layout):
+    """{name: blocks} and the size, for "mark" (the chain), "stacked" (the chain over the name) and "wide" (on one line)."""
+    blocks = chain()
+    if layout == "stacked":
+        blocks["ink"] = name((CHAIN_W - NAME_W) // 2, CHAIN_H + 3); return blocks, (CHAIN_W, CHAIN_H + 3 + 7)
+    if layout == "wide":
+        blocks["ink"] = name(CHAIN_W + 5, 3); return blocks, (CHAIN_W + 5 + NAME_W, CHAIN_H)
+    return blocks, (CHAIN_W, CHAIN_H)
+
+
+def logo_art(layout, ink=G0):
+    blocks, (w, h) = logo_blocks(layout)
+    a = Art(w, h)
+    for k, cells in blocks.items():
+        for x, y in cells:
+            a.dot(x, y, PAD_COLOUR.get(k, ink))
+    return a
+
+
+def logo_svg(layout, ink):
+    """The same as a drawing that scales: one rectangle per run of blocks."""
+    blocks, (w, h) = logo_blocks(layout)
+    out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" shape-rendering="crispEdges">' % (w, h)
+    for k, cells in blocks.items():
+        d = ""
+        for y in range(h):
+            xs = sorted(x for x, yy in cells if yy == y); i = 0
+            while i < len(xs):
+                j = i
+                while j + 1 < len(xs) and xs[j + 1] == xs[j] + 1:
+                    j += 1
+                d += "M%d %dh%dv1h-%dz" % (xs[i], y, j - i + 1, j - i + 1); i = j + 1
+        out += '<path fill="%s" d="%s"/>' % (PAD_COLOUR.get(k, ink), d)
+    return (out + "</svg>\n").encode()
+
+
 def logo():
-    """The mark, 32 by 32: a memory card on the console's plastic, sending in the pad's colours."""
+    """The square one, 32 by 32, for a browser tab or an app: the four symbols where the pad has them, on a dark tile."""
     a = Art(32, 32)
-    a.rect(2, 0, 28, 32, INK); a.rect(0, 2, 32, 28, INK); a.rect(1, 1, 30, 30, INK)
-    a.rect(2, 2, 28, 28, G2); a.rect(3, 1, 26, 1, G2); a.rect(3, 30, 26, 1, G3); a.rect(1, 3, 1, 26, G2); a.rect(30, 3, 1, 26, G3)
-    a.rect(3, 2, 26, 1, G0); a.rect(2, 3, 1, 26, G0); a.rect(3, 29, 26, 1, G3); a.rect(29, 3, 1, 26, G3)
-    card(a, 6, 10)
-    waves = ["...pppppp....", "..p......p...", ".p..bbbb..p..", "...b....b..p.", "..b..gg..b...", "....g..g..b..", "......r..g...", ".....rrr.....", "......r......"]
-    a.rows(15, 4, waves, {"p": SQR, "b": CRS, "g": TRI, "r": CIR})
-    for i, c in enumerate((TRI, CIR, CRS, SQR)):               # the pad's four, as on a game's spine
-        a.rect(20 + (i % 2) * 4, 19 + (i // 2) * 4, 3, 3, c)
+    a.rect(2, 0, 28, 32, "#05050a"); a.rect(0, 2, 32, 28, "#05050a"); a.rect(1, 1, 30, 30, "#05050a")
+    a.rect(2, 1, 28, 30, INK); a.rect(1, 2, 30, 28, INK)
+    a.rect(3, 1, 26, 1, "#34344a"); a.rect(1, 3, 1, 26, "#34344a")
+    for k, (x, y) in {"tri": (13, 4), "cir": (21, 12), "crs": (13, 21), "sqr": (4, 12)}.items():
+        a.rows(x, y, SMALL[k], {"#": PAD_COLOUR[k]})
     return a
 
 
 SPRITES = {"console": console, "tv-scene": tv_scene, "card": icon_card, "trophy": icon_trophy, "system": icon_console,
-           "phone": icon_phone, "cap": cap, "sky": sky,
+           "phone": icon_phone, "cap": cap, "sky": sky, "logo-wide": lambda: logo_art("wide", "#f4f4f8"),
            "tri": lambda: button("tri"), "cir": lambda: button("cir"), "crs": lambda: button("crs"), "sqr": lambda: button("sqr"), "logo": logo,
            # frames, for border-image: the console's plastic, a key and the same pressed, a screen, a field, the TV's dark plastic
            "plastic": lambda: frame(G2, G0, G4), "key": lambda: frame(G1, G0, G4, deep=2), "key-down": lambda: frame(G3, G5, G1),
            "screen": lambda: frame("#0c0c14", "#000000", "#34344a"), "field": lambda: frame(G0, G4, "#ffffff"),
            "dark": lambda: frame("#33333f", "#58586c", "#1c1c26", deep=2)}
-INLINE = ("card", "trophy", "system", "phone", "cap", "sky", "tri", "cir", "crs", "sqr", "logo", "console", "tv-scene",
+INLINE = ("card", "trophy", "system", "phone", "cap", "sky", "tri", "cir", "crs", "sqr", "logo", "logo-wide", "console", "tv-scene",
           "plastic", "key", "key-down", "screen", "field", "dark")
 
 
 def files():
     out = {name + ".png": draw().png() for name, draw in SPRITES.items()}
     out["../../icon.png"] = logo().png(2)                      # the browser tab
-    out["../../brand/logo-mark.png"] = logo().png(8)
+    # the logo, for whoever writes about the project: "dark" is for dark backgrounds (the name in white), "light" for light ones
+    out["../../brand/logo-icon.png"] = logo().png(8)
+    out["../../brand/logo-mark.png"] = logo_art("mark").png(16); out["../../brand/logo-mark.svg"] = logo_svg("mark", G0)
+    for theme, ink in (("dark", "#f4f4f8"), ("light", INK)):
+        out["../../brand/logo-%s.png" % theme] = logo_art("stacked", ink).png(16); out["../../brand/logo-%s.svg" % theme] = logo_svg("stacked", ink)
+        out["../../brand/logo-wide-%s.png" % theme] = logo_art("wide", ink).png(12); out["../../brand/logo-wide-%s.svg" % theme] = logo_svg("wide", ink)
     css = "".join("--px-%s:url(data:image/png;base64,%s);" % (name, base64.b64encode(out[name + ".png"]).decode()) for name in INLINE)
     out["sprites.css"] = ("/*<sprites>*/:root{" + css + "}/*</sprites>*/\n").encode()
     return out
