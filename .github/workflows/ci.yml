@@ -1,0 +1,74 @@
+# Every push and pull request: the checks that run on a computer, the Link's firmware, and the
+# agent, which must come out as the file the patcher already carries.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: The art and the two pages' shared stylesheet are what tools/pixel_art.py draws
+        run: python3 tools/pixel_art.py --check
+      - name: Every text of the page is in every language
+        run: python3 tools/check_lang.py && git diff --exit-code docs/lang/en.json
+      - name: Every text of the Link's page is in every language
+        run: python3 tools/check_ui_lang.py
+      - name: The memory card format, as the save manager handles it
+        run: node firmware/test/test_mc.js
+      - name: The Link's protocol and its reading of the card, on a computer
+        working-directory: firmware
+        run: |
+          for t in link_core card_text cdc_find; do
+            c++ -std=c++17 -Isrc test/test_$t.cpp -o /tmp/$t && /tmp/$t
+          done
+      - name: The patcher runs
+        run: |
+          mkdir /tmp/empty && python3 patcher/patch.py status /tmp/empty
+          unzip -q docs/patcher/ps1link-patcher.zip -d /tmp/zip
+          for f in patch.py ps1link-stub.psexe README.txt patch-games.bat "Patch games.command"; do cmp "patcher/$f" "/tmp/zip/patcher/$f"; done
+
+  firmware:
+    name: Link firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio
+      - name: Build
+        working-directory: firmware
+        run: pio run -e ps1link
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: |
+            firmware/.pio/build/ps1link/firmware.bin
+            firmware/.pio/build/ps1link/bootloader.bin
+            firmware/.pio/build/ps1link/partitions.bin
+
+  agent:
+    name: Agent and installer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build, and compare with the installer the patcher carries
+        run: |
+          agent/build.sh docker
+          git diff --exit-code patcher/ps1link-stub.psexe

@@ -177,6 +177,12 @@ PS1 Link is experimental and young.
 
 Everything the page hands out is built from here: `tools/release.sh` (PlatformIO and Docker).
 
+**Releases.** Each version is a [release](https://github.com/99retro/ps1-link/releases) with its
+files, built on GitHub from the tagged sources: a tag `vX.Y.Z` runs `.github/workflows/release.yml`,
+which runs `tools/release.sh`, names the files with `tools/dist.py` and takes the release's text
+from that version's part of [`CHANGELOG.md`](CHANGELOG.md). Every push runs the checks and the
+builds of `.github/workflows/ci.yml`.
+
 ## Credits and licence
 
 - [sd2psXtd](https://github.com/sd2psXtd/firmware), the card firmware this adds one command to (GPL-3.0).

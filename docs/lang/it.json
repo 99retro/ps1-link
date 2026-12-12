@@ -223,5 +223,7 @@
  "case_b2": "Coperchio: controller",
  "case_b3": "Coperchio: catena",
  "case_s": "In un colore, la base e un coperchio richiedono circa 40 minuti e 12 g di PLA, a strati da 0,20 mm, il coperchio con il logo verso l'alto. Per il logo a colori, i pezzi di ogni coperchio sono in <a href=\"https://github.com/99retro/ps1-link/tree/main/docs/case/multicolour\">multicolour</a>, un file per colore. Il <a href=\"https://github.com/99retro/ps1-link/tree/main/case\">repository</a> mostra come sono fatti, con il solo Blender.",
- "alt_case": "Tre piccoli case affiancati: uno grigio con il logo e il nome su un'etichetta, uno grigio chiaro con i quattro pulsanti del controller, uno nero con i quattro simboli incatenati."
+ "alt_case": "Tre piccoli case affiancati: uno grigio con il logo e il nome su un'etichetta, uno grigio chiaro con i quattro pulsanti del controller, uno nero con i quattro simboli incatenati.",
+ "f8": "Versioni",
+ "f8v": "[ogni versione, con i suoi file e che cosa è cambiato]"
 }

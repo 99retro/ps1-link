@@ -223,5 +223,7 @@
  "case_b2": "Tapa: mando",
  "case_b3": "Tapa: cadena",
  "case_s": "En un color, la base y una tapa tardan unos 40 minutos y 12 g de PLA, con capas de 0,20 mm, la tapa con el logo hacia arriba. Para el logo en colores, las piezas de cada tapa están en <a href=\"https://github.com/99retro/ps1-link/tree/main/docs/case/multicolour\">multicolour</a>, un archivo por color. El <a href=\"https://github.com/99retro/ps1-link/tree/main/case\">repositorio</a> muestra cómo se hacen, solo con Blender.",
- "alt_case": "Tres carcasas pequeñas una al lado de otra: una gris con el logo y el nombre en una etiqueta, una gris clara con los cuatro botones del mando, una negra con los cuatro símbolos encadenados."
+ "alt_case": "Tres carcasas pequeñas una al lado de otra: una gris con el logo y el nombre en una etiqueta, una gris clara con los cuatro botones del mando, una negra con los cuatro símbolos encadenados.",
+ "f8": "Versiones",
+ "f8v": "[cada versión, con sus archivos y lo que cambió]"
 }

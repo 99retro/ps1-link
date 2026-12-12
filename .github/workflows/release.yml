@@ -1,0 +1,38 @@
+# A tag vX.Y.Z makes a release: everything the project hands out is built here from the tagged
+# sources (the Link's firmware, the patcher with its agent, the card firmware for five boards) and
+# attached, with the case's files, to a GitHub release whose text is that version's part of
+# CHANGELOG.md. By hand, the same files come from tools/release.sh and tools/dist.py.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio
+      - name: The tag is the firmware's version, and the changelog has it
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          grep -q "FW_VERSION = \"$version\"" firmware/src/main.cpp
+          python3 tools/dist.py notes "$version" > /tmp/notes.md
+          test -s /tmp/notes.md
+      - name: Build everything from source
+        run: sh tools/release.sh
+      - name: Name the files
+        run: python3 tools/dist.py files "${GITHUB_REF_NAME#v}" dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "PS1 Link ${GITHUB_REF_NAME#v}" --notes-file /tmp/notes.md dist/*

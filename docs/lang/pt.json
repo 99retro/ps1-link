@@ -223,5 +223,7 @@
  "case_b2": "Tampa: controle",
  "case_b3": "Tampa: corrente",
  "case_s": "Em uma cor, a base e uma tampa levam cerca de 40 minutos e 12 g de PLA, em camadas de 0,20 mm, a tampa com o logo para cima. Para o logo em cores, as peças de cada tampa estão em <a href=\"https://github.com/99retro/ps1-link/tree/main/docs/case/multicolour\">multicolour</a>, um arquivo por cor. O <a href=\"https://github.com/99retro/ps1-link/tree/main/case\">repositório</a> mostra como são feitas, só com o Blender.",
- "alt_case": "Três cases pequenos lado a lado: um cinza com o logo e o nome numa etiqueta, um cinza claro com os quatro botões do controle, um preto com os quatro símbolos em corrente."
+ "alt_case": "Três cases pequenos lado a lado: um cinza com o logo e o nome numa etiqueta, um cinza claro com os quatro botões do controle, um preto com os quatro símbolos em corrente.",
+ "f8": "Versões",
+ "f8v": "[cada versão, com os arquivos e o que mudou]"
 }

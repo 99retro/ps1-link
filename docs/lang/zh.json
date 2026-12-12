@@ -223,5 +223,7 @@
  "case_b2": "盖子：手柄",
  "case_b3": "盖子：链条",
  "case_s": "单色打印时，底座加一个盖子大约 40 分钟、12 克 PLA，层高 0.20 毫米，盖子的标志朝上。要彩色标志的话，每种盖子的零件都在 <a href=\"https://github.com/99retro/ps1-link/tree/main/docs/case/multicolour\">multicolour</a> 里，一种颜色一个文件。<a href=\"https://github.com/99retro/ps1-link/tree/main/case\">仓库</a>里有制作方法，只需要 Blender。",
- "alt_case": "三个小外壳并排：一个灰色的，标签上有标志和名字；一个浅灰色的，有手柄的四个按键；一个黑色的，四个符号连成链条。"
+ "alt_case": "三个小外壳并排：一个灰色的，标签上有标志和名字；一个浅灰色的，有手柄的四个按键；一个黑色的，四个符号连成链条。",
+ "f8": "版本发布",
+ "f8v": "[每个版本的文件和改动]"
 }
